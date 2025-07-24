@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import { useUser, Booking } from '../contexts/UserContext';
+import { useAsyncOperation } from '../hooks/useAsyncOperation';
 
 interface CancelModalProps {
   isOpen: boolean;
@@ -9,9 +10,17 @@ interface CancelModalProps {
 }
 
 const CancelModal: React.FC<CancelModalProps> = ({ isOpen, onClose, booking }) => {
-  const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const { cancelBooking } = useUser();
+
+  // Initialize cancel booking operation
+  const cancelBookingOperation = useAsyncOperation(async (bookingId: string) => {
+    const result = await cancelBooking(bookingId);
+    if (!result.success) {
+      throw new Error(result.error || 'Cancellation failed');
+    }
+    return result;
+  });
 
   const getServiceTitle = (serviceType: string) => {
     switch (serviceType) {
@@ -52,16 +61,10 @@ const CancelModal: React.FC<CancelModalProps> = ({ isOpen, onClose, booking }) =
   const handleCancel = async () => {
     if (!booking) return;
 
-    setIsProcessing(true);
-    
-    const result = await cancelBooking(booking.id);
+    const result = await cancelBookingOperation.run(booking.id);
 
-    setIsProcessing(false);
-
-    if (result.success) {
+    if (result) {
       setIsSuccess(true);
-    } else {
-      alert(`Cancellation failed: ${result.error}`);
     }
   };
 
@@ -153,10 +156,10 @@ const CancelModal: React.FC<CancelModalProps> = ({ isOpen, onClose, booking }) =
             <div className="space-y-3">
               <button
                 onClick={handleCancel}
-                disabled={isProcessing}
+                disabled={cancelBookingOperation.loading}
                 className="w-full bg-red-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-red-600 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
               >
-                {isProcessing ? (
+                {cancelBookingOperation.loading ? (
                   <div className="flex items-center justify-center">
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
                     Cancelling...

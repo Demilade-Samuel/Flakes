@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, User, Calendar, Edit2, Save, X as Cancel, Clock, RotateCcw, BookOpen } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
+import { useAsyncOperation } from '../hooks/useAsyncOperation';
 import RescheduleModal from './RescheduleModal';
 import CancelModal from './CancelModal';
 
@@ -17,7 +18,6 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
   const [isRescheduleModalOpen, setIsRescheduleModalOpen] = useState(false);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [selectedBooking, setSelectedBooking] = useState<any>(null);
-  const [isSigningOut, setIsSigningOut] = useState(false);
   const [editData, setEditData] = useState({
     firstName: user?.firstName || '',
     lastName: user?.lastName || '',
@@ -26,6 +26,12 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
     city: user?.city || '',
     province: user?.province || '',
     country: user?.country || ''
+  });
+
+  // Initialize sign out operation
+  const signOutOperation = useAsyncOperation(async () => {
+    await signOut();
+    return true;
   });
 
   const handleSaveProfile = () => {
@@ -52,20 +58,15 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
   };
 
   const handleSignOut = async () => {
-    setIsSigningOut(true);
-    try {
-      await signOut();
-      // Explicitly reset loading state before closing
-      setIsSigningOut(false);
-      // Small delay to ensure state is rendered before modal closes
+    const result = await signOutOperation.run();
+    
+    if (result) {
+      // Small delay to ensure loading state renders before modal closes
       setTimeout(() => {
         onClose(); // Close the dashboard modal after signing out
       }, 50);
     } catch (error) {
       console.error('Error signing out:', error);
-      setIsSigningOut(false);
-    } finally {
-      setIsSigningOut(false);
     }
   };
 
@@ -137,10 +138,10 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
             </div>
             <button
               onClick={handleSignOut}
-              disabled={isSigningOut}
+              disabled={signOutOperation.loading}
               className="bg-white/20 text-white px-4 py-2 rounded-lg hover:bg-white/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isSigningOut ? (
+              {signOutOperation.loading ? (
                 <div className="flex items-center">
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                   Signing Out...

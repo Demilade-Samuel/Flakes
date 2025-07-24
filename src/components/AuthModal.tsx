@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, User, Phone, Mail, MapPin, Globe, Eye, EyeOff, CheckCircle, AlertCircle } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
+import { useAsyncOperation } from '../hooks/useAsyncOperation';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -11,32 +12,33 @@ interface AuthModalProps {
 
 const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 'signin', onSignUpSuccessAndBook }) => {
   const [mode, setMode] = useState<'signin' | 'signup' | 'success'>('signin');
-  const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
-  const [showErrorPopup, setShowErrorPopup] = useState(false);
   
   const { signIn, signUp } = useUser();
+  
+  // Initialize async operations
+  const signInOperation = useAsyncOperation(async (email: string, password: string) => {
+    const result = await signIn(email, password);
+    if (!result.success) {
+      throw new Error(result.error || 'Sign in failed');
+    }
+    return result;
+  });
+  
+  const signUpOperation = useAsyncOperation(async (userData: any) => {
+    const result = await signUp(userData);
+    if (!result.success) {
+      throw new Error(result.error || 'Sign up failed');
+    }
+    return result;
+  });
 
   // Update mode when modal opens or initialMode changes
   React.useEffect(() => {
     if (isOpen) {
       setMode(initialMode);
-      setErrorMessage(''); // Clear any previous errors
-      setShowErrorPopup(false);
-      setIsLoading(false); // Ensure loading state is reset when modal opens
     }
   }, [isOpen, initialMode]);
-
-  // Auto-hide error popup after 5 seconds
-  React.useEffect(() => {
-    if (showErrorPopup) {
-      const timer = setTimeout(() => {
-        setShowErrorPopup(false);
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [showErrorPopup]);
 
   // Sign In Form Data
   const [signInData, setSignInData] = useState({
@@ -59,91 +61,41 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMessage('');
-    setShowErrorPopup(false);
-    setIsLoading(true);
 
-    try {
-      const result = await signIn(signInData.email, signInData.password);
-      
-      if (result.success) {
-        // Explicitly reset loading state before closing
-        setIsLoading(false);
-        // Small delay to ensure state is rendered before modal closes
-        setTimeout(() => {
-          onClose();
-          resetForms();
-        }, 50);
-      } else {
-        setIsLoading(false);
-        setErrorMessage(result.error || 'Sign in failed');
-        setShowErrorPopup(true);
-      }
-    } catch (error) {
-      setIsLoading(false);
-      setErrorMessage('An unexpected error occurred. Please try again.');
-      setShowErrorPopup(true);
+    const result = await signInOperation.run(signInData.email, signInData.password);
+    
+    if (result) {
+      // Small delay to ensure loading state renders before modal closes
+      setTimeout(() => {
+        onClose();
+        resetForms();
+      }, 50);
     }
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMessage('');
-    setShowErrorPopup(false);
-    setIsLoading(true);
-    console.log('Starting sign up process...');
 
     if (signUpData.password !== signUpData.confirmPassword) {
-      setErrorMessage('Passwords do not match');
-      setShowErrorPopup(true);
-      setIsLoading(false);
-      console.log('Sign up failed: Passwords do not match');
+      // Create a temporary error for password mismatch
+      signUpOperation.error = new Error('Passwords do not match');
       return;
     }
 
     if (signUpData.password.length < 6) {
-      setErrorMessage('Password must be at least 6 characters long');
-      setShowErrorPopup(true);
-      setIsLoading(false);
-      console.log('Sign up failed: Password too short');
+      // Create a temporary error for password length
+      signUpOperation.error = new Error('Password must be at least 6 characters long');
       return;
     }
 
-    try {
-      const { confirmPassword, ...userData } = signUpData;
-      console.log('Calling signUp with data:', { ...userData, password: '[REDACTED]' });
-      const result = await signUp(userData);
-      console.log('Sign up result:', result);
-      
-      if (result.success) {
-        if (result.error) {
-          // Account created but needs email confirmation
-          console.log('Sign up successful but requires email confirmation');
-          setIsLoading(false);
-          setErrorMessage(result.error);
-          setShowErrorPopup(true);
-          // Stay in signup mode so user can see the message
-        } else {
-          // Account created and user is signed in
-          console.log('Sign up successful, showing success screen');
-          setIsLoading(false);
-          // Small delay to ensure state is rendered before mode change
-          setTimeout(() => {
-            setMode('success');
-          }, 50);
-        }
-      } else {
-        // Show error
-        console.log('Sign up failed with error:', result.error);
-        setIsLoading(false);
-        setErrorMessage(result.error || 'Sign up failed');
-        setShowErrorPopup(true);
-      }
-    } catch (error) {
-      console.error('Unexpected error during sign up:', error);
-      setIsLoading(false);
-      setErrorMessage('An unexpected error occurred. Please try again.');
-      setShowErrorPopup(true);
+    const { confirmPassword, ...userData } = signUpData;
+    const result = await signUpOperation.run(userData);
+    
+    if (result) {
+      // Small delay to ensure loading state renders before mode change
+      setTimeout(() => {
+        setMode('success');
+      }, 50);
     }
   };
 
@@ -160,18 +112,10 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
       password: '',
       confirmPassword: ''
     });
-    setErrorMessage('');
-    setShowErrorPopup(false);
     setShowPassword(false);
-    setIsLoading(false); // Force reset loading state
-    // Additional safety reset after a brief delay
-    setTimeout(() => setIsLoading(false), 100);
   };
 
   const handleClose = () => {
-    // Force reset loading state immediately and with delay
-    setIsLoading(false);
-    setTimeout(() => setIsLoading(false), 100);
     resetForms();
     setMode(initialMode);
     onClose();
@@ -179,9 +123,6 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
 
   const handleContinueToBook = () => {
     if (onSignUpSuccessAndBook) {
-      // Force reset loading state
-      setIsLoading(false);
-      setTimeout(() => setIsLoading(false), 100);
       resetForms();
       setMode(initialMode);
       onSignUpSuccessAndBook();
@@ -258,29 +199,23 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
             </div>
 
             {/* Error Popup - Below form fields */}
-            {showErrorPopup && errorMessage && (
+            {signInOperation.error && (
               <div className="bg-red-50 border border-red-200 rounded-lg p-4 shadow-lg">
                 <div className="flex items-start">
                   <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 mr-3 flex-shrink-0" />
                   <div className="flex-1">
-                    <p className="text-red-800 text-sm font-medium">{errorMessage}</p>
+                    <p className="text-red-800 text-sm font-medium">{signInOperation.error.message}</p>
                   </div>
-                  <button
-                    onClick={() => setShowErrorPopup(false)}
-                    className="ml-3 text-red-400 hover:text-red-600 transition-colors"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
                 </div>
               </div>
             )}
 
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={signInOperation.loading}
               className="w-full bg-lime-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
             >
-              {isLoading ? (
+              {signInOperation.loading ? (
                 <div className="flex items-center justify-center">
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
                   Signing In...
@@ -470,29 +405,23 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
             </div>
 
             {/* Error Popup - Below form fields */}
-            {showErrorPopup && errorMessage && (
+            {signUpOperation.error && (
               <div className="bg-red-50 border border-red-200 rounded-lg p-4 shadow-lg">
                 <div className="flex items-start">
                   <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 mr-3 flex-shrink-0" />
                   <div className="flex-1">
-                    <p className="text-red-800 text-sm font-medium">{errorMessage}</p>
+                    <p className="text-red-800 text-sm font-medium">{signUpOperation.error.message}</p>
                   </div>
-                  <button
-                    onClick={() => setShowErrorPopup(false)}
-                    className="ml-3 text-red-400 hover:text-red-600 transition-colors"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
                 </div>
               </div>
             )}
 
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={signUpOperation.loading}
               className="w-full bg-lime-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
             >
-              {isLoading ? (
+              {signUpOperation.loading ? (
                 <div className="flex items-center justify-center">
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
                   Creating Account...

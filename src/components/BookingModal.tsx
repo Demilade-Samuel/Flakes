@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Calendar, Clock, CreditCard, Mail, CheckCircle, Building } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
+import { useAsyncOperation } from '../hooks/useAsyncOperation';
 import { supabase } from '../lib/supabase';
 
 interface BookingModalProps {
@@ -52,8 +53,35 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
     contactPhone: '',
     requestDetails: ''
   });
-  const [isProcessing, setIsProcessing] = useState(false);
 
+  // Initialize async operations
+  const addBookingOperation = useAsyncOperation(async (bookingInfo: any) => {
+    const result = await addBooking(bookingInfo);
+    if (!result.success) {
+      throw new Error(result.error || 'Booking failed');
+    }
+    return result;
+  });
+
+  const corporateRequestOperation = useAsyncOperation(async (corporateInfo: any) => {
+    const { error } = await supabase
+      .from('corporate_requests')
+      .insert({
+        company_name: corporateInfo.companyName,
+        full_address: corporateInfo.fullAddress,
+        industry: corporateInfo.industry,
+        website: corporateInfo.website,
+        contact_name: corporateInfo.contactName,
+        contact_email: corporateInfo.contactEmail,
+        contact_phone: corporateInfo.contactPhone,
+        request_details: corporateInfo.requestDetails
+      });
+
+    if (error) {
+      throw new Error('Failed to submit your request. Please try again.');
+    }
+    return true;
+  });
   const serviceDetails = {
     individual: { title: 'Individual French Class Session', duration: '1 hr', price: 'C$40' },
     group: { title: 'Group French Class Session', duration: '1 hr 30 min', price: 'C$200', note: 'Requires a minimum of 5 persons.' },
@@ -72,12 +100,10 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
   };
 
   const handlePayment = async () => {
-    setIsProcessing(true);
     // Simulate payment processing
     await new Promise(resolve => setTimeout(resolve, 3000));
     
-    // Add booking to user's history
-    const result = await addBooking({
+    const result = await addBookingOperation.run({
       serviceType,
       date: bookingData.date,
       time: bookingData.time,
@@ -85,45 +111,20 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
       status: 'upcoming'
     });
     
-    setIsProcessing(false);
-    
-    if (result.success) {
+    if (result) {
       setCurrentStep('confirmation');
-    } else {
-      alert(`Booking failed: ${result.error}`);
     }
   };
 
   const handleCorporateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsProcessing(true);
     
-    try {
-      const { error } = await supabase
-        .from('corporate_requests')
-        .insert({
-          company_name: corporateData.companyName,
-          full_address: corporateData.fullAddress,
-          industry: corporateData.industry,
-          website: corporateData.website,
-          contact_name: corporateData.contactName,
-          contact_email: corporateData.contactEmail,
-          contact_phone: corporateData.contactPhone,
-          request_details: corporateData.requestDetails
-        });
 
-      if (error) {
-        console.error('Error submitting corporate request:', error);
-        alert('Failed to submit your request. Please try again.');
-      } else {
-        alert('Your corporate training request has been sent successfully! We will contact you within 24 hours.');
-        onClose();
-      }
-    } catch (error) {
-      console.error('Error submitting corporate request:', error);
-      alert('Failed to submit your request. Please try again.');
-    } finally {
-      setIsProcessing(false);
+    const result = await corporateRequestOperation.run(corporateData);
+    
+    if (result) {
+      alert('Your corporate training request has been sent successfully! We will contact you within 24 hours.');
+      onClose();
     }
   };
 
@@ -293,10 +294,10 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
 
             <button
               type="submit"
-              disabled={isProcessing}
+              disabled={corporateRequestOperation.loading}
               className="w-full bg-lime-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none mt-6"
             >
-              {isProcessing ? (
+              {corporateRequestOperation.loading ? (
                 <div className="flex items-center justify-center">
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
                   Sending Request...
@@ -432,10 +433,10 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
               <button
                 type="button"
                 onClick={handlePayment}
-                disabled={isProcessing}
+                disabled={addBookingOperation.loading}
                 className="w-full bg-lime-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
               >
-                {isProcessing ? (
+                {addBookingOperation.loading ? (
                   <div className="flex items-center justify-center">
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
                     Processing Payment...
