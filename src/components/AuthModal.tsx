@@ -76,26 +76,24 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Basic validation checks
     if (signUpData.password !== signUpData.confirmPassword) {
-      signUpOperation.error = new Error('Passwords do not match');
-      return;
+      throw new Error('Passwords do not match');
     }
 
     if (signUpData.password.length < 6) {
-      signUpOperation.error = new Error('Password must be at least 6 characters long');
-      return;
+      throw new Error('Password must be at least 6 characters long');
     }
 
     const { confirmPassword, ...userData } = signUpData;
     const result = await signUpOperation.run(userData);
     
     if (result) {
-      // Check if this is an email confirmation case
-      if (result.error && result.error.includes('email')) {
-        // This is the email confirmation case - don't close, show success mode
+      if (result.requiresEmailVerification) {
+        // Show success screen with email verification message
         setMode('success');
       } else {
-        // True success - user is signed in immediately
+        // Instant sign-in - close modal immediately
         setTimeout(() => {
           resetForms();
           onClose();
@@ -103,6 +101,22 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
       }
     }
   };
+
+  // Wrapper for signUpOperation that handles validation
+  const signUpWithValidation = async (userData: any) => {
+    const result = await signUp(userData);
+    if (!result.success) {
+      throw new Error(result.error || 'Sign up failed');
+    }
+    return result;
+  };
+
+  // Initialize sign up operation with validation wrapper
+  const signUpOperation = useAsyncOperation(signUpWithValidation);
+      return;
+    }
+
+    if (signUpData.password.length < 6) {
 
   const resetForms = () => {
     setSignInData({ email: '', password: '' });
@@ -155,7 +169,9 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
               ? 'Sign in to access your account' 
               : mode === 'signup'
               ? 'Start your French learning journey today!'
-              : 'Your account has been created successfully!'
+              : signUpOperation.data?.requiresEmailVerification 
+                ? 'Please check your email to continue!'
+                : 'Your account has been created successfully!'
             }
           </p>
         </div>
@@ -460,17 +476,17 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
           <div className="p-6 text-center">
             <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-6" />
             <h3 className="text-2xl font-bold text-gray-900 mb-4">
-              {signUpOperation.data?.error ? 'Check Your Email!' : 'Account Created Successfully!'}
+              {signUpOperation.data?.requiresEmailVerification ? 'Check Your Email!' : 'Account Created Successfully!'}
             </h3>
             <p className="text-gray-600 mb-8">
-              {signUpOperation.data?.error 
-                ? signUpOperation.data.error
+              {signUpOperation.data?.requiresEmailVerification 
+                ? 'Account created successfully! Please check your email and click the confirmation link to complete your registration.'
                 : 'Welcome to Flakeservices! Your account has been created successfully and you\'re ready to start your French learning journey.'
               }
             </p>
             
             <div className="space-y-4">
-              {!signUpOperation.data?.error && (
+              {!signUpOperation.data?.requiresEmailVerification && (
                 <button
                   onClick={handleContinueToBook}
                   className="w-full bg-lime-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105"
@@ -482,12 +498,12 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
               <button
                 onClick={handleClose}
                 className={`w-full font-medium py-3 px-6 rounded-lg transition-colors ${
-                  signUpOperation.data?.error 
+                  signUpOperation.data?.requiresEmailVerification 
                     ? 'bg-lime-500 text-white hover:bg-lime-600' 
                     : 'bg-gray-500 text-white hover:bg-gray-600'
                 }`}
               >
-                {signUpOperation.data?.error ? 'Got It' : 'Close'}
+                {signUpOperation.data?.requiresEmailVerification ? 'Got It' : 'Close'}
               </button>
             </div>
           </div>
