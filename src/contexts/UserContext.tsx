@@ -21,6 +21,10 @@ export interface User {
   isAdmin: boolean;
 }
 
+export type SignUpResult = 
+  | { success: true; requiresEmailVerification: boolean }
+  | { success: false; error: string };
+
 export interface Booking {
   id: string;
   userId: string;
@@ -46,7 +50,7 @@ interface UserContextType {
   isLoading: boolean;
   refreshAdminData: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  signUp: (userData: Omit<User, 'id' | 'createdAt'> & { password: string }) => Promise<{ success: boolean; error?: string }>;
+  signUp: (userData: Omit<User, 'id' | 'createdAt'> & { password: string }) => Promise<SignUpResult>;
   signOut: () => Promise<void>;
   updateProfile: (userData: Partial<User>) => Promise<{ success: boolean; error?: string }>;
   addBooking: (booking: Omit<Booking, 'id' | 'userId' | 'createdAt'>) => Promise<{ success: boolean; error?: string }>;
@@ -398,22 +402,29 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return { success: false, error: error.message };
       }
 
-      // Check if user was immediately signed in (no email confirmation required)
+      // If there's a user but no session, Supabase requires email verification
+      if (data.user && !data.session) {
+        console.log('📧 [SIGNUP] User created but email confirmation required');
+        setIsLoading(false);
+        return { success: true, requiresEmailVerification: true };
+      }
+
       if (data.user && data.session) {
         console.log('✅ [SIGNUP] User immediately signed in, auth state change will handle profile loading');
         // Don't set loading to false here - let the auth state change handler manage it
-        return { success: true };
-      } else if (data.user && !data.session) {
-        // User created but needs email confirmation
-        console.log('📧 [SIGNUP] User created but email confirmation required');
-        setIsLoading(false);
-        return { 
-          success: true, 
-          error: 'Account created successfully! Please check your email and click the confirmation link to complete your registration.' 
-        };
-      } else {
-        // Unexpected scenario
-        console.log('❌ [SIGNUP] Unexpected sign up response - no user data');
+        return { success: true, requiresEmailVerification: false };
+      }
+
+      // Unexpected scenario
+      console.log('❌ [SIGNUP] Unexpected sign up response - no user data');
+      setIsLoading(false);
+      return { success: false, error: 'Account creation failed. Please try again.' };
+    } catch (error) {
+      console.error('💥 [SIGNUP] Unexpected sign up error:', error);
+      setIsLoading(false);
+      return { success: false, error: 'An unexpected error occurred. Please try again.' };
+    }
+  };
         setIsLoading(false);
         return { success: false, error: 'Account creation failed. Please try again.' };
       }

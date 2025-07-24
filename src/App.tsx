@@ -392,7 +392,6 @@ function App() {
 
       {/* Auth Modal */}
       <AuthModal 
-        key={isAuthModalOpen ? 'auth-modal-open' : 'auth-modal-closed'}
         isOpen={isAuthModalOpen} 
         onClose={() => setIsAuthModalOpen(false)}
         initialMode={authMode}
