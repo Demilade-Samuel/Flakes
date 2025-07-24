@@ -369,7 +369,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const signUp = async (userData: Omit<User, 'id' | 'createdAt'> & { password: string }): Promise<{ success: boolean; error?: string }> => {
+  const signUp = async (userData: Omit<User, 'id' | 'createdAt'> & { password: string }): Promise<SignUpResult> => {
     console.log('📝 [SIGNUP] UserContext signUp called for:', userData.email);
     setIsLoading(true);
     
@@ -419,15 +419,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.log('❌ [SIGNUP] Unexpected sign up response - no user data');
       setIsLoading(false);
       return { success: false, error: 'Account creation failed. Please try again.' };
-    } catch (error) {
-      console.error('💥 [SIGNUP] Unexpected sign up error:', error);
-      setIsLoading(false);
-      return { success: false, error: 'An unexpected error occurred. Please try again.' };
-    }
-  };
-        setIsLoading(false);
-        return { success: false, error: 'Account creation failed. Please try again.' };
-      }
     } catch (error) {
       console.error('💥 [SIGNUP] Unexpected sign up error:', error);
       setIsLoading(false);
