@@ -257,7 +257,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
 
         {/* Sign Up Form */}
         {mode === 'signup' && (
-          <form onSubmit={handleSignUp} className="p-6 space-y-4">
+          <form onSubmit={handleSignUp} className="p-6 space-y-4 signup-form">
             {/* First Name & Last Name */}
             <div className="grid grid-cols-2 gap-4">
               <div>
