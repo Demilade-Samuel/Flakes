@@ -77,13 +77,11 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
     e.preventDefault();
 
     if (signUpData.password !== signUpData.confirmPassword) {
-      // Create a temporary error for password mismatch
       signUpOperation.error = new Error('Passwords do not match');
       return;
     }
 
     if (signUpData.password.length < 6) {
-      // Create a temporary error for password length
       signUpOperation.error = new Error('Password must be at least 6 characters long');
       return;
     }
@@ -92,10 +90,17 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
     const result = await signUpOperation.run(userData);
     
     if (result) {
-      // Small delay to ensure loading state renders before mode change
-      setTimeout(() => {
+      // Check if this is an email confirmation case
+      if (result.error && result.error.includes('email')) {
+        // This is the email confirmation case - don't close, show success mode
         setMode('success');
-      }, 50);
+      } else {
+        // True success - user is signed in immediately
+        setTimeout(() => {
+          resetForms();
+          onClose();
+        }, 50);
+      }
     }
   };
 
@@ -454,24 +459,35 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
         {mode === 'success' && (
           <div className="p-6 text-center">
             <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-6" />
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">Account Created Successfully!</h3>
+            <h3 className="text-2xl font-bold text-gray-900 mb-4">
+              {signUpOperation.data?.error ? 'Check Your Email!' : 'Account Created Successfully!'}
+            </h3>
             <p className="text-gray-600 mb-8">
-              Welcome to Flakeservices! Your account has been created successfully and you're ready to start your French learning journey.
+              {signUpOperation.data?.error 
+                ? signUpOperation.data.error
+                : 'Welcome to Flakeservices! Your account has been created successfully and you\'re ready to start your French learning journey.'
+              }
             </p>
             
             <div className="space-y-4">
-              <button
-                onClick={handleContinueToBook}
-                className="w-full bg-lime-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105"
-              >
-                Continue to Book a Class
-              </button>
+              {!signUpOperation.data?.error && (
+                <button
+                  onClick={handleContinueToBook}
+                  className="w-full bg-lime-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105"
+                >
+                  Continue to Book a Class
+                </button>
+              )}
               
               <button
                 onClick={handleClose}
-                className="w-full bg-gray-500 text-white font-medium py-3 px-6 rounded-lg hover:bg-gray-600 transition-colors mt-4"
+                className={`w-full font-medium py-3 px-6 rounded-lg transition-colors ${
+                  signUpOperation.data?.error 
+                    ? 'bg-lime-500 text-white hover:bg-lime-600' 
+                    : 'bg-gray-500 text-white hover:bg-gray-600'
+                }`}
               >
-                Close
+                {signUpOperation.data?.error ? 'Got It' : 'Close'}
               </button>
             </div>
           </div>
