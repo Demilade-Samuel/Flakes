@@ -14,6 +14,11 @@ function App() {
   // Debug admin status
   console.log('🚨 [ADMIN_BUTTON_DEBUG] App render - user:', user?.firstName, 'isAdmin:', isAdmin);
   console.log('🚨 [ADMIN_BUTTON_DEBUG] user?.isAdmin:', user?.isAdmin);
+  console.log('🚨 [ADMIN_DEBUG] App component render');
+  console.log('🚨 [ADMIN_DEBUG] user object:', user);
+  console.log('🚨 [ADMIN_DEBUG] isAdmin from context:', isAdmin);
+  console.log('🚨 [ADMIN_DEBUG] user?.isAdmin direct:', user?.isAdmin);
+  console.log('🚨 [ADMIN_DEBUG] Should show admin button?', (isAdmin || user?.isAdmin));
   
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
@@ -71,9 +76,10 @@ function App() {
               {user ? (
                 <div className="flex items-center space-x-4">
                   <span className="text-gray-700">Welcome, {user.firstName}!</span>
-                  {(isAdmin || user.isAdmin) && (
+                  {(isAdmin || user?.isAdmin) && (
                     <>
                       {console.log('🚨 [ADMIN_BUTTON_DEBUG] Rendering admin button - isAdmin:', isAdmin, 'user.isAdmin:', user.isAdmin)}
+                      {console.log('🚨 [ADMIN_DEBUG] Admin button should render now')}
                     <button
                       onClick={() => setIsAdminDashboardOpen(true)}
                       className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors flex items-center"
@@ -81,6 +87,11 @@ function App() {
                       <Shield className="h-4 w-4 mr-2" />
                       Admin
                     </button>
+                    </>
+                  )}
+                  {!(isAdmin || user?.isAdmin) && (
+                    <>
+                      {console.log('🚨 [ADMIN_DEBUG] Admin button NOT rendering - isAdmin:', isAdmin, 'user?.isAdmin:', user?.isAdmin)}
                     </>
                   )}
                   <button
