@@ -127,6 +127,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       // First, query the profiles table to get the admin status
       console.log('📡 [ADMIN_FIX] Querying profiles table for admin status...');
+      console.log('🔍 [DEBUG] About to query profiles table for user ID:', authUser.id);
       const { data: profileData, error: profileError } = await supabase
         .from('profiles')
         .select('is_admin')
@@ -137,10 +138,14 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         data: profileData ? 'found' : 'null', 
         error: profileError ? profileError.message : 'none' 
       });
+      console.log('🔍 [DEBUG] Raw profile data:', profileData);
+      console.log('🔍 [DEBUG] Profile error details:', profileError);
 
       // Determine admin status - default to false if no profile found or error
       const isAdminUser = profileData?.is_admin || false;
       console.log('👑 [ADMIN_FIX] User admin status:', isAdminUser);
+      console.log('🔍 [DEBUG] is_admin value from database:', profileData?.is_admin);
+      console.log('🔍 [DEBUG] Final isAdminUser boolean:', isAdminUser);
 
       // Create user from auth data with correct admin status
       const newUser: User = {
@@ -157,6 +162,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       };
       
       console.log('🔥 [CACHE_BUST_v2] Created user object:', newUser);
+      console.log('🔍 [DEBUG] User object isAdmin property:', newUser.isAdmin);
       console.log('🔥 [CACHE_BUST_v2] Setting user state...');
       setUser(newUser);
       
@@ -167,11 +173,15 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // If user is admin, load admin data
       if (isAdminUser) {
         console.log('👑 [ADMIN_FIX] User is admin, loading admin data...');
+        console.log('🔍 [DEBUG] About to call loadAllBookings and loadCorporateRequests');
         await Promise.all([
           loadAllBookings(),
           loadCorporateRequests()
         ]);
         console.log('✅ [ADMIN_FIX] Admin data loaded successfully');
+      } else {
+        console.log('❌ [DEBUG] User is NOT admin, skipping admin data loading');
+        console.log('🔍 [DEBUG] isAdminUser value was:', isAdminUser);
       }
       
       console.log('🔥 [CACHE_BUST_v2] Setting isLoading to false...');
@@ -222,7 +232,9 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const loadAllBookings = async () => {
     console.log('👑 [ADMIN_BOOKINGS] Loading all bookings for admin...');
+    console.log('🔍 [DEBUG] Starting loadAllBookings function');
     try {
+      console.log('📡 [DEBUG] About to query bookings table with profiles join');
       const { data: allBookingsData, error } = await supabase
         .from('bookings')
         .select(`
@@ -237,10 +249,12 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       if (error) {
         console.error('💥 [ADMIN_BOOKINGS] Error loading all bookings:', error);
+        console.log('🔍 [DEBUG] Detailed booking query error:', error);
         return;
       }
 
       console.log('📊 [ADMIN_BOOKINGS] All bookings query result:', allBookingsData ? `${allBookingsData.length} bookings` : 'no data');
+      console.log('🔍 [DEBUG] Raw allBookingsData:', allBookingsData);
 
       if (allBookingsData) {
         const formattedAllBookings: Booking[] = allBookingsData.map(booking => ({
@@ -261,16 +275,21 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }));
 
         console.log('✅ [ADMIN_BOOKINGS] Loaded', formattedAllBookings.length, 'bookings for admin');
+        console.log('🔍 [DEBUG] Formatted bookings array:', formattedAllBookings);
         setAllBookings(formattedAllBookings);
+        console.log('🔍 [DEBUG] setAllBookings called with', formattedAllBookings.length, 'bookings');
       }
     } catch (error) {
       console.error('💥 [ADMIN_BOOKINGS] Unexpected error loading all bookings:', error);
+      console.log('🔍 [DEBUG] Unexpected error details:', error);
     }
   };
 
   const loadCorporateRequests = async () => {
     console.log('🏢 [CORPORATE] Loading corporate requests for admin...');
+    console.log('🔍 [DEBUG] Starting loadCorporateRequests function');
     try {
+      console.log('📡 [DEBUG] About to query corporate_requests table');
       const { data: corporateData, error } = await supabase
         .from('corporate_requests')
         .select('*')
@@ -278,10 +297,12 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       if (error) {
         console.error('💥 [CORPORATE] Error loading corporate requests:', error);
+        console.log('🔍 [DEBUG] Detailed corporate query error:', error);
         return;
       }
 
       console.log('📊 [CORPORATE] Corporate requests query result:', corporateData ? `${corporateData.length} requests` : 'no data');
+      console.log('🔍 [DEBUG] Raw corporateData:', corporateData);
 
       if (corporateData) {
         const formattedCorporateRequests: CorporateRequest[] = corporateData.map(request => ({
@@ -298,10 +319,13 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }));
 
         console.log('✅ [CORPORATE] Loaded', formattedCorporateRequests.length, 'corporate requests for admin');
+        console.log('🔍 [DEBUG] Formatted corporate requests array:', formattedCorporateRequests);
         setCorporateRequests(formattedCorporateRequests);
+        console.log('🔍 [DEBUG] setCorporateRequests called with', formattedCorporateRequests.length, 'requests');
       }
     } catch (error) {
       console.error('💥 [CORPORATE] Unexpected error loading corporate requests:', error);
+      console.log('🔍 [DEBUG] Unexpected error details:', error);
     }
   };
 
