@@ -13,6 +13,7 @@ interface AuthModalProps {
 const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 'signin', onSignUpSuccessAndBook }) => {
   const [mode, setMode] = useState<'signin' | 'signup' | 'success'>('signin');
   const [showPassword, setShowPassword] = useState(false);
+  const [signedUp, setSignedUp] = useState(false);
   
   const { signIn, signUp } = useUser();
   
@@ -32,6 +33,9 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
       throw new Error(result.error || 'Sign up failed');
     }
     return result;
+    // Set signedUp flag to trigger CSS hiding
+    setSignedUp(true);
+
   };
 
   // Initialize sign up operation with validation wrapper
@@ -120,6 +124,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
       confirmPassword: ''
     });
     setShowPassword(false);
+    setSignedUp(false);
   };
 
   const handleClose = () => {
@@ -141,6 +146,10 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+      <div 
+        className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto auth-modal"
+        data-signedup={signedUp ? "true" : "false"}
+      >
         {/* Header */}
         <div className="relative bg-gradient-to-r from-lime-500 to-lime-600 p-6 rounded-t-2xl">
           <button
@@ -249,7 +258,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
 
         {/* Sign Up Form */}
         {mode === 'signup' && (
-          <form onSubmit={handleSignUp} className="p-6 space-y-4">
+          <form onSubmit={handleSignUp} className="p-6 space-y-4 signup-form">
             {/* First Name & Last Name */}
             <div className="grid grid-cols-2 gap-4">
               <div>
