@@ -207,13 +207,22 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
                           <span className="text-sm font-medium text-gray-600">Price:</span>
                           <p className="text-gray-900 font-semibold">{booking.price}</p>
                         </div>
-                        <div>
+                        <div className="md:col-span-2">
                           <span className="text-sm font-medium text-gray-600">Student:</span>
                           <p className="text-gray-900">
                             {booking.userInfo 
                               ? `${booking.userInfo.firstName} ${booking.userInfo.lastName}`
                               : 'Loading...'
                             }
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                          <span className="text-sm font-medium text-gray-600">Email:</span>
+                          <p className="text-gray-900">
+                            {booking.userInfo?.email || 'N/A'}
                           </p>
                         </div>
                         <div>

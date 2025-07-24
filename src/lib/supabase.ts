@@ -33,6 +33,13 @@ export interface DatabaseBooking {
   created_at: string;
 }
 
+export interface BookingUserInfo {
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+  email: string;
+}
+
 export interface CorporateRequest {
   id: string;
   company_name: string;
