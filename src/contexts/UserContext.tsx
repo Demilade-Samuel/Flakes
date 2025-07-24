@@ -124,6 +124,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     console.log('🔥 [ADMIN_FIX] Loading user profile with admin status check');
     console.log('🔥 [CACHE_BUST_v2] User ID:', authUser.id);
     console.log('🔥 [CACHE_BUST_v2] User email:', authUser.email);
+    console.log('🚨 [ADMIN_DEBUG] Starting loadUserProfile for user:', authUser.email);
     
     try {
       // First, query the profiles table to get the admin status
@@ -141,12 +142,15 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       });
       console.log('🔍 [DEBUG] Raw profile data:', profileData);
       console.log('🔍 [DEBUG] Profile error details:', profileError);
+      console.log('🚨 [ADMIN_DEBUG] Profile data from database:', profileData);
+      console.log('🚨 [ADMIN_DEBUG] is_admin value from database:', profileData?.is_admin);
 
       // Determine admin status - default to false if no profile found or error
       const isAdminUser = profileData?.is_admin || false;
       console.log('👑 [ADMIN_FIX] User admin status:', isAdminUser);
       console.log('🔍 [DEBUG] is_admin value from database:', profileData?.is_admin);
       console.log('🔍 [DEBUG] Final isAdminUser boolean:', isAdminUser);
+      console.log('🚨 [ADMIN_DEBUG] Final isAdminUser value:', isAdminUser);
 
       // Create user from auth data with correct admin status
       const newUser: User = {
@@ -165,8 +169,11 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.log('🔥 [CACHE_BUST_v2] Created user object:', newUser);
       console.log('🔍 [DEBUG] User object isAdmin property:', newUser.isAdmin);
       console.log('🚨 [ADMIN_BUTTON_DEBUG] Setting user with isAdmin:', newUser.isAdmin);
+      console.log('🚨 [ADMIN_DEBUG] About to setUser with user object:', newUser);
+      console.log('🚨 [ADMIN_DEBUG] User.isAdmin before setUser:', newUser.isAdmin);
       console.log('🔥 [CACHE_BUST_v2] Setting user state...');
       setUser(newUser);
+      console.log('🚨 [ADMIN_DEBUG] setUser called successfully');
       
       // Load user's own bookings
       console.log('📅 [ADMIN_FIX] Loading user bookings...');
