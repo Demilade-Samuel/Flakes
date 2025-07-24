@@ -1,0 +1,179 @@
+import React, { useState } from 'react';
+import { X, Calendar, Clock, CheckCircle } from 'lucide-react';
+import { useUser, Booking } from '../contexts/UserContext';
+
+interface RescheduleModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  booking: Booking | null;
+}
+
+const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, booking }) => {
+  const [newDate, setNewDate] = useState('');
+  const [newTime, setNewTime] = useState('');
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const { updateBooking } = useUser();
+
+  const availableTimes = [
+    '09:00 AM', '10:30 AM', '12:00 PM', '01:30 PM', '03:00 PM', '04:30 PM', '06:00 PM', '07:30 PM'
+  ];
+
+  const getServiceTitle = (serviceType: string) => {
+    switch (serviceType) {
+      case 'individual': return 'Individual French Class';
+      case 'group': return 'Group French Class';
+      case 'exam': return 'French Exam Preparation';
+      case 'corporate': return 'Corporate Training';
+      default: return 'French Class';
+    }
+  };
+
+  const handleReschedule = async () => {
+    if (!booking || !newDate || !newTime) return;
+
+    setIsProcessing(true);
+    
+    const result = await updateBooking(booking.id, {
+      date: newDate,
+      time: newTime
+    });
+
+    setIsProcessing(false);
+
+    if (result.success) {
+      setIsSuccess(true);
+    } else {
+      alert(`Reschedule failed: ${result.error}`);
+    }
+  };
+
+  const handleClose = () => {
+    setNewDate('');
+    setNewTime('');
+    setIsSuccess(false);
+    onClose();
+  };
+
+  if (!isOpen || !booking) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="relative bg-gradient-to-r from-blue-500 to-blue-600 p-6 rounded-t-2xl">
+          <button
+            onClick={handleClose}
+            className="absolute top-4 right-4 text-white hover:text-gray-200 transition-colors"
+          >
+            <X className="h-6 w-6" />
+          </button>
+          <h2 className="text-2xl font-bold text-white mb-2">Reschedule Session</h2>
+          <p className="text-blue-100">{getServiceTitle(booking.serviceType)}</p>
+        </div>
+
+        {!isSuccess ? (
+          <div className="p-6">
+            {/* Current Session Info */}
+            <div className="bg-gray-50 p-4 rounded-lg mb-6">
+              <h3 className="font-semibold text-gray-900 mb-2">Current Session</h3>
+              <p className="text-gray-600">Date: {booking.date}</p>
+              <p className="text-gray-600">Time: {booking.time}</p>
+            </div>
+
+            {/* Policy */}
+            <div className="bg-blue-50 p-4 rounded-lg mb-6 border border-blue-200">
+              <h4 className="font-medium text-blue-800 mb-2">Rescheduling Policy</h4>
+              <p className="text-blue-700 text-sm">
+                You can reschedule your session at any time. There are no restrictions on when you can reschedule.
+              </p>
+            </div>
+
+            {/* New Date Selection */}
+            <div className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-3">
+                  <Calendar className="inline h-4 w-4 mr-1" />
+                  Select New Date
+                </label>
+                <input
+                  type="date"
+                  value={newDate}
+                  onChange={(e) => setNewDate(e.target.value)}
+                  min={new Date().toISOString().split('T')[0]}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-3">
+                  <Clock className="inline h-4 w-4 mr-1" />
+                  Select New Time
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  {availableTimes.map((time) => (
+                    <button
+                      key={time}
+                      type="button"
+                      onClick={() => setNewTime(time)}
+                      className={`p-3 rounded-lg border-2 transition-all duration-200 ${
+                        newTime === time
+                          ? 'border-blue-500 bg-blue-50 text-blue-700'
+                          : 'border-gray-300 hover:border-blue-300 hover:bg-blue-50'
+                      }`}
+                    >
+                      {time}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                onClick={handleReschedule}
+                disabled={!newDate || !newTime || isProcessing}
+                className="w-full bg-blue-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+              >
+                {isProcessing ? (
+                  <div className="flex items-center justify-center">
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                    Rescheduling...
+                  </div>
+                ) : (
+                  'Confirm Reschedule'
+                )}
+              </button>
+            </div>
+          </div>
+        ) : (
+          /* Success Screen */
+          <div className="p-6 text-center">
+            <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-6" />
+            <h3 className="text-2xl font-bold text-gray-900 mb-4">Session Rescheduled!</h3>
+            
+            <div className="bg-green-50 p-6 rounded-lg mb-6">
+              <h4 className="font-bold text-green-800 mb-4">New Session Details</h4>
+              <div className="space-y-2 text-green-700">
+                <p><strong>Date:</strong> {newDate}</p>
+                <p><strong>Time:</strong> {newTime}</p>
+                <p><strong>Zoom Link:</strong> Will be sent via email</p>
+              </div>
+            </div>
+
+            <p className="text-gray-600 mb-6">
+              A confirmation email has been sent with your updated session details.
+            </p>
+
+            <button
+              onClick={handleClose}
+              className="w-full bg-blue-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105"
+            >
+              Done
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default RescheduleModal;

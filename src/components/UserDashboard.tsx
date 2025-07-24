@@ -1,0 +1,468 @@
+import React, { useState } from 'react';
+import { X, User, Calendar, Edit2, Save, X as Cancel, Clock, RotateCcw, BookOpen } from 'lucide-react';
+import { useUser } from '../contexts/UserContext';
+import RescheduleModal from './RescheduleModal';
+import CancelModal from './CancelModal';
+
+interface UserDashboardProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onOpenServiceSelection: () => void;
+}
+
+const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenServiceSelection }) => {
+  const { user, bookings, signOut, updateProfile } = useUser();
+  const [activeTab, setActiveTab] = useState<'profile' | 'bookings'>('profile');
+  const [isEditing, setIsEditing] = useState(false);
+  const [isRescheduleModalOpen, setIsRescheduleModalOpen] = useState(false);
+  const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+  const [selectedBooking, setSelectedBooking] = useState<any>(null);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [editData, setEditData] = useState({
+    firstName: user?.firstName || '',
+    lastName: user?.lastName || '',
+    phoneNumber: user?.phoneNumber || '',
+    email: user?.email || '',
+    city: user?.city || '',
+    province: user?.province || '',
+    country: user?.country || ''
+  });
+
+  const handleSaveProfile = () => {
+    updateProfile(editData).then((result) => {
+      if (result.success) {
+        setIsEditing(false);
+      } else {
+        alert(`Profile update failed: ${result.error}`);
+      }
+    });
+  };
+
+  const handleCancelEdit = () => {
+    setEditData({
+      firstName: user?.firstName || '',
+      lastName: user?.lastName || '',
+      phoneNumber: user?.phoneNumber || '',
+      email: user?.email || '',
+      city: user?.city || '',
+      province: user?.province || '',
+      country: user?.country || ''
+    });
+    setIsEditing(false);
+  };
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+    try {
+      await signOut();
+      // Explicitly reset loading state before closing
+      setIsSigningOut(false);
+      // Small delay to ensure state is rendered before modal closes
+      setTimeout(() => {
+        onClose(); // Close the dashboard modal after signing out
+      }, 50);
+    } catch (error) {
+      console.error('Error signing out:', error);
+      setIsSigningOut(false);
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
+
+  const handleBookClass = () => {
+    onClose(); // Close the dashboard first
+    onOpenServiceSelection(); // Then open the service selection modal
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'upcoming': return 'bg-blue-100 text-blue-800';
+      case 'completed': return 'bg-green-100 text-green-800';
+      case 'cancelled': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getServiceTitle = (serviceType: string) => {
+    switch (serviceType) {
+      case 'individual': return 'Individual French Class';
+      case 'group': return 'Group French Class';
+      case 'exam': return 'French Exam Preparation';
+      case 'corporate': return 'Corporate Training';
+      default: return 'French Class';
+    }
+  };
+
+  const convertTo24Hour = (time12h: string) => {
+    const [time, modifier] = time12h.split(' ');
+    let [hours, minutes] = time.split(':');
+    if (hours === '12') {
+      hours = '00';
+    }
+    if (modifier === 'PM') {
+      hours = parseInt(hours, 10) + 12;
+    }
+    return `${hours}:${minutes}:00`;
+  };
+
+  const handleReschedule = (booking: any) => {
+    setSelectedBooking(booking);
+    setIsRescheduleModalOpen(true);
+  };
+
+  const handleCancel = (booking: any) => {
+    setSelectedBooking(booking);
+    setIsCancelModalOpen(true);
+  };
+
+  if (!isOpen || !user) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="relative bg-gradient-to-r from-lime-500 to-lime-600 p-6 rounded-t-2xl">
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 text-white hover:text-gray-200 transition-colors"
+          >
+            <X className="h-6 w-6" />
+          </button>
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-white mb-2">
+                Welcome, {user.firstName}!
+              </h2>
+              <p className="text-lime-100">Manage your account and view your learning progress</p>
+            </div>
+            <button
+              onClick={handleSignOut}
+              disabled={isSigningOut}
+              className="bg-white/20 text-white px-4 py-2 rounded-lg hover:bg-white/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isSigningOut ? (
+                <div className="flex items-center">
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  Signing Out...
+                </div>
+              ) : (
+                'Sign Out'
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="border-b border-gray-200">
+          <div className="flex">
+            <button
+              onClick={() => setActiveTab('profile')}
+              className={`flex-1 py-4 px-6 text-center font-medium transition-colors ${
+                activeTab === 'profile'
+                  ? 'text-lime-600 border-b-2 border-lime-600 bg-lime-50'
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              <User className="inline h-5 w-5 mr-2" />
+              Profile
+            </button>
+            <button
+              onClick={() => setActiveTab('bookings')}
+              className={`flex-1 py-4 px-6 text-center font-medium transition-colors ${
+                activeTab === 'bookings'
+                  ? 'text-lime-600 border-b-2 border-lime-600 bg-lime-50'
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              <Calendar className="inline h-5 w-5 mr-2" />
+              My Sessions ({bookings.length})
+            </button>
+          </div>
+        </div>
+
+        {/* Profile Tab */}
+        {activeTab === 'profile' && (
+          <div className="p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-xl font-bold text-gray-900">Profile Information</h3>
+              {!isEditing ? (
+                <button
+                  onClick={() => setIsEditing(true)}
+                  className="flex items-center bg-lime-500 text-white px-4 py-2 rounded-lg hover:bg-lime-600 transition-colors"
+                >
+                  <Edit2 className="h-4 w-4 mr-2" />
+                  Edit Profile
+                </button>
+              ) : (
+                <div className="flex space-x-2">
+                  <button
+                    onClick={handleSaveProfile}
+                    className="flex items-center bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors"
+                  >
+                    <Save className="h-4 w-4 mr-2" />
+                    Save
+                  </button>
+                  <button
+                    onClick={handleCancelEdit}
+                    className="flex items-center bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors"
+                  >
+                    <Cancel className="h-4 w-4 mr-2" />
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* First Name */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">First Name</label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    value={editData.firstName}
+                    onChange={(e) => setEditData({...editData, firstName: e.target.value})}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                  />
+                ) : (
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.firstName}</p>
+                )}
+              </div>
+
+              {/* Last Name */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    value={editData.lastName}
+                    onChange={(e) => setEditData({...editData, lastName: e.target.value})}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                  />
+                ) : (
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.lastName}</p>
+                )}
+              </div>
+
+              {/* Email */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                {isEditing ? (
+                  <input
+                    type="email"
+                    value={editData.email}
+                    onChange={(e) => setEditData({...editData, email: e.target.value})}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                  />
+                ) : (
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.email}</p>
+                )}
+              </div>
+
+              {/* Phone */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                {isEditing ? (
+                  <input
+                    type="tel"
+                    value={editData.phoneNumber}
+                    onChange={(e) => setEditData({...editData, phoneNumber: e.target.value})}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                  />
+                ) : (
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.phoneNumber}</p>
+                )}
+              </div>
+
+              {/* City */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">City</label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    value={editData.city}
+                    onChange={(e) => setEditData({...editData, city: e.target.value})}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                  />
+                ) : (
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.city}</p>
+                )}
+              </div>
+
+              {/* Province */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Province/State</label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    value={editData.province}
+                    onChange={(e) => setEditData({...editData, province: e.target.value})}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                  />
+                ) : (
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.province}</p>
+                )}
+              </div>
+
+              {/* Country */}
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Country</label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    value={editData.country}
+                    onChange={(e) => setEditData({...editData, country: e.target.value})}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                  />
+                ) : (
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.country}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Bookings Tab */}
+        {activeTab === 'bookings' && (
+          <div className="p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-xl font-bold text-gray-900">My Sessions</h3>
+              <button
+                onClick={handleBookClass}
+                className="flex items-center bg-lime-500 text-white px-4 py-2 rounded-lg hover:bg-lime-600 transition-colors font-medium"
+              >
+                <BookOpen className="h-4 w-4 mr-2" />
+                Book a Class
+              </button>
+            </div>
+            
+            {bookings.length === 0 ? (
+              <div className="text-center py-12">
+                <Calendar className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+                <h4 className="text-lg font-medium text-gray-900 mb-2">No sessions yet</h4>
+                <p className="text-gray-500 mb-6">Book your first French class to get started!</p>
+                <button
+                  onClick={handleBookClass}
+                  className="bg-lime-500 text-white font-bold px-6 py-3 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105"
+                >
+                  <BookOpen className="inline h-5 w-5 mr-2" />
+                  Book Your First Class
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {bookings.map((booking) => (
+                  <div key={booking.id} className="bg-gray-50 rounded-lg p-6 border border-gray-200">
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="text-lg font-semibold text-gray-900">
+                        {getServiceTitle(booking.serviceType)}
+                      </h4>
+                      <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(booking.status)}`}>
+                        {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                      </span>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
+                      <div>
+                        <span className="font-medium">Date:</span> {booking.date}
+                      </div>
+                      <div>
+                        <span className="font-medium">Time:</span> {booking.time}
+                      </div>
+                      <div>
+                        <span className="font-medium">Price:</span> {booking.price}
+                      </div>
+                    </div>
+                    
+                    {/* Action Buttons - Only show for upcoming sessions */}
+                    {booking.status === 'upcoming' && (
+                      <div className="flex flex-col sm:flex-row gap-3 mb-4">
+                        <button
+                          onClick={() => handleReschedule(booking)}
+                          className="flex items-center justify-center bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
+                        >
+                          <RotateCcw className="h-4 w-4 mr-2" />
+                          Reschedule
+                        </button>
+                        
+                        <button
+                          onClick={() => handleCancel(booking)}
+                          disabled={!canCancelSession(booking)}
+                          className={`flex items-center justify-center px-4 py-2 rounded-lg transition-colors ${
+                            canCancelSession(booking)
+                              ? 'bg-red-500 text-white hover:bg-red-600'
+                              : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                          }`}
+                          title={!canCancelSession(booking) ? 'Cancellation not permitted within 2 hours of session. Please reschedule.' : ''}
+                        >
+                          <X className="h-4 w-4 mr-2" />
+                          Cancel Session
+                        </button>
+                      </div>
+                    )}
+                    
+                    <div className="mt-4 text-xs text-gray-500">
+                      Session booked on: {new Date(booking.createdAt).toLocaleDateString()}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Modals */}
+        <RescheduleModal 
+          isOpen={isRescheduleModalOpen}
+          onClose={() => {
+            setIsRescheduleModalOpen(false);
+            setSelectedBooking(null);
+          }}
+          booking={selectedBooking}
+        />
+        
+        <CancelModal 
+          isOpen={isCancelModalOpen}
+          onClose={() => {
+            setIsCancelModalOpen(false);
+            setSelectedBooking(null);
+          }}
+          booking={selectedBooking}
+        />
+      </div>
+    </div>
+  );
+};
+
+  const canCancelWithRefund = (booking: any) => {
+    const sessionDateTime = new Date(`${booking.date}T${convertTo24Hour(booking.time)}`);
+    const now = new Date();
+    const diffInMs = sessionDateTime.getTime() - now.getTime();
+    const diffInHours = diffInMs / (1000 * 60 * 60);
+    
+    return diffInHours >= 2;
+  };
+
+
+const canCancelSession = (booking: any) => {
+  const sessionDateTime = new Date(`${booking.date}T${convertTo24Hour(booking.time)}`);
+  const now = new Date();
+  const diffInMs = sessionDateTime.getTime() - now.getTime();
+  const diffInHours = diffInMs / (1000 * 60 * 60);
+  
+  return diffInHours >= 2;
+};
+
+const convertTo24Hour = (time12h: string) => {
+  const [time, modifier] = time12h.split(' ');
+  let [hours, minutes] = time.split(':');
+  if (hours === '12') {
+    hours = '00';
+  }
+  if (modifier === 'PM') {
+    hours = parseInt(hours, 10) + 12;
+  }
+  return `${hours}:${minutes}:00`;
+};
+
+export default UserDashboard;
