@@ -142,11 +142,18 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       });
       console.log('🔍 [DEBUG] Raw profile data:', profileData);
       console.log('🔍 [DEBUG] Profile error details:', profileError);
+      console.log('🚨 [ADMIN_DEBUG] DETAILED PROFILE DATA:', JSON.stringify(profileData, null, 2));
+      console.log('🚨 [ADMIN_DEBUG] DETAILED PROFILE ERROR:', JSON.stringify(profileError, null, 2));
       console.log('🚨 [ADMIN_DEBUG] Profile data from database:', profileData);
       console.log('🚨 [ADMIN_DEBUG] is_admin value from database:', profileData?.is_admin);
 
       // Determine admin status - default to false if no profile found or error
       const isAdminUser = profileData?.is_admin || false;
+      console.log('🚨 [ADMIN_DEBUG] CRITICAL - profileData?.is_admin raw value:', profileData?.is_admin);
+      console.log('🚨 [ADMIN_DEBUG] CRITICAL - typeof profileData?.is_admin:', typeof profileData?.is_admin);
+      console.log('🚨 [ADMIN_DEBUG] CRITICAL - profileData?.is_admin === true:', profileData?.is_admin === true);
+      console.log('🚨 [ADMIN_DEBUG] CRITICAL - profileData?.is_admin === false:', profileData?.is_admin === false);
+      console.log('🚨 [ADMIN_DEBUG] CRITICAL - profileData?.is_admin === null:', profileData?.is_admin === null);
       console.log('👑 [ADMIN_FIX] User admin status:', isAdminUser);
       console.log('🔍 [DEBUG] is_admin value from database:', profileData?.is_admin);
       console.log('🔍 [DEBUG] Final isAdminUser boolean:', isAdminUser);
