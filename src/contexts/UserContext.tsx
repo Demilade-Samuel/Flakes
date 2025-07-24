@@ -235,21 +235,15 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     console.log('🔍 [DEBUG] Starting loadAllBookings function');
     try {
       console.log('📡 [DEBUG] About to query bookings table with profiles join');
-      const { data: allBookingsData, error } = await supabase
+      // First get all bookings
+      const { data: allBookingsData, error: bookingsError } = await supabase
         .from('bookings')
-        .select(`
-          *,
-          profiles!bookings_user_id_fkey (
-            first_name,
-            last_name,
-            phone_number
-          )
-        `)
+        .select('*')
         .order('created_at', { ascending: false });
 
-      if (error) {
-        console.error('💥 [ADMIN_BOOKINGS] Error loading all bookings:', error);
-        console.log('🔍 [DEBUG] Detailed booking query error:', error);
+      if (bookingsError) {
+        console.error('💥 [ADMIN_BOOKINGS] Error loading all bookings:', bookingsError);
+        console.log('🔍 [DEBUG] Detailed booking query error:', bookingsError);
         return;
       }
 
@@ -257,22 +251,49 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.log('🔍 [DEBUG] Raw allBookingsData:', allBookingsData);
 
       if (allBookingsData) {
-        const formattedAllBookings: Booking[] = allBookingsData.map(booking => ({
-          id: booking.id,
-          userId: booking.user_id,
-          serviceType: booking.service_type,
-          date: booking.date,
-          time: booking.time,
-          price: booking.price,
-          status: booking.status,
-          createdAt: booking.created_at,
-          // Add user info for admin view
-          userInfo: booking.profiles ? {
-            firstName: booking.profiles.first_name,
-            lastName: booking.profiles.last_name,
-            phoneNumber: booking.profiles.phone_number
-          } : undefined
-        }));
+        // Get unique user IDs from bookings
+        const userIds = [...new Set(allBookingsData.map(booking => booking.user_id))];
+        console.log('👥 [ADMIN_BOOKINGS] Found unique user IDs:', userIds);
+        
+        // Get user profiles for these IDs
+        const { data: profilesData, error: profilesError } = await supabase
+          .from('profiles')
+          .select('id, first_name, last_name, phone_number')
+          .in('id', userIds);
+        
+        if (profilesError) {
+          console.error('💥 [ADMIN_BOOKINGS] Error loading profiles:', profilesError);
+        }
+        
+        console.log('👥 [ADMIN_BOOKINGS] Profiles data:', profilesData);
+        
+        // Create a map of user profiles for quick lookup
+        const profilesMap = new Map();
+        if (profilesData) {
+          profilesData.forEach(profile => {
+            profilesMap.set(profile.id, profile);
+          });
+        }
+        
+        const formattedAllBookings: Booking[] = allBookingsData.map(booking => {
+          const userProfile = profilesMap.get(booking.user_id);
+          return {
+            id: booking.id,
+            userId: booking.user_id,
+            serviceType: booking.service_type,
+            date: booking.date,
+            time: booking.time,
+            price: booking.price,
+            status: booking.status,
+            createdAt: booking.created_at,
+            // Add user info for admin view
+            userInfo: userProfile ? {
+              firstName: userProfile.first_name,
+              lastName: userProfile.last_name,
+              phoneNumber: userProfile.phone_number
+            } : undefined
+          };
+        });
 
         console.log('✅ [ADMIN_BOOKINGS] Loaded', formattedAllBookings.length, 'bookings for admin');
         console.log('🔍 [DEBUG] Formatted bookings array:', formattedAllBookings);
