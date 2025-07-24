@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Calendar, Clock, CheckCircle } from 'lucide-react';
 import { useUser, Booking } from '../contexts/UserContext';
+import { useAsyncOperation } from '../hooks/useAsyncOperation';
 
 interface RescheduleModalProps {
   isOpen: boolean;
@@ -11,9 +12,17 @@ interface RescheduleModalProps {
 const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, booking }) => {
   const [newDate, setNewDate] = useState('');
   const [newTime, setNewTime] = useState('');
-  const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const { updateBooking } = useUser();
+
+  // Initialize update booking operation
+  const updateBookingOperation = useAsyncOperation(async (bookingId: string, updateData: any) => {
+    const result = await updateBooking(bookingId, updateData);
+    if (!result.success) {
+      throw new Error(result.error || 'Reschedule failed');
+    }
+    return result;
+  });
 
   const availableTimes = [
     '09:00 AM', '10:30 AM', '12:00 PM', '01:30 PM', '03:00 PM', '04:30 PM', '06:00 PM', '07:30 PM'
@@ -32,19 +41,14 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
   const handleReschedule = async () => {
     if (!booking || !newDate || !newTime) return;
 
-    setIsProcessing(true);
-    
-    const result = await updateBooking(booking.id, {
+    const result = await updateBookingOperation.run(booking.id, {
       date: newDate,
       time: newTime
     });
 
-    setIsProcessing(false);
 
-    if (result.success) {
+    if (result) {
       setIsSuccess(true);
-    } else {
-      alert(`Reschedule failed: ${result.error}`);
     }
   };
 
@@ -130,10 +134,10 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
 
               <button
                 onClick={handleReschedule}
-                disabled={!newDate || !newTime || isProcessing}
+                disabled={!newDate || !newTime || updateBookingOperation.loading}
                 className="w-full bg-blue-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
               >
-                {isProcessing ? (
+                {updateBookingOperation.loading ? (
                   <div className="flex items-center justify-center">
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
                     Rescheduling...
