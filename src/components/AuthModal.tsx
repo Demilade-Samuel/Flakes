@@ -145,7 +145,6 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
       <div 
         className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto auth-modal"
         data-signedup={signedUp ? "true" : "false"}
@@ -258,7 +257,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
 
         {/* Sign Up Form */}
         {mode === 'signup' && (
-          <form onSubmit={handleSignUp} className="p-6 space-y-4 signup-form">
+          <form onSubmit={handleSignUp} className="p-6 space-y-4">
             {/* First Name & Last Name */}
             <div className="grid grid-cols-2 gap-4">
               <div>
