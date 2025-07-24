@@ -38,6 +38,7 @@ export interface Booking {
     firstName: string;
     lastName: string;
     phoneNumber: string;
+    email: string;
   };
 }
 
@@ -267,6 +268,23 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         
         console.log('👥 [ADMIN_BOOKINGS] Profiles data:', profilesData);
         
+        // Get user emails from auth.users (since email is stored there, not in profiles)
+        const { data: authUsersData, error: authUsersError } = await supabase.auth.admin.listUsers();
+        
+        if (authUsersError) {
+          console.error('💥 [ADMIN_BOOKINGS] Error loading auth users:', authUsersError);
+        }
+        
+        console.log('📧 [ADMIN_BOOKINGS] Auth users data:', authUsersData);
+        
+        // Create a map of user emails for quick lookup
+        const emailsMap = new Map();
+        if (authUsersData?.users) {
+          authUsersData.users.forEach(authUser => {
+            emailsMap.set(authUser.id, authUser.email);
+          });
+        }
+        
         // Create a map of user profiles for quick lookup
         const profilesMap = new Map();
         if (profilesData) {
@@ -277,6 +295,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         
         const formattedAllBookings: Booking[] = allBookingsData.map(booking => {
           const userProfile = profilesMap.get(booking.user_id);
+          const userEmail = emailsMap.get(booking.user_id);
           return {
             id: booking.id,
             userId: booking.user_id,
@@ -290,7 +309,8 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             userInfo: userProfile ? {
               firstName: userProfile.first_name,
               lastName: userProfile.last_name,
-              phoneNumber: userProfile.phone_number
+              phoneNumber: userProfile.phone_number,
+              email: userEmail || 'N/A'
             } : undefined
           };
         });
