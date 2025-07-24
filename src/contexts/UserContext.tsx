@@ -402,6 +402,36 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return { success: false, error: error.message };
       }
 
+      // Create profile entry in the profiles table
+      if (data.user) {
+        console.log('👤 [SIGNUP] Creating profile entry for user:', data.user.id);
+        try {
+          const { error: profileError } = await supabase
+            .from('profiles')
+            .insert({
+              id: data.user.id,
+              first_name: userData.firstName,
+              last_name: userData.lastName,
+              phone_number: userData.phoneNumber,
+              city: userData.city,
+              province: userData.province,
+              country: userData.country,
+              is_admin: false // Default to false, can be manually updated later
+            });
+
+          if (profileError) {
+            console.error('💥 [SIGNUP] Profile creation error:', profileError.message);
+            // Don't fail the entire signup if profile creation fails
+            // The user can still use the app, just without full profile features
+          } else {
+            console.log('✅ [SIGNUP] Profile entry created successfully');
+          }
+        } catch (profileCreateError) {
+          console.error('💥 [SIGNUP] Unexpected profile creation error:', profileCreateError);
+          // Continue with signup even if profile creation fails
+        }
+      }
+
       // If there's a user but no session, Supabase requires email verification
       if (data.user && !data.session) {
         console.log('📧 [SIGNUP] User created but email confirmation required');
