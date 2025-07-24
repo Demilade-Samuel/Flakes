@@ -164,6 +164,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       
       console.log('🔥 [CACHE_BUST_v2] Created user object:', newUser);
       console.log('🔍 [DEBUG] User object isAdmin property:', newUser.isAdmin);
+      console.log('🚨 [ADMIN_BUTTON_DEBUG] Setting user with isAdmin:', newUser.isAdmin);
       console.log('🔥 [CACHE_BUST_v2] Setting user state...');
       setUser(newUser);
       
