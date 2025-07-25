@@ -28,14 +28,23 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
   
   // Wrapper for signUpOperation that handles validation
   const signUpWithValidation = async (userData: any) => {
-    const result = await signUp(userData);
+    // Basic validation checks - handled here so errors show in UI
+    if (userData.password !== userData.confirmPassword) {
+      throw new Error('Passwords do not match');
+    }
+    if (userData.password.length < 6) {
+      throw new Error('Password must be at least 6 characters long');
+    }
+    // Remove confirmPassword before sending to backend
+    const { confirmPassword, ...signUpFields } = userData;
+    const result = await signUp(signUpFields);
     if (!result.success) {
       throw new Error(result.error || 'Sign up failed');
     }
-    return result;
-    // Set signedUp flag to trigger CSS hiding
+    resetForms();
     setSignedUp(true);
-
+    setMode('success');
+    return result;
   };
 
   // Initialize sign up operation with validation wrapper
@@ -47,6 +56,18 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
       setMode(initialMode);
     }
   }, [isOpen, initialMode]);
+
+  // Prevent body scroll when modal is open
+  React.useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
 
   // Sign In Form Data
   const [signInData, setSignInData] = useState({
@@ -67,6 +88,31 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
     confirmPassword: ''
   });
 
+  // Toast error state
+  const [toastError, setToastError] = useState<string | null>(null);
+
+  // Show toast on error for sign in
+  React.useEffect(() => {
+    if (signInOperation.error) {
+      setToastError(signInOperation.error.message);
+    }
+  }, [signInOperation.error]);
+
+  // Show toast on error for sign up
+  React.useEffect(() => {
+    if (signUpOperation.error) {
+      setToastError(signUpOperation.error.message);
+    }
+  }, [signUpOperation.error]);
+
+  // Auto-hide toast after 4s
+  React.useEffect(() => {
+    if (toastError) {
+      const timer = setTimeout(() => setToastError(null), 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [toastError]);
+
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -83,31 +129,8 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    // Basic validation checks
-    if (signUpData.password !== signUpData.confirmPassword) {
-      throw new Error('Passwords do not match');
-    }
-
-    if (signUpData.password.length < 6) {
-      throw new Error('Password must be at least 6 characters long');
-    }
-
-    const { confirmPassword, ...userData } = signUpData;
-    const result = await signUpOperation.run(userData);
-    
-    if (result) {
-      if (result.requiresEmailVerification) {
-        // Show success screen with email verification message
-        setMode('success');
-      } else {
-        // Instant sign-in - close modal immediately
-        setTimeout(() => {
-          resetForms();
-          onClose();
-        }, 50);
-      }
-    }
+    // Only run validation through signUpOperation
+    await signUpOperation.run(signUpData);
   };
 
   const resetForms = () => {
@@ -146,11 +169,11 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div 
-        className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto auth-modal"
+        className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto scrollbar-hidden  auth-modal"
         data-signedup={signedUp ? "true" : "false"}
       >
         {/* Header */}
-        <div className="relative bg-gradient-to-r from-lime-500 to-lime-600 p-6 rounded-t-2xl">
+        <div className="sticky top-0 bg-gradient-to-r from-lime-500 to-lime-600 p-6 rounded-t-2xl">
           <button
             onClick={handleClose}
             className="absolute top-4 right-4 text-white hover:text-gray-200 transition-colors"
@@ -184,7 +207,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
                 value={signInData.email}
                 onChange={(e) => setSignInData({...signInData, email: e.target.value})}
                 required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent transition-all duration-200"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition-all duration-200"
                 placeholder="john.doe@example.com"
               />
             </div>
@@ -200,7 +223,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
                   value={signInData.password}
                   onChange={(e) => setSignInData({...signInData, password: e.target.value})}
                   required
-                  className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg outline-none transition-all duration-200"
                   placeholder="Enter your password"
                 />
                 <button
@@ -212,18 +235,6 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
                 </button>
               </div>
             </div>
-
-            {/* Error Popup - Below form fields */}
-            {signInOperation.error && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-4 shadow-lg">
-                <div className="flex items-start">
-                  <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 mr-3 flex-shrink-0" />
-                  <div className="flex-1">
-                    <p className="text-red-800 text-sm font-medium">{signInOperation.error.message}</p>
-                  </div>
-                </div>
-              </div>
-            )}
 
             <button
               type="submit"
@@ -271,7 +282,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
                   value={signUpData.firstName}
                   onChange={(e) => setSignUpData({...signUpData, firstName: e.target.value})}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition-all duration-200"
                   placeholder="John"
                 />
               </div>
@@ -286,7 +297,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
                   value={signUpData.lastName}
                   onChange={(e) => setSignUpData({...signUpData, lastName: e.target.value})}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition-all duration-200"
                   placeholder="Doe"
                 />
               </div>
@@ -304,7 +315,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
                 value={signUpData.phoneNumber}
                 onChange={(e) => setSignUpData({...signUpData, phoneNumber: e.target.value})}
                 required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent transition-all duration-200"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition-all duration-200"
                 placeholder="+1 (555) 123-4567"
               />
             </div>
@@ -321,7 +332,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
                 value={signUpData.email}
                 onChange={(e) => setSignUpData({...signUpData, email: e.target.value})}
                 required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent transition-all duration-200"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition-all duration-200"
                 placeholder="john.doe@example.com"
               />
             </div>
@@ -338,7 +349,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
                 value={signUpData.city}
                 onChange={(e) => setSignUpData({...signUpData, city: e.target.value})}
                 required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent transition-all duration-200"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition-all duration-200"
                 placeholder="Toronto"
               />
             </div>
@@ -356,7 +367,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
                   value={signUpData.province}
                   onChange={(e) => setSignUpData({...signUpData, province: e.target.value})}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition-all duration-200"
                   placeholder="Ontario"
                 />
               </div>
@@ -371,7 +382,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
                   value={signUpData.country}
                   onChange={(e) => setSignUpData({...signUpData, country: e.target.value})}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition-all duration-200"
                   placeholder="Canada"
                 />
               </div>
@@ -390,7 +401,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
                   onChange={(e) => setSignUpData({...signUpData, password: e.target.value})}
                   required
                   minLength={6}
-                  className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg outline-none transition-all duration-200"
                   placeholder="Create a password (min. 6 characters)"
                 />
                 <button
@@ -414,22 +425,10 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
                 value={signUpData.confirmPassword}
                 onChange={(e) => setSignUpData({...signUpData, confirmPassword: e.target.value})}
                 required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent transition-all duration-200"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition-all duration-200"
                 placeholder="Confirm your password"
               />
             </div>
-
-            {/* Error Popup - Below form fields */}
-            {signUpOperation.error && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-4 shadow-lg">
-                <div className="flex items-start">
-                  <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 mr-3 flex-shrink-0" />
-                  <div className="flex-1">
-                    <p className="text-red-800 text-sm font-medium">{signUpOperation.error.message}</p>
-                  </div>
-                </div>
-              </div>
-            )}
 
             <button
               type="submit"
@@ -470,17 +469,17 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
           <div className="p-6 text-center">
             <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-6" />
             <h3 className="text-2xl font-bold text-gray-900 mb-4">
-              {signUpOperation.data?.error ? 'Check Your Email!' : 'Account Created Successfully!'}
+              {signUpOperation.data?.requiresEmailVerification ? 'Check Your Email!' : 'Account Created Successfully!'}
             </h3>
             <p className="text-gray-600 mb-8">
-              {signUpOperation.data?.error 
-                ? signUpOperation.data.error
-                : 'Welcome to Flakeservices! Your account has been created successfully and you\'re ready to start your French learning journey.'
+              {signUpOperation.data?.requiresEmailVerification
+                ? 'Please check your email to verify your account before signing in.'
+                : "Welcome to Flakeservices! Your account has been created successfully and you're ready to start your French learning journey."
               }
             </p>
             
             <div className="space-y-4">
-              {!signUpOperation.data?.error && (
+              {!signUpOperation.data?.requiresEmailVerification && (
                 <button
                   onClick={handleContinueToBook}
                   className="w-full bg-lime-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105"
@@ -492,14 +491,25 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
               <button
                 onClick={handleClose}
                 className={`w-full font-medium py-3 px-6 rounded-lg transition-colors ${
-                  signUpOperation.data?.error 
+                  signUpOperation.data?.requiresEmailVerification 
                     ? 'bg-lime-500 text-white hover:bg-lime-600' 
                     : 'bg-gray-500 text-white hover:bg-gray-600'
                 }`}
               >
-                {signUpOperation.data?.error ? 'Got It' : 'Close'}
+                {signUpOperation.data?.requiresEmailVerification ? 'Got It' : 'Close'}
               </button>
             </div>
+          </div>
+        )}
+
+        {/* Error Toast - Top Right */}
+        {toastError && (
+          <div className="fixed top-6 right-6 z-[9999] transform transition-all duration-500 translate-x-0 opacity-100 animate-slide-in-right flex items-center bg-red-50 border border-red-200 rounded-lg p-4 shadow-lg min-w-[260px] max-w-xs">
+            <AlertCircle className="h-5 w-5 text-red-500 mr-3 flex-shrink-0" />
+            <span className="text-red-800 text-sm font-medium flex-1">{toastError}</span>
+            <button onClick={() => setToastError(null)} className="ml-2 text-red-400 hover:text-red-600 focus:outline-none">
+              <X className="h-4 w-4" />
+            </button>
           </div>
         )}
       </div>

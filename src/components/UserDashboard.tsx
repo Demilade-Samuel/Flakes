@@ -225,7 +225,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     type="text"
                     value={editData.firstName}
                     onChange={(e) => setEditData({...editData, firstName: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
                   <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.firstName}</p>
@@ -240,7 +240,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     type="text"
                     value={editData.lastName}
                     onChange={(e) => setEditData({...editData, lastName: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
                   <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.lastName}</p>
@@ -255,7 +255,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     type="email"
                     value={editData.email}
                     onChange={(e) => setEditData({...editData, email: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
                   <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.email}</p>
@@ -270,7 +270,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     type="tel"
                     value={editData.phoneNumber}
                     onChange={(e) => setEditData({...editData, phoneNumber: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
                   <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.phoneNumber}</p>
@@ -285,7 +285,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     type="text"
                     value={editData.city}
                     onChange={(e) => setEditData({...editData, city: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
                   <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.city}</p>
@@ -300,7 +300,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     type="text"
                     value={editData.province}
                     onChange={(e) => setEditData({...editData, province: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
                   <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.province}</p>
@@ -315,7 +315,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     type="text"
                     value={editData.country}
                     onChange={(e) => setEditData({...editData, country: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
                   <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.country}</p>

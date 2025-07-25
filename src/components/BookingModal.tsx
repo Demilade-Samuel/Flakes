@@ -202,7 +202,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                   value={corporateData.companyName}
                   onChange={(e) => setCorporateData({...corporateData, companyName: e.target.value})}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                 />
               </div>
               <div>
@@ -212,7 +212,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                   value={corporateData.industry}
                   onChange={(e) => setCorporateData({...corporateData, industry: e.target.value})}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                 />
               </div>
             </div>
@@ -224,7 +224,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                 value={corporateData.fullAddress}
                 onChange={(e) => setCorporateData({...corporateData, fullAddress: e.target.value})}
                 required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
               />
             </div>
 
@@ -235,7 +235,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                 value={corporateData.website}
                 onChange={(e) => setCorporateData({...corporateData, website: e.target.value})}
                 required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                 placeholder="https://www.example.com"
               />
             </div>
@@ -248,7 +248,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                   value={corporateData.contactName}
                   onChange={(e) => setCorporateData({...corporateData, contactName: e.target.value})}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                 />
               </div>
               <div>
@@ -258,7 +258,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                   value={corporateData.contactPhone}
                   onChange={(e) => setCorporateData({...corporateData, contactPhone: e.target.value})}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                 />
               </div>
             </div>
@@ -270,7 +270,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                 value={corporateData.contactEmail}
                 onChange={(e) => setCorporateData({...corporateData, contactEmail: e.target.value})}
                 required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
               />
             </div>
 
@@ -284,7 +284,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                 required
                 maxLength={250}
                 rows={4}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent resize-none"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none resize-none"
                 placeholder="Please describe your corporate French training needs..."
               />
               <div className="text-right text-sm text-gray-500 mt-1">
@@ -327,7 +327,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                   value={bookingData.date}
                   onChange={(e) => setBookingData({...bookingData, date: e.target.value})}
                   min={new Date().toISOString().split('T')[0]}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                 />
               </div>
 
@@ -383,7 +383,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                   type="text"
                   value={bookingData.cardholderName}
                   onChange={(e) => setBookingData({...bookingData, cardholderName: e.target.value})}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   placeholder="John Doe"
                 />
               </div>
@@ -394,7 +394,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                   type="text"
                   value={bookingData.cardNumber}
                   onChange={(e) => setBookingData({...bookingData, cardNumber: e.target.value})}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   placeholder="1234 5678 9012 3456"
                 />
               </div>
@@ -406,7 +406,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                     type="text"
                     value={bookingData.expiryDate}
                     onChange={(e) => setBookingData({...bookingData, expiryDate: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                     placeholder="MM/YY"
                   />
                 </div>
@@ -416,7 +416,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                     type="text"
                     value={bookingData.cvv}
                     onChange={(e) => setBookingData({...bookingData, cvv: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                     placeholder="123"
                   />
                 </div>

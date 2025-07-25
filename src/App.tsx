@@ -10,15 +10,16 @@ import { useUser } from './contexts/UserContext';
 
 function App() {
   const { user, isAdmin } = useUser();
+  console.log(user);
   
-  // Debug admin status
-  console.log('🚨 [ADMIN_BUTTON_DEBUG] App render - user:', user?.firstName, 'isAdmin:', isAdmin);
-  console.log('🚨 [ADMIN_BUTTON_DEBUG] user?.isAdmin:', user?.isAdmin);
-  console.log('🚨 [ADMIN_DEBUG] App component render');
-  console.log('🚨 [ADMIN_DEBUG] user object:', user);
-  console.log('🚨 [ADMIN_DEBUG] isAdmin from context:', isAdmin);
-  console.log('🚨 [ADMIN_DEBUG] user?.isAdmin direct:', user?.isAdmin);
-  console.log('🚨 [ADMIN_DEBUG] Should show admin button?', (isAdmin || user?.isAdmin));
+  // // Debug admin status
+  // console.log('🚨 [ADMIN_BUTTON_DEBUG] App render - user:', user?.firstName, 'isAdmin:', isAdmin);
+  // console.log('🚨 [ADMIN_BUTTON_DEBUG] user?.isAdmin:', user?.isAdmin);
+  // console.log('🚨 [ADMIN_DEBUG] App component render');
+  // console.log('🚨 [ADMIN_DEBUG] user object:', user);
+  // console.log('🚨 [ADMIN_DEBUG] isAdmin from context:', isAdmin);
+  // console.log('🚨 [ADMIN_DEBUG] user?.isAdmin direct:', user?.isAdmin);
+  // console.log('🚨 [ADMIN_DEBUG] Should show admin button?', (isAdmin || user?.isAdmin));
   
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
@@ -67,7 +68,7 @@ function App() {
               <BookOpen className="h-8 w-8 text-lime-500" />
               <span className="ml-2 text-xl font-bold text-gray-900">Flakeservices</span>
             </div>
-            <div className="hidden md:flex space-x-8">
+            <div className="hidden md:flex items-center space-x-8">
               <a href="#home" className="text-gray-700 hover:text-lime-500 transition-colors">Home</a>
               <a href="#services" className="text-gray-700 hover:text-lime-500 transition-colors">Services</a>
               <a href="#about" className="text-gray-700 hover:text-lime-500 transition-colors">About</a>
@@ -78,8 +79,8 @@ function App() {
                   <span className="text-gray-700">Welcome, {user.firstName}!</span>
                   {(isAdmin || user?.isAdmin) && (
                     <>
-                      {console.log('🚨 [ADMIN_BUTTON_DEBUG] Rendering admin button - isAdmin:', isAdmin, 'user.isAdmin:', user.isAdmin)}
-                      {console.log('🚨 [ADMIN_DEBUG] Admin button should render now')}
+                      {/* {console.log('🚨 [ADMIN_BUTTON_DEBUG] Rendering admin button - isAdmin:', isAdmin, 'user.isAdmin:', user.isAdmin)}
+                      {console.log('🚨 [ADMIN_DEBUG] Admin button should render now')} */}
                     <button
                       onClick={() => setIsAdminDashboardOpen(true)}
                       className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors flex items-center"
@@ -91,7 +92,7 @@ function App() {
                   )}
                   {!(isAdmin || user?.isAdmin) && (
                     <>
-                      {console.log('🚨 [ADMIN_DEBUG] Admin button NOT rendering - isAdmin:', isAdmin, 'user?.isAdmin:', user?.isAdmin)}
+                      {/* {console.log('🚨 [ADMIN_DEBUG] Admin button NOT rendering - isAdmin:', isAdmin, 'user?.isAdmin:', user?.isAdmin)} */}
                     </>
                   )}
                   <button
@@ -185,7 +186,7 @@ function App() {
           </div>
 
           {/* Scroll Indicator */}
-          <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+          <div onClick={scrollToServices} className="absolute bottom-[-18rem] left-1/2 transform -translate-x-1/2 animate-bounce cursor-pointer">
             <ChevronDown className="h-8 w-8 text-white" />
           </div>
         </div>
@@ -470,7 +471,7 @@ function App() {
 
           <div className="max-w-4xl mx-auto">
             <div className="bg-white/95 backdrop-blur-sm rounded-xl shadow-2xl p-8">
-              <form className="space-y-6">
+              <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); }}>
                 {/* First Row - Full Name and Email */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
@@ -483,7 +484,7 @@ function App() {
                       id="fullName"
                       name="fullName"
                       required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent transition-all duration-200"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition-all duration-200"
                       placeholder="Enter your full name"
                     />
                   </div>
@@ -498,7 +499,7 @@ function App() {
                       id="email"
                       name="email"
                       required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent transition-all duration-200"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition-all duration-200"
                       placeholder="Enter your email address"
                     />
                   </div>
@@ -514,7 +515,7 @@ function App() {
                     type="tel"
                     id="phone"
                     name="phone"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent transition-all duration-200"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition-all duration-200"
                     placeholder="Enter your phone number"
                   />
                 </div>
@@ -529,7 +530,7 @@ function App() {
                     id="description"
                     name="description"
                     rows={4}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent transition-all duration-200 resize-none"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition-all duration-200 resize-none"
                     placeholder="Tell us about your French learning goals..."
                   ></textarea>
                 </div>
