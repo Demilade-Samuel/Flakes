@@ -10,25 +10,11 @@ import { useUser } from './contexts/UserContext';
 
 function App() {
   const { user, isAdmin } = useUser();
-  console.log(user);
   
-  console.log('===== APP COMPONENT RENDER =====');
-  console.log('User object:', user);
-  console.log('User isAdmin property:', user?.isAdmin);
-  console.log('isAdmin from context:', isAdmin);
-  console.log('Should show admin button (user?.isAdmin):', user?.isAdmin);
-  console.log('Should show admin button (isAdmin):', isAdmin);
-  console.log('Should show admin button (combined):', (isAdmin || user?.isAdmin));
-  console.log('===== END APP RENDER DEBUG =====');
-  
-  // // Debug admin status
-  // console.log('🚨 [ADMIN_BUTTON_DEBUG] App render - user:', user?.firstName, 'isAdmin:', isAdmin);
-  // console.log('🚨 [ADMIN_BUTTON_DEBUG] user?.isAdmin:', user?.isAdmin);
-  // console.log('🚨 [ADMIN_DEBUG] App component render');
-  // console.log('🚨 [ADMIN_DEBUG] user object:', user);
-  // console.log('🚨 [ADMIN_DEBUG] isAdmin from context:', isAdmin);
-  // console.log('🚨 [ADMIN_DEBUG] user?.isAdmin direct:', user?.isAdmin);
-  // console.log('🚨 [ADMIN_DEBUG] Should show admin button?', (isAdmin || user?.isAdmin));
+  // Debug admin status for troubleshooting
+  if (user) {
+    console.log('🔍 [ADMIN_DEBUG] User:', user.email, 'isAdmin:', isAdmin, 'user.isAdmin:', user.isAdmin);
+  }
   
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');

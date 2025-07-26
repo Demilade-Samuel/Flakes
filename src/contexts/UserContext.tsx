@@ -148,32 +148,29 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       let isAdminUser = false;
       let userProfileData = null;
       
-      // HARDCODED ADMIN CHECK FOR DEBUGGING
-      const adminEmails = [
-        'demiladesamuel225@gmail.com',
-        'admin@flakeservices.com'
-        // Add more specific admin emails here as needed
+      // VERY RESTRICTIVE ADMIN CHECK - Only specific emails
+      const ADMIN_EMAILS = [
+        'demiladesamuel225@gmail.com'
       ];
       
-      const isHardcodedAdmin = adminEmails.includes(authUser.email || '');
+      const isHardcodedAdmin = ADMIN_EMAILS.includes(authUser.email || '');
       
       if (profileError) {
         console.log('🚨 [ADMIN_FIX_v3] Profile query had error:', profileError.message);
         
-        // Only use hardcoded admin check if profile query fails
-        isAdminUser = isHardcodedAdmin;
+        // If profile query fails, default to false (no admin access)
+        isAdminUser = false;
       } else if (profileData) {
         userProfileData = profileData;
-        // Check database value first, then hardcoded email as fallback
+        // Only check database value - be very strict
         const dbAdminStatus = profileData.is_admin === true;
-        isAdminUser = dbAdminStatus || isHardcodedAdmin;
+        isAdminUser = dbAdminStatus;
         console.log('🚨 [ADMIN_FIX_v3] Profile data found, is_admin value:', profileData.is_admin);
         console.log('🚨 [ADMIN_FIX_v3] DB admin status:', dbAdminStatus);
-        console.log('🚨 [ADMIN_FIX_v3] Hardcoded admin status:', isHardcodedAdmin);
         console.log('🚨 [ADMIN_FIX_v3] Final admin status:', isAdminUser);
       } else {
-        console.log('🚨 [ADMIN_FIX_v3] No profile data and no error - using hardcoded check only');
-        isAdminUser = isHardcodedAdmin;
+        console.log('🚨 [ADMIN_FIX_v3] No profile data and no error - defaulting to false');
+        isAdminUser = false;
       }
       
       console.log('🚨 [ADMIN_FIX_v3] FINAL isAdminUser value:', isAdminUser);
