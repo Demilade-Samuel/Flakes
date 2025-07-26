@@ -284,28 +284,53 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // Get unique user IDs from bookings
       const userIds = [...new Set(bookingsData.map(booking => booking.user_id))];
       
-      // Fetch user profiles for all users
+      // Fetch user profiles for all users - use admin context
       const { data: profilesData, error: profilesError } = await supabase
         .from('profiles')
         .select('id, first_name, last_name, phone_number')
         .in('id', userIds);
 
-      // Get user emails from auth.users (admin can access this)
-      const { data: usersData, error: usersError } = await supabase.auth.admin.listUsers();
+      // Try to get user emails from auth metadata first, then fallback to direct query
+      let emailsMap = new Map();
       
-      // Create a map of user profiles and emails
+      // Method 1: Try to get emails from auth.users table directly (if RLS allows)
+      try {
+        const { data: authUsersData, error: authError } = await supabase
+          .from('auth.users')
+          .select('id, email')
+          .in('id', userIds);
+          
+        if (authUsersData && !authError) {
+          authUsersData.forEach(user => {
+            emailsMap.set(user.id, user.email);
+          });
+        }
+      } catch (authQueryError) {
+        console.log('Auth table query failed, trying admin API...');
+      }
+      
+      // Method 2: If direct query failed, try admin API
+      if (emailsMap.size === 0) {
+        try {
+          const { data: adminUsersData, error: adminError } = await supabase.auth.admin.listUsers();
+          if (adminUsersData?.users && !adminError) {
+            adminUsersData.users.forEach(user => {
+              if (userIds.includes(user.id)) {
+                emailsMap.set(user.id, user.email);
+              }
+            });
+          }
+        } catch (adminApiError) {
+          console.log('Admin API also failed, will show emails as unavailable');
+        }
+      }
+      
+      // Create a map of user profiles
       const profilesMap = new Map();
-      const emailsMap = new Map();
       
       if (profilesData) {
         profilesData.forEach(profile => {
           profilesMap.set(profile.id, profile);
-        });
-      }
-      
-      if (usersData?.users) {
-        usersData.users.forEach(user => {
-          emailsMap.set(user.id, user.email);
         });
       }
 
@@ -327,7 +352,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             firstName: profile?.first_name || 'Unknown',
             lastName: profile?.last_name || 'User',
             phoneNumber: profile?.phone_number || 'Not provided',
-            email: email || 'Not available'
+            email: email || 'Contact admin for email'
           }
         };
       });
@@ -354,10 +379,10 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             status: booking.status,
             createdAt: booking.created_at,
             userInfo: {
-              firstName: 'User',
-              lastName: 'Info',
-              phoneNumber: 'Contact admin',
-              email: 'Contact admin'
+              firstName: 'Loading...',
+              lastName: 'User Info',
+              phoneNumber: 'Refresh to load',
+              email: 'Refresh to load'
             }
           }));
           setAllBookings(fallbackBookings);
