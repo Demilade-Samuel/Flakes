@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { X, Users, Calendar, Building, Clock, Mail, Phone, Globe, MapPin, User, AlertCircle, RefreshCw } from 'lucide-react';
+import { X, Users, Calendar, Building, Clock, Mail, Phone, Globe, MapPin, User, AlertCircle, RefreshCw, Shield, Settings } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
+import AdminManagement from './AdminManagement';
 
 interface AdminDashboardProps {
   isOpen: boolean;
@@ -9,8 +10,9 @@ interface AdminDashboardProps {
 
 const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
   const { user, allBookings, corporateRequests, isAdmin, refreshAdminData } = useUser();
-  const [activeTab, setActiveTab] = useState<'all' | 'cancelled' | 'rescheduled' | 'corporate'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'cancelled' | 'rescheduled' | 'corporate' | 'admin-management'>('all');
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [showAdminManagement, setShowAdminManagement] = useState(false);
 
   // Don't render if not admin or not open
   if (!isOpen || !user || !isAdmin) return null;
@@ -158,6 +160,13 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
             >
               <Building className="inline h-5 w-5 mr-2" />
               Corporate Requests ({corporateRequests.length})
+            </button>
+            <button
+              onClick={() => setShowAdminManagement(true)}
+              className="flex-shrink-0 py-4 px-6 text-center font-medium text-gray-500 hover:text-gray-700 transition-colors"
+            >
+              <Shield className="inline h-5 w-5 mr-2" />
+              Manage Admins
             </button>
           </div>
         </div>
@@ -349,6 +358,13 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
             </div>
           )}
         </div>
+
+        {/* Admin Management Modal */}
+        {showAdminManagement && (
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <AdminManagement onClose={() => setShowAdminManagement(false)} />
+          </div>
+        )}
       </div>
     </div>
   );
