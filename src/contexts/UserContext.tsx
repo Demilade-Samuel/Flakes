@@ -160,6 +160,15 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // console.log('🚨 [ADMIN_DEBUG] DETAILED PROFILE ERROR:', JSON.stringify(profileError, null, 2));
       // console.log('🚨 [ADMIN_DEBUG] Profile data from database:', profileData);
       // console.log('🚨 [ADMIN_DEBUG] is_admin value from database:', profileData?.is_admin);
+      
+      console.log('===== CRITICAL DEBUG INFO =====');
+      console.log('Profile Data (full):', JSON.stringify(profileData, null, 2));
+      console.log('Profile Error:', JSON.stringify(profileError, null, 2));
+      console.log('is_admin raw value:', profileData?.is_admin);
+      console.log('is_admin type:', typeof profileData?.is_admin);
+      console.log('is_admin === true:', profileData?.is_admin === true);
+      console.log('is_admin == true:', profileData?.is_admin == true);
+      console.log('===== END CRITICAL DEBUG =====');
 
       // Determine admin status - default to false if no profile found or error
       let isAdminUser = false;
