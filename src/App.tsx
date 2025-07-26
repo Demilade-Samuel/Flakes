@@ -13,7 +13,8 @@ function App() {
   
   // Debug admin status for troubleshooting
   if (user) {
-    console.log('🔍 [ADMIN_DEBUG] User:', user.email, 'isAdmin:', isAdmin, 'user.isAdmin:', user.isAdmin);
+    console.log('🔍 [ADMIN_DEBUG] User:', user.email, 'isAdmin from context:', isAdmin, 'user.isAdmin property:', user.isAdmin);
+    console.log('🔍 [ADMIN_DEBUG] Should show admin button:', isAdmin);
   }
   
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);

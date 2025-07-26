@@ -148,28 +148,23 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       let isAdminUser = false;
       let userProfileData = null;
       
-      // VERY RESTRICTIVE ADMIN CHECK - Only specific emails
-      const ADMIN_EMAILS = [
-        'demiladesamuel225@gmail.com'
-      ];
-      
-      const isHardcodedAdmin = ADMIN_EMAILS.includes(authUser.email || '');
-      
       if (profileError) {
         console.log('🚨 [ADMIN_FIX_v3] Profile query had error:', profileError.message);
         
-        // If profile query fails, default to false (no admin access)
+        // If profile query fails, absolutely no admin access
         isAdminUser = false;
       } else if (profileData) {
         userProfileData = profileData;
-        // Only check database value - be very strict
+        // EXTREMELY STRICT: Only true if database explicitly says true AND email matches
         const dbAdminStatus = profileData.is_admin === true;
-        isAdminUser = dbAdminStatus;
+        const isSpecificAdminEmail = authUser.email === 'demiladesamuel225@gmail.com';
+        isAdminUser = dbAdminStatus && isSpecificAdminEmail;
         console.log('🚨 [ADMIN_FIX_v3] Profile data found, is_admin value:', profileData.is_admin);
-        console.log('🚨 [ADMIN_FIX_v3] DB admin status:', dbAdminStatus);
+        console.log('🚨 [ADMIN_FIX_v3] DB admin status:', dbAdminStatus, 'Email match:', isSpecificAdminEmail);
         console.log('🚨 [ADMIN_FIX_v3] Final admin status:', isAdminUser);
       } else {
         console.log('🚨 [ADMIN_FIX_v3] No profile data and no error - defaulting to false');
+        // No profile data = absolutely no admin access
         isAdminUser = false;
       }
       
