@@ -115,6 +115,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+   e.stopPropagation();
 
     const result = await signInOperation.run(signInData.email, signInData.password);
     
@@ -129,6 +130,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+   e.stopPropagation();
     // Only run validation through signUpOperation
     await signUpOperation.run(signUpData);
   };

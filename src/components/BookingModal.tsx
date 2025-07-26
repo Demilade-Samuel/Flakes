@@ -100,6 +100,8 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
   };
 
   const handlePayment = async () => {
+   event?.preventDefault?.();
+   event?.stopPropagation?.();
     // Simulate payment processing
     await new Promise(resolve => setTimeout(resolve, 3000));
     
@@ -118,6 +120,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
 
   const handleCorporateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+   e.stopPropagation();
     
 
     const result = await corporateRequestOperation.run(corporateData);

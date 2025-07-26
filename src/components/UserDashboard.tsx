@@ -58,6 +58,10 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
   };
 
   const handleSignOut = async () => {
+   event?.preventDefault?.();
+   event?.preventDefault?.();
+   event?.stopPropagation?.();
+   event?.stopPropagation?.();
     try {
       const result = await signOutOperation.run();
       

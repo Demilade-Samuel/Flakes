@@ -39,6 +39,8 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
   };
 
   const handleReschedule = async () => {
+   event?.preventDefault?.();
+   event?.stopPropagation?.();
     if (!booking || !newDate || !newTime) return;
 
     const result = await updateBookingOperation.run(booking.id, {

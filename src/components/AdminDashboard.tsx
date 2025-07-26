@@ -71,6 +71,8 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
   const cancelledBookings = allBookings.filter(booking => booking.status === 'cancelled');
 
   const handleRefresh = async () => {
+   event?.preventDefault?.();
+   event?.stopPropagation?.();
     setIsRefreshing(true);
     try {
       await refreshAdminData();
