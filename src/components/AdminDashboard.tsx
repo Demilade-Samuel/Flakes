@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { X, Users, Calendar, Building, Clock, Mail, Phone, Globe, MapPin, User, AlertCircle, RefreshCw, Shield, Settings } from 'lucide-react';
+import { X, Users, Calendar, Building, Clock, Mail, Phone, Globe, MapPin, User, AlertCircle, RefreshCw, Shield, Settings, CalendarDays } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
 import AdminManagement from './AdminManagement';
+import AvailabilityManagement from './AvailabilityManagement';
 
 interface AdminDashboardProps {
   isOpen: boolean;
@@ -10,9 +11,10 @@ interface AdminDashboardProps {
 
 const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
   const { user, allBookings, corporateRequests, isAdmin, refreshAdminData } = useUser();
-  const [activeTab, setActiveTab] = useState<'all' | 'cancelled' | 'rescheduled' | 'corporate' | 'admin-management'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'cancelled' | 'rescheduled' | 'corporate' | 'availability'>('all');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showAdminManagement, setShowAdminManagement] = useState(false);
+  const [showAvailabilityManagement, setShowAvailabilityManagement] = useState(false);
 
   // Don't render if not admin or not open
   if (!isOpen || !user || !isAdmin) return null;
@@ -164,6 +166,17 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
               Corporate Requests ({corporateRequests.length})
             </button>
             <button
+              onClick={() => setActiveTab('availability')}
+              className={`flex-shrink-0 py-4 px-6 text-center font-medium transition-colors ${
+                activeTab === 'availability'
+                  ? 'text-red-600 border-b-2 border-red-600 bg-red-50'
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              <CalendarDays className="inline h-5 w-5 mr-2" />
+              Manage Availability
+            </button>
+            <button
               onClick={() => setShowAdminManagement(true)}
               className="flex-shrink-0 py-4 px-6 text-center font-medium text-gray-500 hover:text-gray-700 transition-colors"
             >
@@ -176,7 +189,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
         {/* Content */}
         <div className="p-6">
           {/* Bookings Tabs */}
-          {activeTab !== 'corporate' && (
+          {activeTab !== 'corporate' && activeTab !== 'availability' && (
             <div>
               {filteredBookings.length === 0 ? (
                 <div className="text-center py-12">
@@ -357,6 +370,13 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
                   ))}
                 </div>
               )}
+            </div>
+          )}
+
+          {/* Availability Management Tab */}
+          {activeTab === 'availability' && (
+            <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <AvailabilityManagement onClose={() => setActiveTab('all')} />
             </div>
           )}
         </div>

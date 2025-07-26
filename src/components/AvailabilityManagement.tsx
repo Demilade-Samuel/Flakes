@@ -1,0 +1,322 @@
+import React, { useState, useEffect } from 'react';
+import { Calendar, Clock, Plus, Trash2, AlertCircle, CheckCircle, RefreshCw } from 'lucide-react';
+import { useUser } from '../contexts/UserContext';
+import { useAsyncOperation } from '../hooks/useAsyncOperation';
+import { AvailableSlot } from '../lib/supabase';
+
+interface AvailabilityManagementProps {
+  onClose: () => void;
+}
+
+const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose }) => {
+  const { availableSlots, addAvailableSlot, deleteAvailableSlot, fetchAvailableSlots } = useUser();
+  const [selectedServiceType, setSelectedServiceType] = useState<'individual' | 'group' | 'exam' | 'corporate'>('individual');
+  const [selectedDate, setSelectedDate] = useState('');
+  const [selectedTime, setSelectedTime] = useState('');
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // Available time options
+  const availableTimes = [
+    '09:00 AM', '10:30 AM', '12:00 PM', '01:30 PM', '03:00 PM', '04:30 PM', '06:00 PM', '07:30 PM'
+  ];
+
+  const serviceTypes = [
+    { value: 'individual', label: 'Individual French Class', color: 'lime' },
+    { value: 'group', label: 'Group French Class', color: 'blue' },
+    { value: 'exam', label: 'French Exam Preparation', color: 'yellow' },
+    { value: 'corporate', label: 'Corporate Training', color: 'gray' }
+  ];
+
+  // Initialize async operations
+  const addSlotOperation = useAsyncOperation(async (slotData: any) => {
+    const result = await addAvailableSlot(slotData);
+    if (!result.success) {
+      throw new Error(result.error || 'Failed to add slot');
+    }
+    return result;
+  });
+
+  const deleteSlotOperation = useAsyncOperation(async (slotId: string) => {
+    const result = await deleteAvailableSlot(slotId);
+    if (!result.success) {
+      throw new Error(result.error || 'Failed to delete slot');
+    }
+    return result;
+  });
+
+  const refreshSlotsOperation = useAsyncOperation(async () => {
+    await fetchAvailableSlots();
+    return true;
+  });
+
+  // Load slots on component mount
+  useEffect(() => {
+    refreshSlotsOperation.run();
+  }, []);
+
+  const handleAddSlot = async (e: React.FormEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!selectedDate || !selectedTime) {
+      setMessage({ type: 'error', text: 'Please select both date and time' });
+      return;
+    }
+
+    try {
+      const result = await addSlotOperation.run({
+        service_type: selectedServiceType,
+        date: selectedDate,
+        time: selectedTime
+      });
+
+      if (result) {
+        setMessage({ type: 'success', text: 'Available slot added successfully!' });
+        setSelectedDate('');
+        setSelectedTime('');
+        // Refresh the slots list
+        await refreshSlotsOperation.run();
+      }
+    } catch (error) {
+      setMessage({ type: 'error', text: error instanceof Error ? error.message : 'Failed to add slot' });
+    }
+  };
+
+  const handleDeleteSlot = async (slotId: string) => {
+    try {
+      const result = await deleteSlotOperation.run(slotId);
+      if (result) {
+        setMessage({ type: 'success', text: 'Slot deleted successfully!' });
+        // Refresh the slots list
+        await refreshSlotsOperation.run();
+      }
+    } catch (error) {
+      setMessage({ type: 'error', text: error instanceof Error ? error.message : 'Failed to delete slot' });
+    }
+  };
+
+  const getServiceColor = (serviceType: string) => {
+    const service = serviceTypes.find(s => s.value === serviceType);
+    switch (service?.color) {
+      case 'lime': return 'bg-lime-100 text-lime-800 border-lime-200';
+      case 'blue': return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'yellow': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'gray': return 'bg-gray-100 text-gray-800 border-gray-200';
+      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  };
+
+  const getServiceLabel = (serviceType: string) => {
+    return serviceTypes.find(s => s.value === serviceType)?.label || serviceType;
+  };
+
+  // Group slots by date for better organization
+  const groupedSlots = availableSlots.reduce((groups: { [key: string]: AvailableSlot[] }, slot) => {
+    const date = slot.date;
+    if (!groups[date]) {
+      groups[date] = [];
+    }
+    groups[date].push(slot);
+    return groups;
+  }, {});
+
+  // Sort dates
+  const sortedDates = Object.keys(groupedSlots).sort();
+
+  // Auto-hide message after 4s
+  React.useEffect(() => {
+    if (message) {
+      const timer = setTimeout(() => setMessage(null), 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [message]);
+
+  return (
+    <div className="bg-white rounded-lg p-6 max-w-4xl w-full max-h-[80vh] overflow-y-auto">
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center">
+          <Calendar className="h-6 w-6 text-red-500 mr-2" />
+          <h3 className="text-xl font-bold text-gray-900">Manage Availability</h3>
+        </div>
+        <button
+          onClick={refreshSlotsOperation.run}
+          disabled={refreshSlotsOperation.loading}
+          className="flex items-center bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors disabled:opacity-50"
+        >
+          <RefreshCw className={`h-4 w-4 mr-2 ${refreshSlotsOperation.loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </button>
+      </div>
+
+      {/* Add New Slot Form */}
+      <div className="bg-red-50 border border-red-200 rounded-lg p-6 mb-6">
+        <h4 className="text-lg font-semibold text-red-800 mb-4">Add New Available Slot</h4>
+        
+        <form onSubmit={handleAddSlot} className="space-y-4">
+          {/* Service Type Selection */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Service Type</label>
+            <select
+              value={selectedServiceType}
+              onChange={(e) => setSelectedServiceType(e.target.value as any)}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
+            >
+              {serviceTypes.map((service) => (
+                <option key={service.value} value={service.value}>
+                  {service.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Date Selection */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              <Calendar className="inline h-4 w-4 mr-1" />
+              Date
+            </label>
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              min={new Date().toISOString().split('T')[0]}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
+              required
+            />
+          </div>
+
+          {/* Time Selection */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              <Clock className="inline h-4 w-4 mr-1" />
+              Time
+            </label>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {availableTimes.map((time) => (
+                <button
+                  key={time}
+                  type="button"
+                  onClick={() => setSelectedTime(time)}
+                  className={`p-3 rounded-lg border-2 transition-all duration-200 ${
+                    selectedTime === time
+                      ? 'border-red-500 bg-red-50 text-red-700'
+                      : 'border-gray-300 hover:border-red-300 hover:bg-red-50'
+                  }`}
+                >
+                  {time}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={addSlotOperation.loading || !selectedDate || !selectedTime}
+            className="w-full bg-red-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {addSlotOperation.loading ? (
+              <div className="flex items-center justify-center">
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                Adding Slot...
+              </div>
+            ) : (
+              <>
+                <Plus className="inline h-4 w-4 mr-2" />
+                Add Available Slot
+              </>
+            )}
+          </button>
+        </form>
+      </div>
+
+      {/* Existing Slots Display */}
+      <div>
+        <h4 className="text-lg font-semibold text-gray-900 mb-4">
+          Current Available Slots ({availableSlots.length})
+        </h4>
+        
+        {refreshSlotsOperation.loading ? (
+          <div className="text-center py-8">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500 mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading slots...</p>
+          </div>
+        ) : sortedDates.length === 0 ? (
+          <div className="text-center py-8">
+            <Calendar className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+            <h5 className="text-lg font-medium text-gray-900 mb-2">No available slots</h5>
+            <p className="text-gray-500">Add your first available slot above to get started.</p>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {sortedDates.map((date) => (
+              <div key={date} className="bg-gray-50 rounded-lg p-4">
+                <h5 className="font-semibold text-gray-900 mb-3">
+                  {new Date(date + 'T00:00:00').toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                  })}
+                </h5>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {groupedSlots[date]
+                    .sort((a, b) => a.time.localeCompare(b.time))
+                    .map((slot) => (
+                      <div
+                        key={slot.id}
+                        className={`p-4 rounded-lg border-2 ${getServiceColor(slot.service_type)}`}
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-medium">{slot.time}</span>
+                          <button
+                            onClick={() => handleDeleteSlot(slot.id)}
+                            disabled={deleteSlotOperation.loading}
+                            className="text-red-500 hover:text-red-700 transition-colors disabled:opacity-50"
+                            title="Delete slot"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                        <p className="text-sm">{getServiceLabel(slot.service_type)}</p>
+                        <p className="text-xs mt-1">
+                          Status: {slot.is_available ? 'Available' : 'Booked'}
+                        </p>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Message Display */}
+      {message && (
+        <div className={`mt-4 p-4 rounded-lg flex items-center ${
+          message.type === 'success' 
+            ? 'bg-green-50 border border-green-200' 
+            : 'bg-red-50 border border-red-200'
+        }`}>
+          {message.type === 'success' ? (
+            <CheckCircle className="h-5 w-5 text-green-500 mr-2" />
+          ) : (
+            <AlertCircle className="h-5 w-5 text-red-500 mr-2" />
+          )}
+          <span className={message.type === 'success' ? 'text-green-800' : 'text-red-800'}>
+            {message.text}
+          </span>
+        </div>
+      )}
+
+      <button
+        onClick={onClose}
+        className="w-full mt-6 bg-gray-500 text-white font-medium py-3 px-6 rounded-lg hover:bg-gray-600 transition-colors"
+      >
+        Close
+      </button>
+    </div>
+  );
+};
+
+export default AvailabilityManagement;

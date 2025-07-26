@@ -52,3 +52,12 @@ export interface CorporateRequest {
   request_details: string;
   created_at: string;
 }
+
+export interface AvailableSlot {
+  id: string;
+  service_type: 'individual' | 'group' | 'exam' | 'corporate';
+  date: string;
+  time: string;
+  is_available: boolean;
+  created_at: string;
+}
