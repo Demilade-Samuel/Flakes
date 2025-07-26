@@ -2,7 +2,7 @@
 
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { supabase, CorporateRequest } from '../lib/supabase';
+import { supabase, CorporateRequest, AvailableSlot } from '../lib/supabase';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 
 // CACHE BUSTER v2.0 - FORCE RELOAD
@@ -47,6 +47,7 @@ interface UserContextType {
   bookings: Booking[];
   allBookings: Booking[];
   corporateRequests: CorporateRequest[];
+  availableSlots: AvailableSlot[];
   isAdmin: boolean;
   isLoading: boolean;
   refreshAdminData: () => Promise<void>;
@@ -57,6 +58,9 @@ interface UserContextType {
   addBooking: (booking: Omit<Booking, 'id' | 'userId' | 'createdAt'>) => Promise<{ success: boolean; error?: string }>;
   updateBooking: (bookingId: string, updateData: Partial<Booking>) => Promise<{ success: boolean; error?: string }>;
   cancelBooking: (bookingId: string) => Promise<{ success: boolean; error?: string }>;
+  addAvailableSlot: (slotData: Omit<AvailableSlot, 'id' | 'created_at' | 'is_available'>) => Promise<{ success: boolean; error?: string }>;
+  deleteAvailableSlot: (slotId: string) => Promise<{ success: boolean; error?: string }>;
+  fetchAvailableSlots: (serviceType?: string, date?: string) => Promise<void>;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -66,6 +70,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [allBookings, setAllBookings] = useState<Booking[]>([]);
   const [corporateRequests, setCorporateRequests] = useState<CorporateRequest[]>([]);
+  const [availableSlots, setAvailableSlots] = useState<AvailableSlot[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   // Load user session on mount
@@ -85,6 +90,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           setBookings([]);
           setAllBookings([]);
           setCorporateRequests([]);
+          setAvailableSlots([]);
           setIsLoading(false);
         }
       } catch (error) {
@@ -110,6 +116,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setBookings([]);
         setAllBookings([]);
         setCorporateRequests([]);
+        setAvailableSlots([]);
         setIsLoading(false);
       }
     });
@@ -198,7 +205,8 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         console.log('👑 [ADMIN_FIX_v3] User is admin, loading admin data...');
         await Promise.all([
           loadAllBookings(),
-          loadCorporateRequests()
+          loadCorporateRequests(),
+          fetchAvailableSlots()
         ]);
         console.log('✅ [ADMIN_FIX_v3] Admin data loaded successfully');
       } else {
@@ -410,7 +418,8 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // console.log('👑 [ADMIN_REFRESH] User is admin, refreshing data...');
       await Promise.all([
         loadAllBookings(),
-        loadCorporateRequests()
+        loadCorporateRequests(),
+        fetchAvailableSlots()
       ]);
       // console.log('✅ [ADMIN_REFRESH] Admin data refresh complete');
     } else {
@@ -753,11 +762,141 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  const addAvailableSlot = async (slotData: Omit<AvailableSlot, 'id' | 'created_at' | 'is_available'>): Promise<{ success: boolean; error?: string }> => {
+    // console.log('📅 [ADD_SLOT] Starting slot creation...');
+    if (!user?.isAdmin) {
+      // console.log('❌ [ADD_SLOT] User is not admin');
+      return { success: false, error: 'Admin access required' };
+    }
+
+    try {
+      // console.log('📡 [ADD_SLOT] Inserting slot into database...');
+      const { data, error } = await supabase
+        .from('available_slots')
+        .insert({
+          service_type: slotData.service_type,
+          date: slotData.date,
+          time: slotData.time,
+          is_available: true
+        })
+        .select()
+        .single();
+
+      // console.log('📊 [ADD_SLOT] Insert result:', { data: data ? 'found' : 'null', error: error ? error.message : 'none' });
+
+      if (error) {
+        // console.log('💥 [ADD_SLOT] Database error:', error.message);
+        if (error.code === '23505') { // Unique constraint violation
+          return { success: false, error: 'A slot for this service, date, and time already exists' };
+        }
+        return { success: false, error: error.message };
+      }
+
+      if (data) {
+        // console.log('✅ [ADD_SLOT] Slot created successfully');
+        const newSlot: AvailableSlot = {
+          id: data.id,
+          service_type: data.service_type,
+          date: data.date,
+          time: data.time,
+          is_available: data.is_available,
+          created_at: data.created_at
+        };
+
+        setAvailableSlots(prev => [newSlot, ...prev]);
+        return { success: true };
+      }
+
+      // console.log('❌ [ADD_SLOT] No data returned from insert');
+      return { success: false, error: 'Failed to create slot' };
+    } catch (error) {
+      // console.error('💥 [ADD_SLOT] Unexpected error:', error);
+      return { success: false, error: 'Failed to create slot. Please try again.' };
+    }
+  };
+
+  const deleteAvailableSlot = async (slotId: string): Promise<{ success: boolean; error?: string }> => {
+    // console.log('🗑️ [DELETE_SLOT] Starting slot deletion for:', slotId);
+    if (!user?.isAdmin) {
+      // console.log('❌ [DELETE_SLOT] User is not admin');
+      return { success: false, error: 'Admin access required' };
+    }
+
+    try {
+      // console.log('📡 [DELETE_SLOT] Deleting slot from database...');
+      const { error } = await supabase
+        .from('available_slots')
+        .delete()
+        .eq('id', slotId);
+
+      // console.log('📊 [DELETE_SLOT] Delete result:', error ? `Error: ${error.message}` : 'Success');
+
+      if (error) {
+        // console.log('💥 [DELETE_SLOT] Database error:', error.message);
+        return { success: false, error: error.message };
+      }
+
+      // Update local state
+      // console.log('✅ [DELETE_SLOT] Updating local state...');
+      setAvailableSlots(prev => prev.filter(slot => slot.id !== slotId));
+      return { success: true };
+    } catch (error) {
+      // console.error('💥 [DELETE_SLOT] Unexpected error:', error);
+      return { success: false, error: 'Failed to delete slot. Please try again.' };
+    }
+  };
+
+  const fetchAvailableSlots = async (serviceType?: string, date?: string): Promise<void> => {
+    // console.log('📅 [FETCH_SLOTS] Fetching available slots...');
+    try {
+      let query = supabase
+        .from('available_slots')
+        .select('*')
+        .order('date', { ascending: true })
+        .order('time', { ascending: true });
+
+      if (serviceType) {
+        query = query.eq('service_type', serviceType);
+      }
+
+      if (date) {
+        query = query.eq('date', date);
+      }
+
+      // console.log('📡 [FETCH_SLOTS] Executing query...');
+      const { data, error } = await query;
+
+      if (error) {
+        // console.error('💥 [FETCH_SLOTS] Error fetching slots:', error);
+        return;
+      }
+
+      // console.log('📊 [FETCH_SLOTS] Query result:', data ? `${data.length} slots` : 'no data');
+
+      if (data) {
+        const formattedSlots: AvailableSlot[] = data.map(slot => ({
+          id: slot.id,
+          service_type: slot.service_type,
+          date: slot.date,
+          time: slot.time,
+          is_available: slot.is_available,
+          created_at: slot.created_at
+        }));
+
+        // console.log('✅ [FETCH_SLOTS] Loaded', formattedSlots.length, 'available slots');
+        setAvailableSlots(formattedSlots);
+      }
+    } catch (error) {
+      // console.error('💥 [FETCH_SLOTS] Unexpected error:', error);
+    }
+  };
+
   const value: UserContextType = {
     user,
     bookings,
     allBookings,
     corporateRequests,
+    availableSlots,
     isAdmin: user?.isAdmin || false,
     isLoading,
     refreshAdminData,
@@ -767,7 +906,10 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     updateProfile,
     addBooking,
     updateBooking,
-    cancelBooking
+    cancelBooking,
+    addAvailableSlot,
+    deleteAvailableSlot,
+    fetchAvailableSlots
   };
 
   return (
