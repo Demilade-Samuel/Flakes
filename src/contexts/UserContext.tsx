@@ -151,39 +151,29 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // HARDCODED ADMIN CHECK FOR DEBUGGING
       const adminEmails = [
         'demiladesamuel225@gmail.com',
-        'admin@flakeservices.com',
-        'support@flakeservices.com'
-        // Add more admin emails here as needed
+        'admin@flakeservices.com'
+        // Add more specific admin emails here as needed
       ];
       
-      if (adminEmails.includes(authUser.email || '')) {
-        console.log('🚨 [ADMIN_FIX_v3] HARDCODED ADMIN CHECK - Setting isAdminUser to TRUE');
-        isAdminUser = true;
-      }
+      const isHardcodedAdmin = adminEmails.includes(authUser.email || '');
       
       if (profileError) {
         console.log('🚨 [ADMIN_FIX_v3] Profile query had error:', profileError.message);
         
-        // Fallback admin check
-        if (adminEmails.includes(authUser.email || '')) {
-          console.log('🚨 [ADMIN_FIX_v3] Profile error but email matches admin - setting admin to true');
-          isAdminUser = true;
-        }
+        // Only use hardcoded admin check if profile query fails
+        isAdminUser = isHardcodedAdmin;
       } else if (profileData) {
         userProfileData = profileData;
-        // Check database value OR hardcoded email
+        // Check database value first, then hardcoded email as fallback
         const dbAdminStatus = profileData.is_admin === true;
-        const hardcodedAdminStatus = adminEmails.includes(authUser.email || '');
-        isAdminUser = dbAdminStatus || hardcodedAdminStatus;
+        isAdminUser = dbAdminStatus || isHardcodedAdmin;
         console.log('🚨 [ADMIN_FIX_v3] Profile data found, is_admin value:', profileData.is_admin);
         console.log('🚨 [ADMIN_FIX_v3] DB admin status:', dbAdminStatus);
-        console.log('🚨 [ADMIN_FIX_v3] Hardcoded admin status:', hardcodedAdminStatus);
+        console.log('🚨 [ADMIN_FIX_v3] Hardcoded admin status:', isHardcodedAdmin);
         console.log('🚨 [ADMIN_FIX_v3] Final admin status:', isAdminUser);
       } else {
-        console.log('🚨 [ADMIN_FIX_v3] No profile data and no error - using hardcoded check');
-        if (adminEmails.includes(authUser.email || '')) {
-          isAdminUser = true;
-        }
+        console.log('🚨 [ADMIN_FIX_v3] No profile data and no error - using hardcoded check only');
+        isAdminUser = isHardcodedAdmin;
       }
       
       console.log('🚨 [ADMIN_FIX_v3] FINAL isAdminUser value:', isAdminUser);

@@ -86,10 +86,8 @@ function App() {
               {user ? (
                 <div className="flex items-center space-x-4">
                   <span className="text-gray-700">Welcome, {user.firstName}!</span>
-                  {(isAdmin || user?.isAdmin) && (
+                  {isAdmin && (
                     <>
-                      {/* {console.log('🚨 [ADMIN_BUTTON_DEBUG] Rendering admin button - isAdmin:', isAdmin, 'user.isAdmin:', user.isAdmin)}
-                      {console.log('🚨 [ADMIN_DEBUG] Admin button should render now')} */}
                     <button
                       onClick={() => setIsAdminDashboardOpen(true)}
                       className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors flex items-center"
@@ -97,11 +95,6 @@ function App() {
                       <Shield className="h-4 w-4 mr-2" />
                       Admin
                     </button>
-                    </>
-                  )}
-                  {!(isAdmin || user?.isAdmin) && (
-                    <>
-                      {/* {console.log('🚨 [ADMIN_DEBUG] Admin button NOT rendering - isAdmin:', isAdmin, 'user?.isAdmin:', user?.isAdmin)} */}
                     </>
                   )}
                   <button
