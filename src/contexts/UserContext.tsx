@@ -257,38 +257,86 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // console.log('🔍 [DEBUG] Starting loadAllBookings function');
     try {
       // console.log('📡 [DEBUG] About to query bookings table with profiles join');
-      // Get all bookings with user profile data in a single query
-      const { data: allBookingsData, error: bookingsError } = await supabase
+      // First, get all bookings
+      const { data: bookingsData, error: bookingsError } = await supabase
         .from('bookings')
-        .select(`
-          *,
-          profiles!inner(
-            first_name,
-            last_name,
-            phone_number
-          )
-        `)
+        .select('*')
         .order('created_at', { ascending: false });
 
       if (bookingsError) {
         // console.error('💥 [ADMIN_BOOKINGS] Error loading all bookings:', bookingsError);
-        // console.log('🔍 [DEBUG] Detailed booking query error:', bookingsError);
+        return;
+      }
+
+      if (!bookingsData) {
+        setAllBookings([]);
+        return;
+      }
+
+      // Get unique user IDs from bookings
+      const userIds = [...new Set(bookingsData.map(booking => booking.user_id))];
+      
+      // Fetch user profiles for all users
+      const { data: profilesData, error: profilesError } = await supabase
+        .from('profiles')
+        .select('id, first_name, last_name, phone_number')
+        .in('id', userIds);
+
+      // Get user emails from auth.users (admin can access this)
+      const { data: usersData, error: usersError } = await supabase.auth.admin.listUsers();
+      
+      // Create a map of user profiles and emails
+      const profilesMap = new Map();
+      const emailsMap = new Map();
+      
+      if (profilesData) {
+        profilesData.forEach(profile => {
+          profilesMap.set(profile.id, profile);
+        });
+      }
+      
+      if (usersData?.users) {
+        usersData.users.forEach(user => {
+          emailsMap.set(user.id, user.email);
+        });
+      }
+
+      // Format bookings with user information
+      const formattedAllBookings: Booking[] = bookingsData.map(booking => {
+        const profile = profilesMap.get(booking.user_id);
+        const email = emailsMap.get(booking.user_id);
         
-        // If the join fails due to RLS, fall back to separate queries
-        // console.log('🔄 [ADMIN_BOOKINGS] Falling back to separate queries...');
-        const { data: bookingsOnly, error: bookingsOnlyError } = await supabase
+        return {
+          id: booking.id,
+          userId: booking.user_id,
+          serviceType: booking.service_type,
+          date: booking.date,
+          time: booking.time,
+          price: booking.price,
+          status: booking.status,
+          createdAt: booking.created_at,
+          userInfo: {
+            firstName: profile?.first_name || 'Unknown',
+            lastName: profile?.last_name || 'User',
+            phoneNumber: profile?.phone_number || 'Not provided',
+            email: email || 'Not available'
+          }
+        };
+      });
+
+      // console.log('✅ [ADMIN_BOOKINGS] Loaded', formattedAllBookings.length, 'bookings for admin');
+      setAllBookings(formattedAllBookings);
+    } catch (error) {
+      // console.error('💥 [ADMIN_BOOKINGS] Unexpected error loading all bookings:', error);
+      // If admin API fails, fall back to basic booking data
+      try {
+        const { data: basicBookings } = await supabase
           .from('bookings')
           .select('*')
           .order('created_at', { ascending: false });
           
-        if (bookingsOnlyError) {
-          // console.error('💥 [ADMIN_BOOKINGS] Fallback booking query also failed:', bookingsOnlyError);
-          return;
-        }
-        
-        // Format bookings without user info for now
-        if (bookingsOnly) {
-          const formattedBookings: Booking[] = bookingsOnly.map(booking => ({
+        if (basicBookings) {
+          const fallbackBookings: Booking[] = basicBookings.map(booking => ({
             id: booking.id,
             userId: booking.user_id,
             serviceType: booking.service_type,
@@ -299,54 +347,16 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             createdAt: booking.created_at,
             userInfo: {
               firstName: 'User',
-              lastName: 'Data',
-              phoneNumber: 'Not Available',
-              email: 'Not Available'
+              lastName: 'Info',
+              phoneNumber: 'Contact admin',
+              email: 'Contact admin'
             }
           }));
-          
-          // console.log('⚠️ [ADMIN_BOOKINGS] Loaded bookings without user details due to RLS restrictions');
-          setAllBookings(formattedBookings);
+          setAllBookings(fallbackBookings);
         }
-        return;
+      } catch (fallbackError) {
+        console.error('Failed to load even basic booking data:', fallbackError);
       }
-
-      // console.log('📊 [ADMIN_BOOKINGS] All bookings query result:', allBookingsData ? `${allBookingsData.length} bookings` : 'no data');
-      // console.log('🔍 [DEBUG] Raw allBookingsData:', allBookingsData);
-
-      if (allBookingsData) {
-        // Try to get user emails from current session user metadata
-        const { data: { session } } = await supabase.auth.getSession();
-        const currentUserEmail = session?.user?.email || '';
-        
-        const formattedAllBookings: Booking[] = allBookingsData.map(booking => {
-          const userProfile = booking.profiles;
-          return {
-            id: booking.id,
-            userId: booking.user_id,
-            serviceType: booking.service_type,
-            date: booking.date,
-            time: booking.time,
-            price: booking.price,
-            status: booking.status,
-            createdAt: booking.created_at,
-            userInfo: userProfile ? {
-              firstName: userProfile.first_name,
-              lastName: userProfile.last_name,
-              phoneNumber: userProfile.phone_number,
-              email: booking.user_id === session?.user?.id ? currentUserEmail : 'Contact for details'
-            } : undefined
-          };
-        });
-
-        // console.log('✅ [ADMIN_BOOKINGS] Loaded', formattedAllBookings.length, 'bookings for admin');
-        // console.log('🔍 [DEBUG] Formatted bookings array:', formattedAllBookings);
-        setAllBookings(formattedAllBookings);
-        // console.log('🔍 [DEBUG] setAllBookings called with', formattedAllBookings.length, 'bookings');
-      }
-    } catch (error) {
-      // console.error('💥 [ADMIN_BOOKINGS] Unexpected error loading all bookings:', error);
-      // console.log('🔍 [DEBUG] Unexpected error details:', error);
     }
   };
 
