@@ -293,7 +293,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             userId: booking.user_id,
             serviceType: booking.service_type,
             date: booking.date,
-               is_admin: false // Explicitly set to false for new users
+            time: booking.time,
             price: booking.price,
             status: booking.status,
             createdAt: booking.created_at,
