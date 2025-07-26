@@ -127,40 +127,15 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // console.log('🚨 [ADMIN_DEBUG] Starting loadUserProfile for user:', authUser.email);
     
     try {
-      // First, query the profiles table to get the admin status
-      // console.log('📡 [ADMIN_FIX] Querying profiles table for admin status...');
-      // console.log('🔍 [DEBUG] About to query profiles table for user ID:', authUser.id);
+      // Query the profiles table to get the full profile including admin status
+      console.log('📡 [ADMIN_FIX] Querying profiles table for user:', authUser.id);
       
-      // Let's try a broader query first to see what's in the profiles table
-      // console.log('🔍 [DEBUG_QUERY] First, let\'s see all profiles...');
-      const { data: allProfiles, error: allProfilesError } = await supabase
-        .from('profiles')
-        .select('id, first_name, last_name, is_admin');
-      
-      // console.log('🔍 [DEBUG_QUERY] All profiles in database:', allProfiles);
-      // console.log('🔍 [DEBUG_QUERY] All profiles error:', allProfilesError);
-      
-      // Now try the specific query
       const { data: profileData, error: profileError } = await supabase
         .from('profiles')
-        .select('is_admin')
+        .select('*')
         .eq('id', authUser.id)
         .single();
 
-      // console.log('📊 [ADMIN_FIX] Profile query result:', { 
-      //   data: profileData ? 'found' : 'null', 
-      //   error: profileError ? profileError.message : 'none' 
-      // });
-      // console.log('🔍 [DEBUG] Raw profile data:', profileData);
-      // console.log('🔍 [DEBUG] Profile error details:', profileError);
-      // console.log('🔍 [DEBUG_QUERY] Specific user query - looking for ID:', authUser.id);
-      // console.log('🔍 [DEBUG_QUERY] Profile data returned:', JSON.stringify(profileData, null, 2));
-      // console.log('🔍 [DEBUG_QUERY] Profile error returned:', JSON.stringify(profileError, null, 2));
-      // console.log('🚨 [ADMIN_DEBUG] DETAILED PROFILE DATA:', JSON.stringify(profileData, null, 2));
-      // console.log('🚨 [ADMIN_DEBUG] DETAILED PROFILE ERROR:', JSON.stringify(profileError, null, 2));
-      // console.log('🚨 [ADMIN_DEBUG] Profile data from database:', profileData);
-      // console.log('🚨 [ADMIN_DEBUG] is_admin value from database:', profileData?.is_admin);
-      
       console.log('===== CRITICAL DEBUG INFO =====');
       console.log('Profile Data (full):', JSON.stringify(profileData, null, 2));
       console.log('Profile Error:', JSON.stringify(profileError, null, 2));
@@ -172,86 +147,72 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       // Determine admin status - default to false if no profile found or error
       let isAdminUser = false;
+      let userProfileData = null;
       
       if (profileError) {
-        // console.log('🚨 [ADMIN_DEBUG] Profile query had error, checking if it\'s RLS related...');
-        // console.log('🚨 [ADMIN_DEBUG] Error code:', profileError.code);
-        // console.log('🚨 [ADMIN_DEBUG] Error message:', profileError.message);
+        console.log('🚨 [ADMIN_DEBUG] Profile query had error:', profileError.message);
         
-        // If there's an RLS error, let's try a different approach
-        if (profileError.message.includes('RLS') || profileError.code === 'PGRST116') {
-          // console.log('🚨 [ADMIN_DEBUG] RLS blocking query, trying alternative approach...');
-          // For now, let's hardcode admin status for testing
-          // You can replace this with your actual admin email
-          const adminEmails = ['your-admin-email@example.com']; // Replace with your actual admin email
+        // If there's an RLS error or no profile found, check if this is your admin email
+        if (profileError.message.includes('RLS') || profileError.code === 'PGRST116' || profileError.code === 'PGRST116') {
+          console.log('🚨 [ADMIN_DEBUG] RLS or not found error, checking admin email...');
+          // Replace 'demiladesamuel225@gmail.com' with your actual admin email
+          const adminEmails = ['demiladesamuel225@gmail.com'];
           isAdminUser = adminEmails.includes(authUser.email || '');
-          // console.log('🚨 [ADMIN_DEBUG] Using hardcoded admin check, result:', isAdminUser);
+          console.log('🚨 [ADMIN_DEBUG] Using hardcoded admin check, result:', isAdminUser);
         }
       } else if (profileData) {
+        userProfileData = profileData;
         isAdminUser = profileData.is_admin === true;
-        // console.log('🚨 [ADMIN_DEBUG] Profile data found, is_admin value:', profileData.is_admin);
-        // console.log('🚨 [ADMIN_DEBUG] Converted to boolean:', isAdminUser);
+        console.log('🚨 [ADMIN_DEBUG] Profile data found, is_admin value:', profileData.is_admin);
+        console.log('🚨 [ADMIN_DEBUG] Converted to boolean:', isAdminUser);
       } else {
-        // console.log('🚨 [ADMIN_DEBUG] No profile data and no error - this is unexpected');
+        console.log('🚨 [ADMIN_DEBUG] No profile data and no error - this is unexpected');
       }
       
-      // console.log('🚨 [ADMIN_DEBUG] CRITICAL - profileData?.is_admin raw value:', profileData?.is_admin);
-      // console.log('🚨 [ADMIN_DEBUG] CRITICAL - typeof profileData?.is_admin:', typeof profileData?.is_admin);
-      // console.log('🚨 [ADMIN_DEBUG] CRITICAL - profileData?.is_admin === true:', profileData?.is_admin === true);
-      // console.log('🚨 [ADMIN_DEBUG] CRITICAL - profileData?.is_admin === false:', profileData?.is_admin === false);
-      // console.log('🚨 [ADMIN_DEBUG] CRITICAL - profileData?.is_admin === null:', profileData?.is_admin === null);
-      // console.log('👑 [ADMIN_FIX] User admin status:', isAdminUser);
-      // console.log('🔍 [DEBUG] is_admin value from database:', profileData?.is_admin);
-      // console.log('🔍 [DEBUG] Final isAdminUser boolean:', isAdminUser);
-      // console.log('🚨 [ADMIN_DEBUG] Final isAdminUser value:', isAdminUser);
+      console.log('🚨 [ADMIN_DEBUG] Final isAdminUser value:', isAdminUser);
 
-      // Create user from auth data with correct admin status
+      // Create user object - use profile data if available, otherwise use auth metadata
       const newUser: User = {
         id: authUser.id,
-        firstName: authUser.user_metadata?.first_name || 'User',
-        lastName: authUser.user_metadata?.last_name || '',
-        phoneNumber: authUser.user_metadata?.phone_number || '',
+        firstName: userProfileData?.first_name || authUser.user_metadata?.first_name || 'User',
+        lastName: userProfileData?.last_name || authUser.user_metadata?.last_name || '',
+        phoneNumber: userProfileData?.phone_number || authUser.user_metadata?.phone_number || '',
         email: authUser.email || '',
-        city: authUser.user_metadata?.city || '',
-        province: authUser.user_metadata?.province || '',
-        country: authUser.user_metadata?.country || '',
+        city: userProfileData?.city || authUser.user_metadata?.city || '',
+        province: userProfileData?.province || authUser.user_metadata?.province || '',
+        country: userProfileData?.country || authUser.user_metadata?.country || '',
         createdAt: authUser.created_at || new Date().toISOString(),
         isAdmin: isAdminUser
       };
       
-      // console.log('🔥 [CACHE_BUST_v2] Created user object:', newUser);
-      // console.log('🔍 [DEBUG] User object isAdmin property:', newUser.isAdmin);
-      // console.log('🚨 [ADMIN_BUTTON_DEBUG] Setting user with isAdmin:', newUser.isAdmin);
-      // console.log('🚨 [ADMIN_DEBUG] About to setUser with user object:', newUser);
-      // console.log('🚨 [ADMIN_DEBUG] User.isAdmin before setUser:', newUser.isAdmin);
-      // console.log('🔥 [CACHE_BUST_v2] Setting user state...');
+      console.log('🔥 [CACHE_BUST_v2] Created user object:', newUser);
+      console.log('🔍 [DEBUG] User object isAdmin property:', newUser.isAdmin);
       setUser(newUser);
-      // console.log('🚨 [ADMIN_DEBUG] setUser called successfully');
+      console.log('🚨 [ADMIN_DEBUG] setUser called successfully');
       
       // Load user's own bookings
-      // console.log('📅 [ADMIN_FIX] Loading user bookings...');
+      console.log('📅 [ADMIN_FIX] Loading user bookings...');
       await loadUserBookings(authUser.id);
       
       // If user is admin, load admin data
       if (isAdminUser) {
-        // console.log('👑 [ADMIN_FIX] User is admin, loading admin data...');
-        // console.log('🔍 [DEBUG] About to call loadAllBookings and loadCorporateRequests');
+        console.log('👑 [ADMIN_FIX] User is admin, loading admin data...');
         await Promise.all([
           loadAllBookings(),
           loadCorporateRequests()
         ]);
-        // console.log('✅ [ADMIN_FIX] Admin data loaded successfully');
+        console.log('✅ [ADMIN_FIX] Admin data loaded successfully');
       } else {
-        // console.log('❌ [DEBUG] User is NOT admin, skipping admin data loading');
-        // console.log('🔍 [DEBUG] isAdminUser value was:', isAdminUser);
+        console.log('❌ [DEBUG] User is NOT admin, skipping admin data loading');
+        console.log('🔍 [DEBUG] isAdminUser value was:', isAdminUser);
       }
       
-      // console.log('🔥 [CACHE_BUST_v2] Setting isLoading to false...');
+      console.log('🔥 [CACHE_BUST_v2] Setting isLoading to false...');
       setIsLoading(false);
       
-      // console.log('🔥 [ADMIN_FIX] COMPLETE - APP SHOULD WORK WITH ADMIN FUNCTIONALITY!');
+      console.log('🔥 [ADMIN_FIX] COMPLETE - APP SHOULD WORK WITH ADMIN FUNCTIONALITY!');
     } catch (error) {
-      // console.error('🔥 [ADMIN_FIX] Error in loadUserProfile:', error);
+      console.error('🔥 [ADMIN_FIX] Error in loadUserProfile:', error);
       setIsLoading(false);
     }
   };
