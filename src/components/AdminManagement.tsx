@@ -42,7 +42,7 @@ const AdminManagement: React.FC<AdminManagementProps> = ({ onClose }) => {
 
   const handleAddAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
-   e.stopPropagation();
+    e.stopPropagation();
     if (!newAdminEmail.trim()) return;
 
     try {

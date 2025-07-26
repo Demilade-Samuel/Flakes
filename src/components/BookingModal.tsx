@@ -34,6 +34,7 @@ interface CorporateFormData {
 const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceType }) => {
   const [currentStep, setCurrentStep] = useState<'calendar' | 'payment' | 'confirmation' | 'corporate'>('calendar');
   const { addBooking } = useUser();
+  const [toastError, setToastError] = useState<string | null>(null);
   const [bookingData, setBookingData] = useState<BookingData>({
     date: '',
     time: '',
@@ -82,6 +83,29 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
     }
     return true;
   });
+
+  // Show toast on error for booking
+  React.useEffect(() => {
+    if (addBookingOperation.error) {
+      setToastError(addBookingOperation.error.message);
+    }
+  }, [addBookingOperation.error]);
+
+  // Show toast on error for corporate request
+  React.useEffect(() => {
+    if (corporateRequestOperation.error) {
+      setToastError(corporateRequestOperation.error.message);
+    }
+  }, [corporateRequestOperation.error]);
+
+  // Auto-hide toast after 4s
+  React.useEffect(() => {
+    if (toastError) {
+      const timer = setTimeout(() => setToastError(null), 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [toastError]);
+
   const serviceDetails = {
     individual: { title: 'Individual French Class Session', duration: '1 hr', price: 'C$40' },
     group: { title: 'Group French Class Session', duration: '1 hr 30 min', price: 'C$200', note: 'Requires a minimum of 5 persons.' },
@@ -100,8 +124,9 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
   };
 
   const handlePayment = async () => {
-   event?.preventDefault?.();
-   event?.stopPropagation?.();
+  const handlePayment = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     // Simulate payment processing
     await new Promise(resolve => setTimeout(resolve, 3000));
     
@@ -120,7 +145,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
 
   const handleCorporateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-   e.stopPropagation();
+    e.stopPropagation();
     
 
     const result = await corporateRequestOperation.run(corporateData);
@@ -310,6 +335,17 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
               )}
             </button>
           </form>
+        )}
+
+        {/* Error Toast - Top Right */}
+        {toastError && (
+          <div className="fixed top-6 right-6 z-[9999] transform transition-all duration-500 translate-x-0 opacity-100 animate-slide-in-right flex items-center bg-red-50 border border-red-200 rounded-lg p-4 shadow-lg min-w-[260px] max-w-xs">
+            <div className="h-5 w-5 text-red-500 mr-3 flex-shrink-0">⚠️</div>
+            <span className="text-red-800 text-sm font-medium flex-1">{toastError}</span>
+            <button onClick={() => setToastError(null)} className="ml-2 text-red-400 hover:text-red-600 focus:outline-none">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         )}
 
         {/* Calendar Selection */}
