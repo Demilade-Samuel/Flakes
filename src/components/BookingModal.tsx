@@ -123,7 +123,6 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
     }
   };
 
-  const handlePayment = async () => {
   const handlePayment = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
