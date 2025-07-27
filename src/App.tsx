@@ -6,6 +6,7 @@ import AuthModal from './components/AuthModal';
 import UserDashboard from './components/UserDashboard';
 import AdminDashboard from './components/AdminDashboard';
 import ServiceSelectionModal from './components/ServiceSelectionModal';
+import AboutPage from './components/AboutPage';
 import { useUser } from './contexts/UserContext';
 
 function App() {
@@ -25,7 +26,7 @@ function App() {
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<'individual' | 'group' | 'exam' | 'corporate'>('individual');
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
-  const [aboutDropdownOpen, setAboutDropdownOpen] = useState(false);
+  const [isAboutPageOpen, setIsAboutPageOpen] = useState(false);
 
   const scrollToServices = () => {
     const servicesSection = document.getElementById('services');
@@ -51,11 +52,7 @@ function App() {
   };
 
   const scrollToAbout = () => {
-    const aboutSection = document.getElementById('about-us');
-    if (aboutSection) {
-      aboutSection.scrollIntoView({ behavior: 'smooth' });
-    }
-    setAboutDropdownOpen(false);
+    setIsAboutPageOpen(true);
   };
 
   const openBookingModal = (serviceType: 'individual' | 'group' | 'exam' | 'corporate') => {
@@ -98,7 +95,6 @@ function App() {
                 <button
                   onClick={() => {
                     setServicesDropdownOpen(!servicesDropdownOpen);
-                    setAboutDropdownOpen(false);
                   }}
                   className="flex items-center text-gray-700 hover:text-lime-500 transition-colors"
                 >
@@ -132,42 +128,13 @@ function App() {
                 )}
               </div>
 
-              {/* About Dropdown */}
-              <div className="relative">
-                <button
-                  onClick={() => {
-                    setAboutDropdownOpen(!aboutDropdownOpen);
-                    setServicesDropdownOpen(false);
-                  }}
-                  className="flex items-center text-gray-700 hover:text-lime-500 transition-colors"
-                >
-                  About
-                  <ChevronDown className={`ml-1 h-4 w-4 transition-transform ${aboutDropdownOpen ? 'rotate-180' : ''}`} />
-                </button>
-                
-                {aboutDropdownOpen && (
-                  <div className="absolute top-full left-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 p-4 z-50">
-                    <h3 className="font-bold text-gray-900 mb-3">About Us</h3>
-                    <div className="text-sm text-gray-600 space-y-3 mb-4">
-                      <p>
-                        Flake Services is a consulting firm that was established to provide Human Resources services to organizations of different sizes (start-up, small, medium and large) in Canada.
-                      </p>
-                      <p>
-                        As part of its commitment to social development and support for underserved or minority communities, Flake Services offers French language sessions to individuals and organizations.
-                      </p>
-                      <p>
-                        Based in Saint Hubert, Quebec, we provide services across Canada from coast to coast to coast.
-                      </p>
-                    </div>
-                    <button
-                      onClick={scrollToAbout}
-                      className="w-full bg-lime-500 text-white px-4 py-2 rounded-lg hover:bg-lime-600 transition-colors text-sm font-medium"
-                    >
-                      Learn More
-                    </button>
-                  </div>
-                )}
-              </div>
+              {/* About Link */}
+              <button
+                onClick={scrollToAbout}
+                className="text-gray-700 hover:text-lime-500 transition-colors"
+              >
+                About
+              </button>
               
               <a href="#contact" className="text-gray-700 hover:text-lime-500 transition-colors">Contact</a>
               
@@ -639,6 +606,12 @@ function App() {
         isOpen={isBookingModalOpen} 
         onClose={() => setIsBookingModalOpen(false)}
         serviceType={selectedService}
+      />
+
+      {/* About Page */}
+      <AboutPage 
+        isOpen={isAboutPageOpen} 
+        onClose={() => setIsAboutPageOpen(false)}
       />
 
       {/* Contact Us Section */}
