@@ -514,12 +514,6 @@ function App() {
           </div>
         </div>
       </section>
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Services Section */}
       <section id="services" className="py-20 bg-white">
