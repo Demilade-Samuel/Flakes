@@ -180,20 +180,53 @@ function App() {
 
         {/* Hero Content */}
         <div className="relative z-10 max-w-6xl mx-auto px-2 sm:px-4 lg:px-6 text-center">
-          <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-8 leading-tight">
-            Unlock Your <span className="text-lime-400">French Language</span> Skills
-          </h1>
-          
-          <div className="max-w-3xl mx-auto mb-12">
-            <p className="text-lg md:text-xl text-gray-200 mb-6 leading-relaxed">
-              Have you just migrated to a French-speaking city, province or country?
-            </p>
-            <p className="text-lg md:text-xl text-gray-200 mb-6 leading-relaxed">
-              Are you looking to grow your career in a French-speaking work environment?
-            </p>
-            <p className="text-base md:text-lg text-lime-200 font-medium">
-              At Flake Services, learn French language at your pace, convenience, ability and pocket.
-            </p>
+          {/* HR Services Section */}
+          <div className="mb-16">
+            <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-8 leading-tight">
+              Motivate & Engage Your <span className="text-blue-400">Workforce</span>
+            </h1>
+            
+            <div className="max-w-3xl mx-auto mb-8">
+              <p className="text-lg md:text-xl text-gray-200 mb-8 leading-relaxed">
+                with business-oriented HR Strategy & Competitive Total Rewards
+              </p>
+            </div>
+
+            {/* HR Services CTA */}
+            <div className="mb-8">
+              <button 
+                onClick={scrollToHRServices}
+                className="group relative px-8 py-4 bg-blue-500 text-white font-bold text-lg rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
+              >
+                <div className="absolute inset-0 bg-blue-400 rounded-lg opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
+                <div className="relative flex items-center">
+                  <Briefcase className="mr-2 h-5 w-5" />
+                  Explore Services
+                </div>
+              </button>
+            </div>
+          </div>
+
+          {/* Divider */}
+          <div className="w-24 h-0.5 bg-white/30 mx-auto mb-16"></div>
+
+          {/* French Language Section */}
+          <div className="mb-12">
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-8 leading-tight">
+              Unlock Your <span className="text-lime-400">French Language</span> Skills
+            </h2>
+            
+            <div className="max-w-3xl mx-auto mb-8">
+              <p className="text-lg md:text-xl text-gray-200 mb-6 leading-relaxed">
+                Have you just migrated to a French-speaking city, province or country?
+              </p>
+              <p className="text-lg md:text-xl text-gray-200 mb-6 leading-relaxed">
+                Are you looking to grow your career in a French-speaking work environment?
+              </p>
+              <p className="text-base md:text-lg text-lime-200 font-medium">
+                At Flake Services, learn French language at your pace, convenience, ability and affordability.
+              </p>
+            </div>
           </div>
 
           {/* CTA Buttons */}
