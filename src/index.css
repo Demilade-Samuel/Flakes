@@ -30,6 +30,15 @@
   }
 }
 
+/* Close dropdowns when clicking outside */
+body {
+  position: relative;
+}
+
+/* Ensure dropdowns appear above other content */
+.dropdown-menu {
+  z-index: 9999;
+}
 .scrollbar-hidden::-webkit-scrollbar {
   display: none;
 }

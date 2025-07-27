@@ -1,6 +1,6 @@
 import React from 'react';
 import { useState } from 'react';
-import { ChevronDown, Users, BookOpen, Globe, Facebook, Instagram, Mail, Phone, MessageSquare, User, LogIn, UserPlus, Shield } from 'lucide-react';
+import { ChevronDown, Users, BookOpen, Globe, Facebook, Instagram, Mail, Phone, MessageSquare, User, LogIn, UserPlus, Shield, Briefcase, Languages } from 'lucide-react';
 import BookingModal from './components/BookingModal';
 import AuthModal from './components/AuthModal';
 import UserDashboard from './components/UserDashboard';
@@ -24,12 +24,38 @@ function App() {
   const [isServiceSelectionModalOpen, setIsServiceSelectionModalOpen] = useState(false);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<'individual' | 'group' | 'exam' | 'corporate'>('individual');
+  const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
+  const [aboutDropdownOpen, setAboutDropdownOpen] = useState(false);
 
   const scrollToServices = () => {
     const servicesSection = document.getElementById('services');
     if (servicesSection) {
       servicesSection.scrollIntoView({ behavior: 'smooth' });
     }
+  };
+
+  const scrollToHRServices = () => {
+    const hrServicesSection = document.getElementById('hr-services');
+    if (hrServicesSection) {
+      hrServicesSection.scrollIntoView({ behavior: 'smooth' });
+    }
+    setServicesDropdownOpen(false);
+  };
+
+  const scrollToFrenchServices = () => {
+    const frenchServicesSection = document.getElementById('services');
+    if (frenchServicesSection) {
+      frenchServicesSection.scrollIntoView({ behavior: 'smooth' });
+    }
+    setServicesDropdownOpen(false);
+  };
+
+  const scrollToAbout = () => {
+    const aboutSection = document.getElementById('about-us');
+    if (aboutSection) {
+      aboutSection.scrollIntoView({ behavior: 'smooth' });
+    }
+    setAboutDropdownOpen(false);
   };
 
   const openBookingModal = (serviceType: 'individual' | 'group' | 'exam' | 'corporate') => {
@@ -66,8 +92,83 @@ function App() {
             </div>
             <div className="hidden md:flex items-center space-x-8">
               <a href="#home" className="text-gray-700 hover:text-lime-500 transition-colors">Home</a>
-              <a href="#services" className="text-gray-700 hover:text-lime-500 transition-colors">Services</a>
-              <a href="#about" className="text-gray-700 hover:text-lime-500 transition-colors">About</a>
+              
+              {/* Services Dropdown */}
+              <div className="relative">
+                <button
+                  onClick={() => {
+                    setServicesDropdownOpen(!servicesDropdownOpen);
+                    setAboutDropdownOpen(false);
+                  }}
+                  className="flex items-center text-gray-700 hover:text-lime-500 transition-colors"
+                >
+                  Services
+                  <ChevronDown className={`ml-1 h-4 w-4 transition-transform ${servicesDropdownOpen ? 'rotate-180' : ''}`} />
+                </button>
+                
+                {servicesDropdownOpen && (
+                  <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
+                    <button
+                      onClick={scrollToHRServices}
+                      className="w-full px-4 py-3 text-left hover:bg-gray-50 flex items-center transition-colors"
+                    >
+                      <Briefcase className="h-5 w-5 text-blue-500 mr-3" />
+                      <div>
+                        <div className="font-medium text-gray-900">HR Services</div>
+                        <div className="text-sm text-gray-500">Human Resources consulting</div>
+                      </div>
+                    </button>
+                    <button
+                      onClick={scrollToFrenchServices}
+                      className="w-full px-4 py-3 text-left hover:bg-gray-50 flex items-center transition-colors"
+                    >
+                      <Languages className="h-5 w-5 text-lime-500 mr-3" />
+                      <div>
+                        <div className="font-medium text-gray-900">French Language Sessions</div>
+                        <div className="text-sm text-gray-500">Individual & group classes</div>
+                      </div>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* About Dropdown */}
+              <div className="relative">
+                <button
+                  onClick={() => {
+                    setAboutDropdownOpen(!aboutDropdownOpen);
+                    setServicesDropdownOpen(false);
+                  }}
+                  className="flex items-center text-gray-700 hover:text-lime-500 transition-colors"
+                >
+                  About
+                  <ChevronDown className={`ml-1 h-4 w-4 transition-transform ${aboutDropdownOpen ? 'rotate-180' : ''}`} />
+                </button>
+                
+                {aboutDropdownOpen && (
+                  <div className="absolute top-full left-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 p-4 z-50">
+                    <h3 className="font-bold text-gray-900 mb-3">About Us</h3>
+                    <div className="text-sm text-gray-600 space-y-3 mb-4">
+                      <p>
+                        Flake Services is a consulting firm that was established to provide Human Resources services to organizations of different sizes (start-up, small, medium and large) in Canada.
+                      </p>
+                      <p>
+                        As part of its commitment to social development and support for underserved or minority communities, Flake Services offers French language sessions to individuals and organizations.
+                      </p>
+                      <p>
+                        Based in Saint Hubert, Quebec, we provide services across Canada from coast to coast to coast.
+                      </p>
+                    </div>
+                    <button
+                      onClick={scrollToAbout}
+                      className="w-full bg-lime-500 text-white px-4 py-2 rounded-lg hover:bg-lime-600 transition-colors text-sm font-medium"
+                    >
+                      Learn More
+                    </button>
+                  </div>
+                )}
+              </div>
+              
               <a href="#contact" className="text-gray-700 hover:text-lime-500 transition-colors">Contact</a>
               
               {user ? (
@@ -295,6 +396,39 @@ function App() {
         </div>
       </section>
 
+      {/* HR Services Section */}
+      <section id="hr-services" className="py-20 bg-gradient-to-br from-blue-50 to-white">
+        <div className="max-w-full mx-auto px-2 sm:px-4 lg:px-6">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+              HR <span className="text-blue-500">Services</span>
+            </h2>
+            <div className="w-24 h-1 bg-blue-500 mx-auto rounded-full mb-6"></div>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              Professional Human Resources consulting services for organizations of all sizes across Canada
+            </p>
+          </div>
+
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-white rounded-2xl p-8 shadow-lg border-l-4 border-blue-500">
+              <div className="flex items-center mb-6">
+                <Briefcase className="h-8 w-8 text-blue-500 mr-3" />
+                <h3 className="text-2xl font-bold text-gray-900">Coming Soon</h3>
+              </div>
+              <p className="text-lg text-gray-700 leading-relaxed mb-6">
+                We're preparing comprehensive HR services including workforce engagement advisory, HR strategy guidance, 
+                QC/ON pay equity exercises, and total rewards services for organizations across Canada.
+              </p>
+              <div className="bg-blue-50 p-6 rounded-lg">
+                <p className="text-blue-800 font-medium">
+                  Our HR services will be available soon. Stay tuned for detailed information about our consulting offerings.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Services Section */}
       <section id="services" className="py-20 bg-white">
         <div className="max-w-full mx-auto px-2 sm:px-4 lg:px-6">
@@ -395,6 +529,79 @@ function App() {
               </button>
             </div>
 
+          </div>
+        </div>
+      </section>
+
+      {/* About Us Section */}
+      <section id="about-us" className="py-20 bg-gradient-to-br from-gray-50 to-white">
+        <div className="max-w-full mx-auto px-2 sm:px-4 lg:px-6">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+              About <span className="text-lime-500">Us</span>
+            </h2>
+            <div className="w-24 h-1 bg-lime-500 mx-auto rounded-full"></div>
+          </div>
+
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-white rounded-2xl p-8 shadow-lg">
+              <div className="space-y-6">
+                <div className="flex items-start space-x-4">
+                  <div className="bg-lime-100 p-3 rounded-lg">
+                    <Briefcase className="h-6 w-6 text-lime-600" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 mb-3">Our Mission</h3>
+                    <p className="text-gray-700 leading-relaxed">
+                      Flake Services is a consulting firm that was established to provide Human Resources services to organizations of different sizes (start-up, small, medium and large) in Canada that need workforce engagement/motivation advisory, HR strategy guidance, QC/ON pay equity exercise and total rewards services.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start space-x-4">
+                  <div className="bg-blue-100 p-3 rounded-lg">
+                    <Languages className="h-6 w-6 text-blue-600" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 mb-3">Community Commitment</h3>
+                    <p className="text-gray-700 leading-relaxed">
+                      As part of its commitment to social development and support for underserved or minority communities, Flake Services offers French language sessions to individuals of different ages, groups of individuals and employees in regular or executive capacity in an organization. Classes are offered virtually.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start space-x-4">
+                  <div className="bg-green-100 p-3 rounded-lg">
+                    <Globe className="h-6 w-6 text-green-600" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 mb-3">Our Reach</h3>
+                    <p className="text-gray-700 leading-relaxed">
+                      The firm is based in Saint Hubert, Quebec but provides HR services to any organizations in Canada from coast to coast to coast and supports French language enthusiasts everywhere in Canada.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-8 pt-8 border-t border-gray-200">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="text-center">
+                    <div className="bg-blue-500 text-white p-4 rounded-lg mb-4">
+                      <Briefcase className="h-8 w-8 mx-auto mb-2" />
+                      <h4 className="font-bold">HR Services</h4>
+                    </div>
+                    <p className="text-sm text-gray-600">Comprehensive HR consulting for Canadian organizations</p>
+                  </div>
+                  <div className="text-center">
+                    <div className="bg-lime-500 text-white p-4 rounded-lg mb-4">
+                      <Languages className="h-8 w-8 mx-auto mb-2" />
+                      <h4 className="font-bold">French Language</h4>
+                    </div>
+                    <p className="text-sm text-gray-600">Virtual French classes for individuals and groups</p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
