@@ -401,27 +401,119 @@ function App() {
         <div className="max-w-full mx-auto px-2 sm:px-4 lg:px-6">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-              HR <span className="text-blue-500">Services</span>
+              Human Resources <span className="text-blue-500">Services</span>
             </h2>
             <div className="w-24 h-1 bg-blue-500 mx-auto rounded-full mb-6"></div>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Professional Human Resources consulting services for organizations of all sizes across Canada
-            </p>
           </div>
 
-          <div className="max-w-4xl mx-auto">
-            <div className="bg-white rounded-2xl p-8 shadow-lg border-l-4 border-blue-500">
+          <div className="max-w-6xl mx-auto">
+            {/* Introduction */}
+            <div className="bg-white rounded-2xl p-8 shadow-lg border-l-4 border-blue-500 mb-12">
               <div className="flex items-center mb-6">
                 <Briefcase className="h-8 w-8 text-blue-500 mr-3" />
-                <h3 className="text-2xl font-bold text-gray-900">Coming Soon</h3>
+                <h3 className="text-2xl font-bold text-gray-900">Our Expertise</h3>
               </div>
-              <p className="text-lg text-gray-700 leading-relaxed mb-6">
-                We're preparing comprehensive HR services including workforce engagement advisory, HR strategy guidance, 
-                QC/ON pay equity exercises, and total rewards services for organizations across Canada.
+              <p className="text-lg text-gray-700 leading-relaxed">
+                We have a team with professional HR certification, experience and HR global experience in multiple industries (Automotive, financial, healthcare, distribution, manufacturing, energy, oil & gas, and technology) that spans across Americas, Asia Pacific, Europe and Sub Sahara Africa.
               </p>
-              <div className="bg-blue-50 p-6 rounded-lg">
-                <p className="text-blue-800 font-medium">
-                  Our HR services will be available soon. Stay tuned for detailed information about our consulting offerings.
+            </div>
+
+            {/* Services Grid */}
+            <div className="mb-12">
+              <h3 className="text-3xl font-bold text-gray-900 mb-8 text-center">
+                Below are the HR Services that we offer:
+              </h3>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {/* HR Strategy */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-lg font-bold text-gray-900 mb-3">HR Strategy Development and Implementation</h4>
+                </div>
+
+                {/* HR Policy */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-lg font-bold text-gray-900 mb-3">HR Policy Design and Guidance</h4>
+                </div>
+
+                {/* Pay Equity */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-lg font-bold text-gray-900 mb-3">Pay Equity Exercise (Quebec & Ontario)</h4>
+                </div>
+
+                {/* Total Rewards */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-lg font-bold text-gray-900 mb-3">Total Rewards Strategy and Philosophy Development and Implementation</h4>
+                </div>
+
+                {/* Job Architecture */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-lg font-bold text-gray-900 mb-3">Job Architecture/Structure Design and Implementation</h4>
+                </div>
+
+                {/* Compensation Survey */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-lg font-bold text-gray-900 mb-3">Compensation Survey</h4>
+                </div>
+
+                {/* Pay Structure */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-lg font-bold text-gray-900 mb-3">Pay Structure Development</h4>
+                </div>
+
+                {/* Comp 101 Training */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-lg font-bold text-gray-900 mb-3">Comp 101 training for HR and People Leader</h4>
+                </div>
+
+                {/* Sales Compensation */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-lg font-bold text-gray-900 mb-3">Sales Compensation (Commission/Bonus) Design and Implementation</h4>
+                </div>
+
+                {/* Benefits Strategy */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-lg font-bold text-gray-900 mb-3">Benefits Strategy Development and Implementation</h4>
+                </div>
+
+                {/* Benefits Structure */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-lg font-bold text-gray-900 mb-3">Benefits Structure Design and Implementation</h4>
+                </div>
+
+                {/* Talent Management */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-lg font-bold text-gray-900 mb-3">Talent Management Strategy Development and Implementation</h4>
+                </div>
+
+                {/* Performance Development */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-lg font-bold text-gray-900 mb-3">Performance Development System</h4>
+                </div>
+
+                {/* Reward and Recognition */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-lg font-bold text-gray-900 mb-3">Reward and Recognition Programs Design and Implementation</h4>
+                </div>
+              </div>
+            </div>
+
+            {/* Contact Information */}
+            <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl p-8 text-white text-center">
+              <h3 className="text-2xl font-bold mb-4">Ready to Transform Your HR Strategy?</h3>
+              <p className="text-lg mb-6">Contact us for details and pricing</p>
+              <div className="flex items-center justify-center space-x-3">
+                <Mail className="h-6 w-6" />
+                <a 
+                  href="mailto:flakehubservices@gmail.com" 
+                  className="text-xl font-semibold hover:text-blue-200 transition-colors underline"
+                >
+                  flakehubservices@gmail.com
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
                 </p>
               </div>
             </div>
