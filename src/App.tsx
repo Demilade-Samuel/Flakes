@@ -605,7 +605,7 @@ function App() {
               </div>
               <h3 className="text-2xl font-bold text-gray-900 mb-4">Corporate French Language Services</h3>
               <p className="text-gray-600 mb-6 leading-relaxed">
-                Flake Services provides language services to corporate executives who want to improve their French speaking competencies to support business operations.
+                Flake Services provides language services to corporate executives or team members who want to improve their French speaking competencies to support business operations.
               </p>
               <button 
                 onClick={() => openBookingModal('corporate')}
