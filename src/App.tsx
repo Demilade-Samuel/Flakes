@@ -166,7 +166,7 @@ function App() {
       </nav>
 
       {/* Hero Section */}
-      <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
         {/* Background Image */}
         <div className="absolute inset-0 z-0">
           <img 
@@ -179,9 +179,9 @@ function App() {
         </div>
 
         {/* Hero Content */}
-        <div className="relative z-10 max-w-6xl mx-auto px-2 sm:px-4 lg:px-6 text-center">
+        <div className="relative z-10 max-w-6xl mx-auto px-2 sm:px-4 lg:px-6 text-center py-8">
           {/* HR Services Section */}
-          <div className="mb-16">
+          <div className="mb-12">
             <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-8 leading-tight">
               Motivate & Engage Your <span className="text-blue-400">Workforce</span>
             </h1>
@@ -208,7 +208,7 @@ function App() {
           </div>
 
           {/* Divider */}
-          <div className="w-24 h-0.5 bg-white/30 mx-auto mb-16"></div>
+          <div className="w-24 h-0.5 bg-white/30 mx-auto mb-12"></div>
 
           {/* French Language Section */}
           <div className="mb-12">
@@ -276,7 +276,7 @@ function App() {
           </div>
 
           {/* Scroll Indicator */}
-          <div onClick={scrollToServices} className="absolute bottom-[-18rem] left-1/2 transform -translate-x-1/2 animate-bounce cursor-pointer">
+          <div onClick={scrollToServices} className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce cursor-pointer">
             <ChevronDown className="h-8 w-8 text-white" />
           </div>
         </div>
