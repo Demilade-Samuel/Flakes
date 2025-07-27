@@ -39,20 +39,10 @@ const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
                 <Briefcase className="h-8 w-8 text-blue-600" />
               </div>
               <div className="flex-1">
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">Human Resources Services</h2>
+                <h2 className="text-2xl font-bold text-gray-900 mb-4">About Flake Services</h2>
                 <p className="text-gray-700 leading-relaxed text-lg">
-                  Flake Services is a consulting firm that was established to provide Human Resources services to organizations of different sizes (start-up, small, medium and large) in Canada that need workforce engagement/motivation advisory, HR strategy guidance, QC/ON pay equity exercise and total rewards services.
+                  Flake Services is a consulting firm that was established to provide Human Resources services to organization of different sizes (start-up, small, medium and large) in Canada that need workforce engagement/motivation advisory, HR strategy guidance, QC/ON pay equity exercise and total rewards services. See the HR Services section for details.
                 </p>
-                <div className="mt-4">
-                  <a 
-                    href="#hr-services" 
-                    onClick={onClose}
-                    className="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium"
-                  >
-                    See the HR Services section for details
-                    <ArrowLeft className="h-4 w-4 ml-1 rotate-180" />
-                  </a>
-                </div>
               </div>
             </div>
 
@@ -67,18 +57,8 @@ const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
               <div className="flex-1">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">Community Commitment</h2>
                 <p className="text-gray-700 leading-relaxed text-lg">
-                  As part of its commitment to social development and support for underserved or minority communities, Flake Services offers French language sessions to individuals of different ages, groups of individuals and employees in regular or executive capacity in an organization. Classes are offered virtually.
+                  As part of its commitment to social development and support for underserved or minority communities, Flake Services offer French language sessions to individuals of different ages, group of individuals and employees in regular or executive capacity in an organization. Classes are offered virtually. See the French Language Services section for details.
                 </p>
-                <div className="mt-4">
-                  <a 
-                    href="#services" 
-                    onClick={onClose}
-                    className="inline-flex items-center text-lime-600 hover:text-lime-800 font-medium"
-                  >
-                    See the French Language Services section for details
-                    <ArrowLeft className="h-4 w-4 ml-1 rotate-180" />
-                  </a>
-                </div>
               </div>
             </div>
 
@@ -93,7 +73,7 @@ const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
               <div className="flex-1">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">Our Reach</h2>
                 <p className="text-gray-700 leading-relaxed text-lg">
-                  The firm is based in Saint Hubert, Quebec but provides HR services to any organizations in Canada from coast to coast to coast and supports French language enthusiasts everywhere in Canada.
+                  The firm is based Saint Hubert, Quebec but provides HR services to any organizations in Canada from coast to coast to coast and supports French language enthusiasts everywhere in Canada.
                 </p>
               </div>
             </div>
