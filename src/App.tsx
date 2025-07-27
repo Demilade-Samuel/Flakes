@@ -680,7 +680,7 @@ function App() {
             </h2>
             <div className="w-24 h-1 bg-lime-400 mx-auto rounded-full mb-6"></div>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              <span className="text-gray-200">Have questions about our French language services? We'd love to hear from you!</span>
+              <span className="text-gray-200 whitespace-nowrap">Have questions about our French language services? We'd love to hear from you!</span>
             </p>
           </div>
 
