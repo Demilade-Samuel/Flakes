@@ -374,7 +374,7 @@ function App() {
                 
                 <div className="max-w-4xl mx-auto space-y-6">
                   <p className="text-base md:text-lg leading-relaxed text-center">
-                    <strong>The owners of Flake Services have been through all the challenges outlined above.</strong> If you have gone through those challenges or still going through it, we empathize with you.
+                    <strong>The owners of Flake Services have been through all the challenges outlined above.</strong> If you have gone through those challenges or still going through them, we empathize with you.
                   </p>
                   
                   <p className="text-base md:text-lg leading-relaxed text-center">
