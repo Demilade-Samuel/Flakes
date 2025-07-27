@@ -520,7 +520,7 @@ function App() {
         <div className="max-w-full mx-auto px-2 sm:px-4 lg:px-6">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-              Our <span className="text-lime-500">Services</span>
+              French Language <span className="text-lime-500">Services</span>
             </h2>
             <div className="w-24 h-1 bg-lime-500 mx-auto rounded-full mb-6"></div>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
