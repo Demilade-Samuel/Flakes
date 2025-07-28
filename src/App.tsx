@@ -84,7 +84,11 @@ function App() {
         <div className="max-w-full mx-auto px-2 sm:px-4 lg:px-6">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <BookOpen className="h-8 w-8 text-lime-500" />
+              <img 
+                src="/flakes_logo-removebg-preview.png" 
+                alt="Flakeservices Logo" 
+                className="h-8 w-8 mr-2"
+              />
               <span className="ml-2 text-xl font-bold text-gray-900">Flakeservices</span>
             </div>
             <div className="hidden md:flex items-center space-x-8">
