@@ -184,6 +184,15 @@ function App() {
 
         {/* Hero Content */}
         <div className="relative z-10 max-w-6xl mx-auto px-2 sm:px-4 lg:px-6 text-center py-8">
+          {/* Logo in Hero */}
+          <div className="mb-8">
+            <img 
+              src="/flakes_logo-removebg-preview.png" 
+              alt="Flakeservices Logo" 
+              className="h-16 w-16 mx-auto mb-4"
+            />
+          </div>
+
           {/* HR Services Section */}
           <div className="mb-12">
             <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-8 leading-tight">
@@ -293,6 +302,13 @@ function App() {
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
               Our <span className="text-lime-500">Story</span>
             </h2>
+            <div className="flex justify-center mb-4">
+              <img 
+                src="/flakes_logo-removebg-preview.png" 
+                alt="Flakeservices Logo" 
+                className="h-12 w-12"
+              />
+            </div>
             <div className="w-24 h-1 bg-lime-500 mx-auto rounded-full"></div>
           </div>
 
@@ -407,6 +423,13 @@ function App() {
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
               Human Resources <span className="text-blue-500">Services</span>
             </h2>
+            <div className="flex justify-center mb-4">
+              <img 
+                src="/flakes_logo-removebg-preview.png" 
+                alt="Flakeservices Logo" 
+                className="h-12 w-12"
+              />
+            </div>
             <div className="w-24 h-1 bg-blue-500 mx-auto rounded-full mb-6"></div>
           </div>
 
@@ -526,6 +549,13 @@ function App() {
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
               French Language <span className="text-lime-500">Services</span>
             </h2>
+            <div className="flex justify-center mb-4">
+              <img 
+                src="/flakes_logo-removebg-preview.png" 
+                alt="Flakeservices Logo" 
+                className="h-12 w-12"
+              />
+            </div>
             <div className="w-24 h-1 bg-lime-500 mx-auto rounded-full mb-6"></div>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
               Discover our comprehensive range of French language learning programs designed to help you succeed in your personal and professional journey
@@ -682,6 +712,13 @@ function App() {
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
               <span className="text-white">Contact </span><span className="text-lime-400">Us</span>
             </h2>
+            <div className="flex justify-center mb-4">
+              <img 
+                src="/flakes_logo-removebg-preview.png" 
+                alt="Flakeservices Logo" 
+                className="h-12 w-12"
+              />
+            </div>
             <div className="w-24 h-1 bg-lime-400 mx-auto rounded-full mb-6"></div>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
               <span className="text-gray-200 whitespace-nowrap">Have questions about our French language services? We'd love to hear from you!</span>
@@ -816,7 +853,11 @@ function App() {
                 {/* Company Branding */}
                 <div className="pt-6">
                   <div className="flex items-center mb-3">
-                    <BookOpen className="h-6 w-6 text-lime-500" />
+                    <img 
+                      src="/flakes_logo-removebg-preview.png" 
+                      alt="Flakeservices Logo" 
+                      className="h-8 w-8 mr-2"
+                    />
                     <span className="ml-2 text-lg font-bold">Flakeservices</span>
                   </div>
                   <p className="text-gray-400 text-sm">
@@ -829,7 +870,12 @@ function App() {
           
           {/* Footer Bottom */}
           <div className="border-t border-gray-700 mt-12 pt-6">
-            <div className="text-center text-gray-400 text-sm">
+            <div className="flex flex-col items-center text-gray-400 text-sm">
+              <img 
+                src="/flakes_logo-removebg-preview.png" 
+                alt="Flakeservices Logo" 
+                className="h-10 w-10 mb-3 opacity-70"
+              />
               <p>&copy; 2024 Flakeservices. All rights reserved.</p>
             </div>
           </div>
