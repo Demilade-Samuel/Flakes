@@ -454,7 +454,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const signIn = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
     // console.log('🔐 [SIGNIN] Starting sign in process for:', email);
-    setIsLoading(true);
     
     try {
       // console.log('📡 [SIGNIN] Calling supabase.auth.signInWithPassword...');
@@ -471,7 +470,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       if (error) {
         // console.log('💥 [SIGNIN] Sign in error:', error.message);
-        setIsLoading(false);
         
         // Provide user-friendly error messages
         if (error.message.includes('Invalid login credentials')) {
@@ -493,18 +491,15 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
 
       // console.log('❌ [SIGNIN] Sign in failed - no user data returned');
-      setIsLoading(false);
       return { success: false, error: 'Sign in failed. Please try again.' };
     } catch (error) {
       // console.error('💥 [SIGNIN] Unexpected sign in error:', error);
-      setIsLoading(false);
       return { success: false, error: 'An unexpected error occurred. Please try again.' };
     }
   };
 
   const signUp = async (userData: Omit<User, 'id' | 'createdAt'> & { password: string }): Promise<SignUpResult> => {
     // console.log('📝 [SIGNUP] UserContext signUp called for:', userData.email);
-    setIsLoading(true);
     
     try {
       // console.log('📡 [SIGNUP] Calling supabase.auth.signUp...');
@@ -531,7 +526,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       if (error) {
         // console.log('💥 [SIGNUP] Sign up error:', error.message);
-        setIsLoading(false);
         return { success: false, error: error.message };
       }
 
@@ -568,7 +562,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // If there's a user but no session, Supabase requires email verification
       if (data.user && !data.session) {
         // console.log('📧 [SIGNUP] User created but email confirmation required');
-        setIsLoading(false);
         return { success: true, requiresEmailVerification: true };
       }
 
@@ -580,17 +573,14 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       // Unexpected scenario
       // console.log('❌ [SIGNUP] Unexpected sign up response - no user data');
-      setIsLoading(false);
       return { success: false, error: 'Account creation failed. Please try again.' };
     } catch (error) {
       // console.error('💥 [SIGNUP] Unexpected sign up error:', error);
-      setIsLoading(false);
       return { success: false, error: 'An unexpected error occurred. Please try again.' };
     }
   };
 
   const signOut = async (): Promise<void> => {
-    setIsLoading(true);
     // console.log('🚪 [SIGNOUT] Starting sign out process...');
     try {
       // console.log('📡 [SIGNOUT] Calling supabase.auth.signOut...');
@@ -599,6 +589,12 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // Don't set loading to false here - let the auth state change handler manage it
     } catch (error) {
       // console.error('💥 [SIGNOUT] Error signing out:', error);
+      // Clear user state and stop loading on error
+      setUser(null);
+      setBookings([]);
+      setAllBookings([]);
+      setCorporateRequests([]);
+      setAvailableSlots([]);
       setIsLoading(false);
     }
   };
