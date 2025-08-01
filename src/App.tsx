@@ -184,15 +184,6 @@ function App() {
 
         {/* Hero Content */}
         <div className="relative z-10 max-w-6xl mx-auto px-2 sm:px-4 lg:px-6 text-center py-8">
-          {/* Logo in Hero */}
-          <div className="mb-8">
-            <img 
-              src="/flakes_logo-removebg-preview.png" 
-              alt="Flakeservices Logo" 
-              className="h-16 w-16 mx-auto mb-4"
-            />
-          </div>
-
           {/* HR Services Section */}
           <div className="mb-12">
             <div className="flex items-center justify-center mb-8">
@@ -890,7 +881,7 @@ function App() {
                 alt="Flakeservices Logo" 
                 className="h-10 w-10 mb-3 opacity-70"
               />
-              <p>&copy; 2024 Flakeservices. All rights reserved.</p>
+              <p>&copy; {new Date().getFullYear()} Flakeservices. All rights reserved.</p>
             </div>
           </div>
         </div>
