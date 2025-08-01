@@ -582,7 +582,7 @@ function App() {
                 onClick={() => openBookingModal('individual')}
                 className="w-full bg-lime-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105"
               >
-                BOOK
+                SCHEDULE A SESSION
               </button>
             </div>
 
@@ -603,7 +603,7 @@ function App() {
                 onClick={() => openBookingModal('group')}
                 className="w-full bg-blue-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105"
               >
-                BOOK
+                SCHEDULE A SESSION
               </button>
             </div>
 
@@ -624,7 +624,7 @@ function App() {
                 onClick={() => openBookingModal('exam')}
                 className="w-full bg-yellow-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-yellow-600 transition-all duration-300 transform hover:scale-105"
               >
-                BOOK
+                SCHEDULE A SESSION
               </button>
             </div>
 
@@ -645,7 +645,7 @@ function App() {
                 onClick={() => openBookingModal('corporate')}
                 className="w-full bg-gray-800 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-900 transition-all duration-300 transform hover:scale-105"
               >
-                BOOK
+                SCHEDULE A SESSION
               </button>
             </div>
 
