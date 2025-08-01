@@ -108,7 +108,8 @@ function App() {
                 
                 {servicesDropdownOpen && (
                   <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
-                    <button
+                    <a
+                      href="#hr-services"
                       onClick={scrollToHRServices}
                       className="w-full px-4 py-3 text-left hover:bg-gray-50 flex items-center transition-colors"
                     >
@@ -117,8 +118,9 @@ function App() {
                         <div className="font-medium text-gray-900">HR Services</div>
                         <div className="text-sm text-gray-500">Human Resources consulting</div>
                       </div>
-                    </button>
-                    <button
+                    </a>
+                    <a
+                      href="#services"
                       onClick={scrollToFrenchServices}
                       className="w-full px-4 py-3 text-left hover:bg-gray-50 flex items-center transition-colors"
                     >
@@ -127,7 +129,7 @@ function App() {
                         <div className="font-medium text-gray-900">French Language Sessions</div>
                         <div className="text-sm text-gray-500">Individual & group classes</div>
                       </div>
-                    </button>
+                    </a>
                   </div>
                 )}
               </div>
@@ -848,7 +850,7 @@ function App() {
               <h3 className="text-xl font-bold mb-6 text-lime-400">About Us</h3>
               <div className="space-y-4">
                 <p className="text-gray-300">
-                  Located in <span className="text-lime-400 font-semibold">Quebec, Canada</span>.
+                  Located in <span className="text-lime-400 font-semibold">South Shore of Montreal, Quebec, Canada</span>.
                 </p>
                 
                 <p className="text-gray-300">
