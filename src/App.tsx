@@ -195,9 +195,16 @@ function App() {
 
           {/* HR Services Section */}
           <div className="mb-12">
-            <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-8 leading-tight">
-              Motivate & Engage Your <span className="text-blue-400">Workforce</span>
-            </h1>
+            <div className="flex items-center justify-center mb-8">
+              <img 
+                src="/flakes_logo-removebg-preview.png" 
+                alt="Flakeservices Logo" 
+                className="h-12 w-12 mr-4"
+              />
+              <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white leading-tight">
+                Motivate & Engage Your <span className="text-blue-400">Workforce</span>
+              </h1>
+            </div>
             
             <div className="max-w-3xl mx-auto mb-8">
               <p className="text-lg md:text-xl text-gray-200 mb-8 leading-relaxed">
@@ -225,9 +232,16 @@ function App() {
 
           {/* French Language Section */}
           <div className="mb-12">
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-8 leading-tight">
-              Unlock Your <span className="text-lime-400">French Language</span> Skills
-            </h2>
+            <div className="flex items-center justify-center mb-8">
+              <img 
+                src="/flakes_logo-removebg-preview.png" 
+                alt="Flakeservices Logo" 
+                className="h-12 w-12 mr-4"
+              />
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-tight">
+                Unlock Your <span className="text-lime-400">French Language</span> Skills
+              </h2>
+            </div>
             
             <div className="max-w-3xl mx-auto mb-8">
               <p className="text-lg md:text-xl text-gray-200 mb-6 leading-relaxed">
@@ -299,15 +313,15 @@ function App() {
       <section id="our-story" className="py-20 bg-gradient-to-br from-gray-50 to-white">
         <div className="max-w-full mx-auto px-2 sm:px-4 lg:px-6">
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-              Our <span className="text-lime-500">Story</span>
-            </h2>
-            <div className="flex justify-center mb-4">
+            <div className="flex items-center justify-center mb-6">
               <img 
                 src="/flakes_logo-removebg-preview.png" 
                 alt="Flakeservices Logo" 
-                className="h-12 w-12"
+                className="h-12 w-12 mr-4"
               />
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
+                Our <span className="text-lime-500">Story</span>
+              </h2>
             </div>
             <div className="w-24 h-1 bg-lime-500 mx-auto rounded-full"></div>
           </div>
@@ -420,15 +434,15 @@ function App() {
       <section id="hr-services" className="py-20 bg-gradient-to-br from-blue-50 to-white">
         <div className="max-w-full mx-auto px-2 sm:px-4 lg:px-6">
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-              Human Resources <span className="text-blue-500">Services</span>
-            </h2>
-            <div className="flex justify-center mb-4">
+            <div className="flex items-center justify-center mb-6">
               <img 
                 src="/flakes_logo-removebg-preview.png" 
                 alt="Flakeservices Logo" 
-                className="h-12 w-12"
+                className="h-12 w-12 mr-4"
               />
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
+                Human Resources <span className="text-blue-500">Services</span>
+              </h2>
             </div>
             <div className="w-24 h-1 bg-blue-500 mx-auto rounded-full mb-6"></div>
           </div>
@@ -546,15 +560,15 @@ function App() {
       <section id="services" className="py-20 bg-white">
         <div className="max-w-full mx-auto px-2 sm:px-4 lg:px-6">
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-              French Language <span className="text-lime-500">Services</span>
-            </h2>
-            <div className="flex justify-center mb-4">
+            <div className="flex items-center justify-center mb-6">
               <img 
                 src="/flakes_logo-removebg-preview.png" 
                 alt="Flakeservices Logo" 
-                className="h-12 w-12"
+                className="h-12 w-12 mr-4"
               />
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
+                French Language <span className="text-lime-500">Services</span>
+              </h2>
             </div>
             <div className="w-24 h-1 bg-lime-500 mx-auto rounded-full mb-6"></div>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
@@ -709,15 +723,15 @@ function App() {
         
         <div className="relative z-10 max-w-6xl mx-auto px-2 sm:px-4 lg:px-6">
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-              <span className="text-white">Contact </span><span className="text-lime-400">Us</span>
-            </h2>
-            <div className="flex justify-center mb-4">
+            <div className="flex items-center justify-center mb-6">
               <img 
                 src="/flakes_logo-removebg-preview.png" 
                 alt="Flakeservices Logo" 
-                className="h-12 w-12"
+                className="h-12 w-12 mr-4"
               />
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
+                <span className="text-white">Contact </span><span className="text-lime-400">Us</span>
+              </h2>
             </div>
             <div className="w-24 h-1 bg-lime-400 mx-auto rounded-full mb-6"></div>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
