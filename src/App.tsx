@@ -81,7 +81,7 @@ function App() {
     <div className="min-h-screen bg-white">
       {/* Navigation */}
       <nav className="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 border-b border-gray-200">
-        <div className="max-w-full mx-auto px-2 sm:px-4 lg:px-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
               <img 
@@ -91,7 +91,7 @@ function App() {
               />
               <span className="ml-2 text-xl font-bold text-gray-900">Flakeservices</span>
             </div>
-            <div className="hidden md:flex items-center space-x-8">
+            <div className="hidden lg:flex items-center space-x-6">
               <a href="#home" className="text-gray-700 hover:text-lime-500 transition-colors">Home</a>
               
               {/* Services Dropdown */}
@@ -107,7 +107,7 @@ function App() {
                 </button>
                 
                 {servicesDropdownOpen && (
-                  <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
+                  <div className="absolute top-full left-0 mt-2 w-72 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
                     <a
                       href="#hr-services"
                       onClick={scrollToHRServices}
@@ -148,19 +148,17 @@ function App() {
                 <div className="flex items-center space-x-4">
                   <span className="text-gray-700">Welcome, {user.firstName}!</span>
                   {isAdmin && (
-                    <>
                     <button
                       onClick={() => setIsAdminDashboardOpen(true)}
-                      className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors flex items-center"
+                      className="bg-red-500 text-white px-3 py-2 rounded-lg hover:bg-red-600 transition-colors flex items-center text-sm"
                     >
                       <Shield className="h-4 w-4 mr-2" />
                       Admin
                     </button>
-                    </>
                   )}
                   <button
                     onClick={() => setIsUserDashboardOpen(true)}
-                    className="bg-lime-500 text-white px-4 py-2 rounded-lg hover:bg-lime-600 transition-colors"
+                    className="bg-lime-500 text-white px-3 py-2 rounded-lg hover:bg-lime-600 transition-colors text-sm"
                   >
                     My Account
                   </button>
@@ -185,7 +183,7 @@ function App() {
         </div>
 
         {/* Hero Content */}
-        <div className="relative z-10 max-w-6xl mx-auto px-2 sm:px-4 lg:px-6 text-center py-8">
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center py-8">
           {/* HR Services Section */}
           <div className="mb-12">
             <div className="flex items-center justify-center mb-8">
@@ -194,13 +192,13 @@ function App() {
                 alt="Flakeservices Logo" 
                 className="h-12 w-12 mr-4"
               />
-              <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white leading-tight">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-white leading-tight">
                 Motivate & Engage Your <span className="text-blue-400">Workforce</span>
               </h1>
             </div>
             
             <div className="max-w-3xl mx-auto mb-8">
-              <p className="text-lg md:text-xl text-gray-200 mb-8 leading-relaxed">
+              <p className="text-base sm:text-lg md:text-xl text-gray-200 mb-8 leading-relaxed">
                 with business-oriented HR Strategy & Competitive Total Rewards
               </p>
             </div>
@@ -209,7 +207,7 @@ function App() {
             <div className="mb-8">
               <button 
                 onClick={scrollToHRServices}
-                className="group relative px-8 py-4 bg-blue-500 text-white font-bold text-lg rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
+                className="group relative px-6 sm:px-8 py-3 sm:py-4 bg-blue-500 text-white font-bold text-base sm:text-lg rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
               >
                 <div className="absolute inset-0 bg-blue-400 rounded-lg opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
                 <div className="relative flex items-center">
@@ -231,19 +229,19 @@ function App() {
                 alt="Flakeservices Logo" 
                 className="h-12 w-12 mr-4"
               />
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-tight">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-tight">
                 Unlock Your <span className="text-lime-400">French Language</span> Skills
               </h2>
             </div>
             
             <div className="max-w-3xl mx-auto mb-8">
-              <p className="text-lg md:text-xl text-gray-200 mb-6 leading-relaxed">
+              <p className="text-base sm:text-lg md:text-xl text-gray-200 mb-6 leading-relaxed">
                 Have you just migrated to a French-speaking city, province or country?
               </p>
-              <p className="text-lg md:text-xl text-gray-200 mb-6 leading-relaxed">
+              <p className="text-base sm:text-lg md:text-xl text-gray-200 mb-6 leading-relaxed">
                 Are you looking to grow your career in a French-speaking work environment?
               </p>
-              <p className="text-base md:text-lg text-lime-200 font-medium">
+              <p className="text-sm sm:text-base md:text-lg text-lime-200 font-medium">
                 At Flake Services, learn French language at your pace, convenience, ability and affordability.
               </p>
             </div>
@@ -254,7 +252,7 @@ function App() {
             {user ? (
               <button 
                 onClick={() => setIsUserDashboardOpen(true)}
-                className="group relative px-8 py-4 bg-lime-500 text-black font-bold text-lg rounded-lg hover:bg-lime-400 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
+                className="group relative px-6 sm:px-8 py-3 sm:py-4 bg-lime-500 text-black font-bold text-base sm:text-lg rounded-lg hover:bg-lime-400 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
               >
                 <div className="absolute inset-0 bg-yellow-400 rounded-lg opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
                 <div className="relative flex items-center">
@@ -271,7 +269,7 @@ function App() {
                     e.stopPropagation();
                     openAuthModal('signin');
                   }}
-                  className="px-8 py-4 bg-white text-lime-600 font-bold text-lg rounded-lg border-2 border-lime-500 hover:bg-lime-50 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center"
+                  className="px-6 sm:px-8 py-3 sm:py-4 bg-white text-lime-600 font-bold text-base sm:text-lg rounded-lg border-2 border-lime-500 hover:bg-lime-50 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center"
                 >
                   <LogIn className="mr-2 h-5 w-5" />
                   Sign In
@@ -284,7 +282,7 @@ function App() {
                     e.stopPropagation();
                     openAuthModal('signup');
                   }}
-                  className="relative px-8 py-4 bg-lime-500 text-black font-bold text-lg rounded-lg hover:bg-lime-400 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl animate-pulse flex items-center justify-center"
+                  className="relative px-6 sm:px-8 py-3 sm:py-4 bg-lime-500 text-black font-bold text-base sm:text-lg rounded-lg hover:bg-lime-400 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl animate-pulse flex items-center justify-center"
                 >
                   <UserPlus className="mr-2 h-5 w-5" />
                   Sign Up Free
@@ -304,7 +302,7 @@ function App() {
 
       {/* Our Story Section */}
       <section id="our-story" className="py-20 bg-gradient-to-br from-gray-50 to-white">
-        <div className="max-w-full mx-auto px-2 sm:px-4 lg:px-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <div className="flex items-center justify-center mb-6">
               <img 
@@ -312,7 +310,7 @@ function App() {
                 alt="Flakeservices Logo" 
                 className="h-12 w-12 mr-4"
               />
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900">
                 Our <span className="text-lime-500">Story</span>
               </h2>
             </div>
@@ -323,38 +321,38 @@ function App() {
             {/* Story Content */}
             <div className="space-y-6">
               <div className="bg-white rounded-2xl p-8 shadow-lg border-l-4 border-lime-500">
-                <p className="text-lg text-gray-700 leading-relaxed mb-6">
+                <p className="text-base sm:text-lg text-gray-700 leading-relaxed mb-6">
                   We have met and interacted with many individuals and families who relocated to Canada and settled in cities, provinces where French is the official language. This has posed challenges such as:
                 </p>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                   <div className="flex items-start space-x-3">
                     <div className="w-2 h-2 bg-lime-500 rounded-full mt-2 flex-shrink-0"></div>
-                    <span className="text-gray-600">Difficulty finding suitable jobs</span>
+                    <span className="text-sm sm:text-base text-gray-600">Difficulty finding suitable jobs</span>
                   </div>
                   <div className="flex items-start space-x-3">
                     <div className="w-2 h-2 bg-lime-500 rounded-full mt-2 flex-shrink-0"></div>
-                    <span className="text-gray-600">Limited hospital services access</span>
+                    <span className="text-sm sm:text-base text-gray-600">Limited hospital services access</span>
                   </div>
                   <div className="flex items-start space-x-3">
                     <div className="w-2 h-2 bg-lime-500 rounded-full mt-2 flex-shrink-0"></div>
-                    <span className="text-gray-600">Communication barriers</span>
+                    <span className="text-sm sm:text-base text-gray-600">Communication barriers</span>
                   </div>
                   <div className="flex items-start space-x-3">
                     <div className="w-2 h-2 bg-lime-500 rounded-full mt-2 flex-shrink-0"></div>
-                    <span className="text-gray-600">Blocked career progression</span>
+                    <span className="text-sm sm:text-base text-gray-600">Blocked career progression</span>
                   </div>
                   <div className="flex items-start space-x-3">
                     <div className="w-2 h-2 bg-lime-500 rounded-full mt-2 flex-shrink-0"></div>
-                    <span className="text-gray-600">Business startup challenges</span>
+                    <span className="text-sm sm:text-base text-gray-600">Business startup challenges</span>
                   </div>
                   <div className="flex items-start space-x-3">
                     <div className="w-2 h-2 bg-lime-500 rounded-full mt-2 flex-shrink-0"></div>
-                    <span className="text-gray-600">Long waiting lists for free classes</span>
+                    <span className="text-sm sm:text-base text-gray-600">Long waiting lists for free classes</span>
                   </div>
                 </div>
 
-                <p className="text-lg text-gray-700 leading-relaxed">
+                <p className="text-base sm:text-lg text-gray-700 leading-relaxed">
                   With the new immigration law in Canada, many new Canadians are concerned about what to do to prepare and pass the French language exam required for the regularization of their immigration papers for long or permanent stay in Canada.
                 </p>
               </div>
@@ -395,16 +393,16 @@ function App() {
               <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-12 -translate-x-12"></div>
               
               <div className="relative z-10">
-                <h3 className="text-2xl md:text-3xl font-bold mb-6 text-center">
+                <h3 className="text-xl sm:text-2xl md:text-3xl font-bold mb-6 text-center">
                   We Understand Your Journey
                 </h3>
                 
                 <div className="max-w-4xl mx-auto space-y-6">
-                  <p className="text-base md:text-lg leading-relaxed text-center">
+                  <p className="text-sm sm:text-base md:text-lg leading-relaxed text-center">
                     <strong>The owners of Flake Services have been through all the challenges outlined above.</strong> If you have gone through those challenges or still going through them, we empathize with you.
                   </p>
                   
-                  <p className="text-base md:text-lg leading-relaxed text-center">
+                  <p className="text-sm sm:text-base md:text-lg leading-relaxed text-center">
                     To support you to succeed, <strong>Flake Services was created for the community of new Canadians</strong> anywhere in Canada to learn French language through someone who gets you, understands/appreciates your background, relates to your experience and help you learn at your own pace and availability, according to your capacity to learn and at an affordable rate while you continue to integrate and achieve great things in Canada.
                   </p>
                 </div>
@@ -412,7 +410,7 @@ function App() {
                 <div className="flex justify-center mt-8">
                   <button 
                     onClick={() => openAuthModal('signup')}
-                    className="bg-white text-lime-600 font-bold px-8 py-4 rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg"
+                    className="bg-white text-lime-600 font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg"
                   >
                     {user ? 'Continue Your Journey' : 'Start Your Journey Today'}
                   </button>
@@ -425,7 +423,7 @@ function App() {
 
       {/* HR Services Section */}
       <section id="hr-services" className="py-20 bg-gradient-to-br from-blue-50 to-white">
-        <div className="max-w-full mx-auto px-2 sm:px-4 lg:px-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <div className="flex items-center justify-center mb-6">
               <img 
@@ -433,7 +431,7 @@ function App() {
                 alt="Flakeservices Logo" 
                 className="h-12 w-12 mr-4"
               />
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900">
                 Human Resources <span className="text-blue-500">Services</span>
               </h2>
             </div>
@@ -445,101 +443,101 @@ function App() {
             <div className="bg-white rounded-2xl p-8 shadow-lg border-l-4 border-blue-500 mb-12">
               <div className="flex items-center mb-6">
                 <Briefcase className="h-8 w-8 text-blue-500 mr-3" />
-                <h3 className="text-2xl font-bold text-gray-900">Our Expertise</h3>
+                <h3 className="text-xl sm:text-2xl font-bold text-gray-900">Our Expertise</h3>
               </div>
-              <p className="text-lg text-gray-700 leading-relaxed">
+              <p className="text-base sm:text-lg text-gray-700 leading-relaxed">
                 We have a team with professional HR certification, experience and HR global experience in multiple industries (Automotive, financial, healthcare, distribution, manufacturing, energy, oil & gas, and technology) that spans across Americas, Asia Pacific, Europe and Sub Sahara Africa.
               </p>
             </div>
 
             {/* Services Grid */}
             <div className="mb-12">
-              <h3 className="text-3xl font-bold text-gray-900 mb-8 text-center">
+              <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-8 text-center">
                 Below are the HR Services that we offer:
               </h3>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {/* HR Strategy */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-lg font-bold text-gray-900 mb-3">HR Strategy Development and Implementation</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">HR Strategy Development and Implementation</h4>
                 </div>
 
                 {/* HR Policy */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-lg font-bold text-gray-900 mb-3">HR Policy Design and Guidance</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">HR Policy Design and Guidance</h4>
                 </div>
 
                 {/* Pay Equity */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-lg font-bold text-gray-900 mb-3">Pay Equity Exercise (Quebec & Ontario)</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Pay Equity Exercise (Quebec & Ontario)</h4>
                 </div>
 
                 {/* Total Rewards */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-lg font-bold text-gray-900 mb-3">Total Rewards Strategy and Philosophy Development and Implementation</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Total Rewards Strategy and Philosophy Development and Implementation</h4>
                 </div>
 
                 {/* Job Architecture */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-lg font-bold text-gray-900 mb-3">Job Architecture/Structure Design and Implementation</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Job Architecture/Structure Design and Implementation</h4>
                 </div>
 
                 {/* Compensation Survey */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-lg font-bold text-gray-900 mb-3">Compensation Survey</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Compensation Survey</h4>
                 </div>
 
                 {/* Pay Structure */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-lg font-bold text-gray-900 mb-3">Pay Structure Development</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Pay Structure Development</h4>
                 </div>
 
                 {/* Comp 101 Training */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-lg font-bold text-gray-900 mb-3">Comp 101 training for HR and People Leader</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Comp 101 training for HR and People Leader</h4>
                 </div>
 
                 {/* Sales Compensation */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-lg font-bold text-gray-900 mb-3">Sales Compensation (Commission/Bonus) Design and Implementation</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Sales Compensation (Commission/Bonus) Design and Implementation</h4>
                 </div>
 
                 {/* Benefits Strategy */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-lg font-bold text-gray-900 mb-3">Benefits Strategy Development and Implementation</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Benefits Strategy Development and Implementation</h4>
                 </div>
 
                 {/* Benefits Structure */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-lg font-bold text-gray-900 mb-3">Benefits Structure Design and Implementation</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Benefits Structure Design and Implementation</h4>
                 </div>
 
                 {/* Talent Management */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-lg font-bold text-gray-900 mb-3">Talent Management Strategy Development and Implementation</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Talent Management Strategy Development and Implementation</h4>
                 </div>
 
                 {/* Performance Development */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-lg font-bold text-gray-900 mb-3">Performance Development System</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Performance Development System</h4>
                 </div>
 
                 {/* Reward and Recognition */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-lg font-bold text-gray-900 mb-3">Reward and Recognition Programs Design and Implementation</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Reward and Recognition Programs Design and Implementation</h4>
                 </div>
               </div>
             </div>
 
             {/* Contact Information */}
             <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl p-8 text-white text-center">
-              <h3 className="text-2xl font-bold mb-4">Ready to Transform Your HR Strategy?</h3>
-              <p className="text-lg mb-6">Contact us for details and pricing</p>
+              <h3 className="text-xl sm:text-2xl font-bold mb-4">Ready to Transform Your HR Strategy?</h3>
+              <p className="text-base sm:text-lg mb-6">Contact us for details and pricing</p>
               <div className="flex items-center justify-center space-x-3">
                 <Mail className="h-6 w-6" />
                 <a 
                   href="mailto:flakehubservices@gmail.com" 
-                  className="text-xl font-semibold hover:text-blue-200 transition-colors underline"
+                  className="text-lg sm:text-xl font-semibold hover:text-blue-200 transition-colors underline break-all"
                 >
                   flakehubservices@gmail.com
                 </a>
@@ -551,7 +549,7 @@ function App() {
 
       {/* Services Section */}
       <section id="services" className="py-20 bg-white">
-        <div className="max-w-full mx-auto px-2 sm:px-4 lg:px-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <div className="flex items-center justify-center mb-6">
               <img 
@@ -559,21 +557,21 @@ function App() {
                 alt="Flakeservices Logo" 
                 className="h-12 w-12 mr-4"
               />
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900">
                 French Language <span className="text-lime-500">Services</span>
               </h2>
             </div>
             <div className="w-24 h-1 bg-lime-500 mx-auto rounded-full mb-6"></div>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
               Discover our comprehensive range of French language learning programs designed to help you succeed in your personal and professional journey
             </p>
           </div>
           
           {/* Services Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
             
             {/* Individual French Language Sessions */}
-            <div className="bg-gray-50 rounded-xl p-6 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
+            <div className="bg-gray-50 rounded-xl p-4 sm:p-6 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
               <div className="mb-6">
                 <img 
                   src="https://images.pexels.com/photos/4145038/pexels-photo-4145038.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" 
@@ -581,8 +579,8 @@ function App() {
                   className="w-full h-48 object-cover rounded-xl"
                 />
               </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-4">Individual French Language Sessions</h3>
-              <p className="text-gray-600 mb-6 leading-relaxed">
+              <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">Individual French Language Sessions</h3>
+              <p className="text-sm sm:text-base text-gray-600 mb-6 leading-relaxed">
                 Our virtual individual one-on-one training sessions are tailored to meet your specific language goals and needs. Whether you're a beginner or looking to refine your skills, our experienced instructors will guide you through the process.
               </p>
               <button 
@@ -594,7 +592,7 @@ function App() {
             </div>
 
             {/* Group French Language Sessions */}
-            <div className="bg-gray-50 rounded-xl p-6 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
+            <div className="bg-gray-50 rounded-xl p-4 sm:p-6 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
               <div className="mb-6">
                 <img 
                   src="https://images.pexels.com/photos/4145197/pexels-photo-4145197.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" 
@@ -602,8 +600,8 @@ function App() {
                   className="w-full h-48 object-cover rounded-xl"
                 />
               </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-4">Group French Language Sessions</h3>
-              <p className="text-gray-600 mb-6 leading-relaxed">
+              <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">Group French Language Sessions</h3>
+              <p className="text-sm sm:text-base text-gray-600 mb-6 leading-relaxed">
                 At Flake Services, we strive to provide high-quality virtual French language training sessions in a group environment that fosters interaction and engagement. Our mission is to help groups achieve fluency in French for personal and professional growth wherever you live.
               </p>
               <button 
@@ -615,7 +613,7 @@ function App() {
             </div>
 
             {/* Exam Preparation Support */}
-            <div className="bg-gray-50 rounded-xl p-6 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
+            <div className="bg-gray-50 rounded-xl p-4 sm:p-6 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
               <div className="mb-6">
                 <img 
                   src="https://images.pexels.com/photos/4145153/pexels-photo-4145153.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" 
@@ -623,8 +621,8 @@ function App() {
                   className="w-full h-48 object-cover rounded-xl"
                 />
               </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-4">Exam Preparation Support</h3>
-              <p className="text-gray-600 mb-6 leading-relaxed">
+              <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">Exam Preparation Support</h3>
+              <p className="text-sm sm:text-base text-gray-600 mb-6 leading-relaxed">
                 Are you planning to take or getting ready for a French language exam either for immigration or professional opportunity? Flake Services will support you in achieving your goals or dreams.
               </p>
               <button 
@@ -636,7 +634,7 @@ function App() {
             </div>
 
             {/* Corporate French Language Services */}
-            <div className="bg-gray-50 rounded-xl p-6 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
+            <div className="bg-gray-50 rounded-xl p-4 sm:p-6 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
               <div className="mb-6">
                 <img 
                   src="https://images.pexels.com/photos/4145190/pexels-photo-4145190.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop" 
@@ -644,8 +642,8 @@ function App() {
                   className="w-full h-48 object-cover rounded-xl"
                 />
               </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-4">Corporate French Language Services</h3>
-              <p className="text-gray-600 mb-6 leading-relaxed">
+              <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">Corporate French Language Services</h3>
+              <p className="text-sm sm:text-base text-gray-600 mb-6 leading-relaxed">
                 Flake Services provides language services to corporate executives or team members who want to improve their French speaking competencies to support business operations.
               </p>
               <button 
@@ -714,7 +712,7 @@ function App() {
           <div className="absolute inset-0 bg-gradient-to-r from-lime-500/10 to-blue-500/10"></div>
         </div>
         
-        <div className="relative z-10 max-w-6xl mx-auto px-2 sm:px-4 lg:px-6">
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <div className="flex items-center justify-center mb-6">
               <img 
@@ -722,21 +720,21 @@ function App() {
                 alt="Flakeservices Logo" 
                 className="h-12 w-12 mr-4"
               />
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900">
                 <span className="text-white">Contact </span><span className="text-lime-400">Us</span>
               </h2>
             </div>
             <div className="w-24 h-1 bg-lime-400 mx-auto rounded-full mb-6"></div>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-2xl mx-auto">
               <span className="text-gray-200 whitespace-nowrap">Have questions about our French language services? We'd love to hear from you!</span>
             </p>
           </div>
 
           <div className="max-w-4xl mx-auto">
-            <div className="bg-white/95 backdrop-blur-sm rounded-xl shadow-2xl p-8">
+            <div className="bg-white/95 backdrop-blur-sm rounded-xl shadow-2xl p-4 sm:p-6 lg:p-8">
               <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); }}>
                 {/* First Row - Full Name and Email */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                   <div>
                     <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-2">
                       <User className="inline h-4 w-4 mr-1" />
@@ -813,13 +811,13 @@ function App() {
 
       {/* Footer */}
       <footer className="bg-gray-900 text-white">
-        <div className="max-w-full mx-auto px-2 sm:px-4 lg:px-6 py-16">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12">
             
             {/* Social Media Section */}
             <div>
-              <h3 className="text-xl font-bold mb-6 text-lime-400">Social Media</h3>
-              <p className="text-gray-300 mb-6">
+              <h3 className="text-lg sm:text-xl font-bold mb-4 sm:mb-6 text-lime-400">Social Media</h3>
+              <p className="text-sm sm:text-base text-gray-300 mb-4 sm:mb-6">
                 Follow us for HR Workforce motivation and French learning tips, success stories, and community updates
               </p>
               <div className="flex space-x-4">
@@ -847,13 +845,13 @@ function App() {
 
             {/* About Us Section */}
             <div>
-              <h3 className="text-xl font-bold mb-6 text-lime-400">About Us</h3>
+              <h3 className="text-lg sm:text-xl font-bold mb-4 sm:mb-6 text-lime-400">About Us</h3>
               <div className="space-y-4">
-                <p className="text-gray-300">
+                <p className="text-sm sm:text-base text-gray-300">
                   Located in <span className="text-lime-400 font-semibold">South Shore of Montreal, Quebec, Canada</span>.
                 </p>
                 
-                <p className="text-gray-300">
+                <p className="text-sm sm:text-base text-gray-300">
                   Powered by <span className="text-lime-400 font-semibold">Sliike Community Project</span>
                 </p>
                 
@@ -867,7 +865,7 @@ function App() {
                     />
                     <span className="ml-2 text-lg font-bold">Flakeservices</span>
                   </div>
-                  <p className="text-gray-400 text-sm">
+                  <p className="text-gray-400 text-xs sm:text-sm">
                     Stimulating workforce engagement and empowering French language enthusiasts worldwide
                   </p>
                 </div>
@@ -876,14 +874,14 @@ function App() {
           </div>
           
           {/* Footer Bottom */}
-          <div className="border-t border-gray-700 mt-12 pt-6">
+          <div className="border-t border-gray-700 mt-8 sm:mt-12 pt-4 sm:pt-6">
             <div className="flex flex-col items-center text-gray-400 text-sm">
               <img 
                 src="/flakes_logo-removebg-preview.png" 
                 alt="Flakeservices Logo" 
-                className="h-10 w-10 mb-3 opacity-70"
+                className="h-8 sm:h-10 w-8 sm:w-10 mb-2 sm:mb-3 opacity-70"
               />
-              <p>&copy; {new Date().getFullYear()} Flakeservices. All rights reserved.</p>
+              <p className="text-xs sm:text-sm">&copy; {new Date().getFullYear()} Flakeservices. All rights reserved.</p>
             </div>
           </div>
         </div>
