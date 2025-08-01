@@ -115,7 +115,7 @@ function App() {
                     >
                       <Briefcase className="h-5 w-5 text-blue-500 mr-3" />
                       <div>
-                        <div className="font-medium text-gray-900">HR Services</div>
+                        <div className="font-medium text-gray-900 underline">HR Services</div>
                         <div className="text-sm text-gray-500">Human Resources consulting</div>
                       </div>
                     </a>
@@ -126,7 +126,7 @@ function App() {
                     >
                       <Languages className="h-5 w-5 text-lime-500 mr-3" />
                       <div>
-                        <div className="font-medium text-gray-900">French Language Sessions</div>
+                        <div className="font-medium text-gray-900 underline">French Language Sessions</div>
                         <div className="text-sm text-gray-500">Individual & group classes</div>
                       </div>
                     </a>
