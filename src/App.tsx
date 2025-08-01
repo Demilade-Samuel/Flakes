@@ -813,7 +813,7 @@ function App() {
             <div>
               <h3 className="text-xl font-bold mb-6 text-lime-400">Social Media</h3>
               <p className="text-gray-300 mb-6">
-                Follow us for French learning tips, success stories, and community updates
+                Follow us for HR Workforce motivation and French learning tips, success stories, and community updates
               </p>
               <div className="flex space-x-4">
                 {/* Facebook */}
@@ -861,7 +861,7 @@ function App() {
                     <span className="ml-2 text-lg font-bold">Flakeservices</span>
                   </div>
                   <p className="text-gray-400 text-sm">
-                    Empowering French language learners worldwide
+                    Stimulating workforce engagement and empowering French language enthusiasts worldwide
                   </p>
                 </div>
               </div>
