@@ -463,8 +463,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
               <div className="bg-gray-50 p-4 rounded-lg">
                 <h4 className="font-medium text-gray-900 mb-2">Cancellation Policy</h4>
                 <p className="text-sm text-gray-600">
-                  You can cancel and receive a full refund if done 2+ hours before the scheduled time. 
-                  Cancellations within 2 hours are not permitted; please reschedule instead.
+                  You can cancel and receive a full refund if done 2+ hours before the scheduled time. Cancellation within 2 hours is not advised because there will be no refund; please reschedule instead.
                 </p>
               </div>
 
