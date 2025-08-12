@@ -7,6 +7,8 @@ import UserDashboard from './components/UserDashboard';
 import AdminDashboard from './components/AdminDashboard';
 import ServiceSelectionModal from './components/ServiceSelectionModal';
 import AboutPage from './components/AboutPage';
+import PaymentSuccess from './components/PaymentSuccess';
+import PaymentCancelled from './components/PaymentCancelled';
 import { useUser } from './contexts/UserContext';
 
 function App() {
@@ -27,6 +29,20 @@ function App() {
   const [selectedService, setSelectedService] = useState<'individual' | 'group' | 'exam' | 'corporate'>('individual');
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
   const [isAboutPageOpen, setIsAboutPageOpen] = useState(false);
+
+  // Check if we're on payment success or cancelled pages
+  const currentPath = window.location.pathname;
+  const isPaymentSuccess = currentPath === '/payment-success';
+  const isPaymentCancelled = currentPath === '/payment-cancelled';
+
+  // Render payment pages if on those routes
+  if (isPaymentSuccess) {
+    return <PaymentSuccess />;
+  }
+
+  if (isPaymentCancelled) {
+    return <PaymentCancelled />;
+  }
 
   const scrollToServices = () => {
     const servicesSection = document.getElementById('services');

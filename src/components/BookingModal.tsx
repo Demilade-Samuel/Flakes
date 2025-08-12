@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { X, Calendar, Clock, CreditCard, Mail, CheckCircle, Building } from 'lucide-react';
+import { X, Calendar, Clock, CreditCard, Mail, CheckCircle, Building, Loader } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
 import { supabase } from '../lib/supabase';
+import { createCheckoutSession } from '../lib/stripe';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -13,11 +14,6 @@ interface BookingModalProps {
 interface BookingData {
   date: string;
   time: string;
-  paymentMethod: string;
-  cardNumber: string;
-  expiryDate: string;
-  cvv: string;
-  cardholderName: string;
 }
 
 interface CorporateFormData {
@@ -33,16 +29,11 @@ interface CorporateFormData {
 
 const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceType }) => {
   const [currentStep, setCurrentStep] = useState<'calendar' | 'payment' | 'confirmation' | 'corporate'>('calendar');
-  const { addBooking } = useUser();
+  const { user } = useUser();
   const [toastError, setToastError] = useState<string | null>(null);
   const [bookingData, setBookingData] = useState<BookingData>({
     date: '',
-    time: '',
-    paymentMethod: 'credit',
-    cardNumber: '',
-    expiryDate: '',
-    cvv: '',
-    cardholderName: ''
+    time: ''
   });
   const [corporateData, setCorporateData] = useState<CorporateFormData>({
     companyName: '',
@@ -55,13 +46,27 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
     requestDetails: ''
   });
 
-  // Initialize async operations
-  const addBookingOperation = useAsyncOperation(async (bookingInfo: any) => {
-    const result = await addBooking(bookingInfo);
-    if (!result.success) {
-      throw new Error(result.error || 'Booking failed');
+  // Initialize Stripe checkout operation
+  const stripeCheckoutOperation = useAsyncOperation(async () => {
+    if (!user) {
+      throw new Error('User not authenticated');
     }
-    return result;
+
+    const checkoutData = {
+      serviceType,
+      date: bookingData.date,
+      time: bookingData.time,
+      price: service.price,
+      userId: user.id,
+      userEmail: user.email
+    };
+
+    const { checkoutUrl } = await createCheckoutSession(checkoutData);
+    
+    // Redirect to Stripe Checkout
+    window.location.href = checkoutUrl;
+    
+    return { success: true };
   });
 
   const corporateRequestOperation = useAsyncOperation(async (corporateInfo: any) => {
@@ -84,12 +89,12 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
     return true;
   });
 
-  // Show toast on error for booking
+  // Show toast on error for Stripe checkout
   React.useEffect(() => {
-    if (addBookingOperation.error) {
-      setToastError(addBookingOperation.error.message);
+    if (stripeCheckoutOperation.error) {
+      setToastError(stripeCheckoutOperation.error.message);
     }
-  }, [addBookingOperation.error]);
+  }, [stripeCheckoutOperation.error]);
 
   // Show toast on error for corporate request
   React.useEffect(() => {
@@ -126,20 +131,9 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
   const handlePayment = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    // Simulate payment processing
-    await new Promise(resolve => setTimeout(resolve, 3000));
     
-    const result = await addBookingOperation.run({
-      serviceType,
-      date: bookingData.date,
-      time: bookingData.time,
-      price: service.price,
-      status: 'upcoming'
-    });
-    
-    if (result) {
-      setCurrentStep('confirmation');
-    }
+    // Initiate Stripe checkout
+    await stripeCheckoutOperation.run();
   };
 
   const handleCorporateSubmit = async (e: React.FormEvent) => {
@@ -159,12 +153,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
     setCurrentStep(serviceType === 'corporate' ? 'corporate' : 'calendar');
     setBookingData({
       date: '',
-      time: '',
-      paymentMethod: 'credit',
-      cardNumber: '',
-      expiryDate: '',
-      cvv: '',
-      cardholderName: ''
+      time: ''
     });
     setCorporateData({
       companyName: '',
@@ -414,52 +403,17 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
               </div>
             </div>
 
-            <form className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Cardholder Name</label>
-                <input
-                  type="text"
-                  value={bookingData.cardholderName}
-                  onChange={(e) => setBookingData({...bookingData, cardholderName: e.target.value})}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
-                  placeholder="John Doe"
-                />
+            <div className="space-y-6">
+              {/* Stripe Payment Info */}
+              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                <h4 className="font-medium text-blue-800 mb-2">Secure Payment with Stripe</h4>
+                <p className="text-blue-700 text-sm">
+                  You'll be redirected to Stripe's secure checkout page to complete your payment. 
+                  Stripe is trusted by millions of businesses worldwide for secure payment processing.
+                </p>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Card Number</label>
-                <input
-                  type="text"
-                  value={bookingData.cardNumber}
-                  onChange={(e) => setBookingData({...bookingData, cardNumber: e.target.value})}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
-                  placeholder="1234 5678 9012 3456"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Expiry Date</label>
-                  <input
-                    type="text"
-                    value={bookingData.expiryDate}
-                    onChange={(e) => setBookingData({...bookingData, expiryDate: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
-                    placeholder="MM/YY"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">CVV</label>
-                  <input
-                    type="text"
-                    value={bookingData.cvv}
-                    onChange={(e) => setBookingData({...bookingData, cvv: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
-                    placeholder="123"
-                  />
-                </div>
-              </div>
-
+              {/* Cancellation Policy */}
               <div className="bg-gray-50 p-4 rounded-lg">
                 <h4 className="font-medium text-gray-900 mb-2">Cancellation Policy</h4>
                 <p className="text-sm text-gray-600">
@@ -470,61 +424,25 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
               <button
                 type="button"
                 onClick={handlePayment}
-                disabled={addBookingOperation.loading}
+                disabled={stripeCheckoutOperation.loading}
                 className="w-full bg-lime-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
               >
-                {addBookingOperation.loading ? (
+                {stripeCheckoutOperation.loading ? (
                   <div className="flex items-center justify-center">
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                    Processing Payment...
+                    <Loader className="animate-spin h-5 w-5 mr-2" />
+                    Redirecting to Stripe...
                   </div>
                 ) : (
-                  `Pay ${service.price}`
+                  <>
+                    <CreditCard className="inline h-4 w-4 mr-2" />
+                    Pay {service.price} with Stripe
+                  </>
                 )}
               </button>
-            </form>
-          </div>
-        )}
-
-        {/* Confirmation */}
-        {currentStep === 'confirmation' && (
-          <div className="p-6 text-center">
-            <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-6" />
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">Payment Successful!</h3>
-            
-            <div className="bg-green-50 p-6 rounded-lg mb-6">
-              <h4 className="font-bold text-green-800 mb-4">Class Details</h4>
-              <div className="space-y-2 text-green-700">
-                <p><strong>Date:</strong> {bookingData.date}</p>
-                <p><strong>Time:</strong> {bookingData.time}</p>
-                <p><strong>Zoom Link:</strong> Will be sent via email</p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex items-center justify-center space-x-4">
-                <Mail className="h-5 w-5 text-gray-500" />
-                <span className="text-gray-600">Confirmation email sent with all details</span>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <button className="bg-blue-500 text-white font-medium py-3 px-6 rounded-lg hover:bg-blue-600 transition-colors">
-                  Add to Google Calendar
-                </button>
-                <button className="bg-orange-500 text-white font-medium py-3 px-6 rounded-lg hover:bg-orange-600 transition-colors">
-                  Add to Outlook Calendar
-                </button>
-              </div>
-
-              <button
-                onClick={handleClose}
-                className="w-full bg-lime-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 mt-6"
-              >
-                Done
-              </button>
             </div>
           </div>
         )}
+
       </div>
     </div>
   );
