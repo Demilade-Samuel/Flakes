@@ -17,7 +17,7 @@ const ServiceSelectionModal: React.FC<ServiceSelectionModalProps> = ({ isOpen, o
       description: 'One-on-one personalized training sessions tailored to your specific language goals and needs.',
       icon: User,
       color: 'lime',
-      price: 'C$40'
+      price: 'C$1'
     },
     {
       type: 'group' as const,

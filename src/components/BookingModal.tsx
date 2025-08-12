@@ -112,7 +112,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
   }, [toastError]);
 
   const serviceDetails = {
-    individual: { title: 'Individual French Class Session', duration: '1 hr', price: 'C$40' },
+    individual: { title: 'Individual French Class Session', duration: '1 hr', price: 'C$1' },
     group: { title: 'Group French Class Session', duration: '1 hr 30 min', price: 'C$200', note: 'Requires a minimum of 3 persons and a maximum of 5 persons. Only one person can register on behalf of the group.' },
     exam: { title: 'French Exam Preparation', duration: '1 hr', price: 'C$100' },
     corporate: { title: 'Corporate Team Training Request', duration: 'Varies', price: 'Price varies' }
