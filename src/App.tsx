@@ -338,7 +338,11 @@ function App() {
             <div className="space-y-6">
               <div className="bg-white rounded-2xl p-8 shadow-lg border-l-4 border-lime-500">
                 <p className="text-base sm:text-lg text-gray-700 leading-relaxed mb-6">
-                  We have met and interacted with many individuals and families who relocated to Canada and settled in cities, provinces where French is the official language. This has posed challenges such as:
+                  We have engaged many business owners whose businesses are struggling with workforce motivation and engagement, thus negatively impacting productivity and profitability. Some businesses do not have TR policies/processes/tools while others have complex sales commission/bonus not understood by the workforce and in turn does not drive the desired business growth.
+                </p>
+                
+                <p className="text-base sm:text-lg text-gray-700 leading-relaxed mb-6">
+                  At the community level for language integration, we have interacted with individuals and families who relocated to Canada and settled in cities where French is the official language which posed the following challenges for them:
                 </p>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
@@ -348,11 +352,15 @@ function App() {
                   </div>
                   <div className="flex items-start space-x-3">
                     <div className="w-2 h-2 bg-lime-500 rounded-full mt-2 flex-shrink-0"></div>
-                    <span className="text-sm sm:text-base text-gray-600">Limited hospital services access</span>
+                    <span className="text-sm sm:text-base text-gray-600">Communication barriers</span>
                   </div>
                   <div className="flex items-start space-x-3">
                     <div className="w-2 h-2 bg-lime-500 rounded-full mt-2 flex-shrink-0"></div>
-                    <span className="text-sm sm:text-base text-gray-600">Communication barriers</span>
+                    <span className="text-sm sm:text-base text-gray-600">Long waiting lists for free French classes</span>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <div className="w-2 h-2 bg-lime-500 rounded-full mt-2 flex-shrink-0"></div>
+                    <span className="text-sm sm:text-base text-gray-600">Limited hospital services access in French</span>
                   </div>
                   <div className="flex items-start space-x-3">
                     <div className="w-2 h-2 bg-lime-500 rounded-full mt-2 flex-shrink-0"></div>
@@ -360,16 +368,12 @@ function App() {
                   </div>
                   <div className="flex items-start space-x-3">
                     <div className="w-2 h-2 bg-lime-500 rounded-full mt-2 flex-shrink-0"></div>
-                    <span className="text-sm sm:text-base text-gray-600">Business startup challenges</span>
-                  </div>
-                  <div className="flex items-start space-x-3">
-                    <div className="w-2 h-2 bg-lime-500 rounded-full mt-2 flex-shrink-0"></div>
-                    <span className="text-sm sm:text-base text-gray-600">Long waiting lists for free classes</span>
-                  </div>
+                    <span className="text-sm sm:text-base text-gray-600">Stress of PR language exam requirement</span>
+                  <strong>The owners of Flake Services have been through all the challenges outlined above.</strong> We understand the struggles of workforce engagement in business and the integration challenges faced by newcomers to French-speaking communities.
                 </div>
 
                 <p className="text-base sm:text-lg text-gray-700 leading-relaxed">
-                  With the new immigration law in Canada, many new Canadians are concerned about what to do to prepare and pass the French language exam required for the regularization of their immigration papers for long or permanent stay in Canada.
+                  To support you to succeed, <strong>Flake Services was created to serve both businesses seeking HR excellence and the community of new Canadians</strong> anywhere in Canada. We help businesses build motivated workforces through strategic Total Rewards solutions, while supporting individuals to learn French language through someone who gets you, understands your background, and helps you learn at your own pace and availability.
                 </p>
               </div>
             </div>
