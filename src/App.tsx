@@ -423,20 +423,33 @@ function App() {
                 
                 <div className="max-w-4xl mx-auto space-y-6">
                   <p className="text-sm sm:text-base md:text-lg leading-relaxed text-center">
-                    <strong>The owners of Flake Services have been through all the challenges outlined above.</strong> If you have gone through those challenges or still going through them, we empathize with you.
+                    The owners of Flake Services have been through all the challenges outlined above both as business owners and as individuals. We empathize with businesses struggling to achieve workforce motivation/engagement, high turnover, or lack of TR processes/policies/tools as well as individuals who find it hard to integrate or make head way in their new location due to French language difficulty.
                   </p>
                   
                   <p className="text-sm sm:text-base md:text-lg leading-relaxed text-center">
-                    To support you to succeed, <strong>Flake Services was created for the community of new Canadians</strong> anywhere in Canada to learn French language through someone who gets you, understands/appreciates your background, relates to your experience and help you learn at your own pace and availability, according to your capacity to learn and at an affordable rate while you continue to integrate and achieve great things in Canada.
+                    Flake Services is established to help small and medium size businesses with creative, flexible and simplified Total Rewards solutions that significantly drive employee motivation for business growth and profitability.
+                  </p>
+                  
+                  <p className="text-sm sm:text-base md:text-lg leading-relaxed text-center">
+                    We are also determined to non-French speaking individuals/families/groups minority communities across Canada to learn French language through virtual sessions that are flexible, affordable, tailored pace and culturally sensitive, which allow for quicker integration into the Canadian society.
                   </p>
                 </div>
                 
-                <div className="flex justify-center mt-8">
-                  <button 
-                    onClick={() => openAuthModal('signup')}
-                    className="bg-white text-lime-600 font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg"
+                <div className="flex flex-col sm:flex-row justify-center gap-6 mt-8">
+                  <a
+                    href="mailto:reachout@flakeservices.com"
+                    className="bg-white text-blue-600 font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg border-2 border-blue-200 hover:border-blue-300 flex items-center justify-center"
                   >
-                    {user ? 'Continue Your Journey' : 'Start Your Journey Today'}
+                    <Briefcase className="mr-2 h-5 w-5" />
+                    Start your Workforce motivation journey
+                  </a>
+                  
+                  <button 
+                    onClick={scrollToFrenchServices}
+                    className="bg-white text-lime-600 font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg border-2 border-lime-200 hover:border-lime-300 flex items-center justify-center"
+                  >
+                    <Languages className="mr-2 h-5 w-5" />
+                    Start your French Language journey
                   </button>
                 </div>
               </div>
