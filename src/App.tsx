@@ -452,36 +452,22 @@ function App() {
             <div className="bg-white rounded-2xl p-8 shadow-lg border-l-4 border-blue-500 mb-12">
               <div className="flex items-center mb-6">
                 <Briefcase className="h-8 w-8 text-blue-500 mr-3" />
-                <h3 className="text-xl sm:text-2xl font-bold text-gray-900">Our Expertise</h3>
+                <h3 className="text-xl sm:text-2xl font-bold text-gray-900">Total Rewards (TR) Consulting Services</h3>
               </div>
+              <h4 className="text-lg sm:text-xl font-bold text-gray-900 mb-4">Our Expertise</h4>
               <p className="text-base sm:text-lg text-gray-700 leading-relaxed">
-                We have a team with professional HR certification, experience and HR global experience in multiple industries (Automotive, financial, healthcare, distribution, manufacturing, energy, oil & gas, and technology) that spans across Americas, Asia Pacific, Europe and Sub Sahara Africa.
+                We have a team with deep and trusted expertise of global Total Rewards (TR) strategy, philosophy, tools/processes design, policies draft, programs, training and project implementation in multiple industries across Americas, Asia Pacific, Europe, North Africa and Sub Sahara Africa.
               </p>
             </div>
 
             {/* Services Grid */}
             <div className="mb-12">
               <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-8 text-center">
-                Below are the HR Services that we offer:
+                See below the TR consulting services that we provide:
               </h3>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {/* HR Strategy */}
-                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">HR Strategy Development and Implementation</h4>
-                </div>
-
-                {/* HR Policy */}
-                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">HR Policy Design and Guidance</h4>
-                </div>
-
-                {/* Pay Equity */}
-                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Pay Equity Exercise (Quebec & Ontario)</h4>
-                </div>
-
-                {/* Total Rewards */}
+                {/* Total Rewards Strategy */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
                   <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Total Rewards Strategy and Philosophy Development and Implementation</h4>
                 </div>
@@ -501,14 +487,29 @@ function App() {
                   <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Pay Structure Development</h4>
                 </div>
 
-                {/* Comp 101 Training */}
+                {/* Annual Incentive */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Comp 101 training for HR and People Leader</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Annual Incentive Compensation Design and Implementation</h4>
                 </div>
 
-                {/* Sales Compensation */}
+                {/* Sales Incentive */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Sales Compensation (Commission/Bonus) Design and Implementation</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Sales Incentive Compensation Design and Implementation</h4>
+                </div>
+
+                {/* Comp 101 Training */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Comp 101 training for HRD/HRM/HRBPs and People Leaders</h4>
+                </div>
+
+                {/* Benefits Survey */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Benefits Survey</h4>
+                </div>
+
+                {/* Benefits Plan Design */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Benefits Plan Design and Implementation</h4>
                 </div>
 
                 {/* Benefits Strategy */}
@@ -516,19 +517,19 @@ function App() {
                   <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Benefits Strategy Development and Implementation</h4>
                 </div>
 
-                {/* Benefits Structure */}
-                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Benefits Structure Design and Implementation</h4>
-                </div>
-
-                {/* Talent Management */}
-                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
-                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Talent Management Strategy Development and Implementation</h4>
-                </div>
-
                 {/* Performance Development */}
                 <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
                   <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Performance Development System</h4>
+                </div>
+
+                {/* Pay Equity */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Pay Equity Exercise (Quebec & Ontario)</h4>
+                </div>
+
+                {/* Total Rewards Policy */}
+                <div className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-3">Total Rewards Policy Design and Guidance</h4>
                 </div>
 
                 {/* Reward and Recognition */}
@@ -540,15 +541,15 @@ function App() {
 
             {/* Contact Information */}
             <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl p-8 text-white text-center">
-              <h3 className="text-xl sm:text-2xl font-bold mb-4">Ready to Transform Your HR Strategy?</h3>
-              <p className="text-base sm:text-lg mb-6">Contact us for details and pricing</p>
+              <h3 className="text-xl sm:text-2xl font-bold mb-4">Ready to optimize/simplify/transform your Total Rewards?</h3>
+              <p className="text-base sm:text-lg mb-6">Contact us for a free TR Audit/Analysis</p>
               <div className="flex items-center justify-center space-x-3">
                 <Mail className="h-6 w-6" />
                 <a 
-                  href="mailto:flakehubservices@gmail.com" 
+                  href="mailto:reachout@flakeservices.com" 
                   className="text-lg sm:text-xl font-semibold hover:text-blue-200 transition-colors underline break-all"
                 >
-                  flakehubservices@gmail.com
+                  reachout@flakeservices.com
                 </a>
               </div>
             </div>
