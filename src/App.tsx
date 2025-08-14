@@ -333,8 +333,7 @@ function App() {
             <div className="w-24 h-1 bg-lime-500 mx-auto rounded-full"></div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            {/* Story Content */}
+          <div className="max-w-4xl mx-auto">
             <div className="space-y-6">
               <div className="bg-white rounded-2xl p-8 shadow-lg border-l-4 border-lime-500">
                 <p className="text-base sm:text-lg text-gray-700 leading-relaxed mb-6">
@@ -379,33 +378,6 @@ function App() {
                 <p className="text-base sm:text-lg text-gray-700 leading-relaxed">
                   To support you to succeed, <strong>Flake Services was created to serve both businesses seeking HR excellence and the community of new Canadians</strong> anywhere in Canada. We help businesses build motivated workforces through strategic Total Rewards solutions, while supporting individuals to learn French language through someone who gets you, understands your background, and helps you learn at your own pace and availability.
                 </p>
-              </div>
-            </div>
-
-            {/* Image */}
-            <div className="relative">
-              <div className="relative rounded-2xl overflow-hidden shadow-2xl">
-                <img 
-                  src="https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=800&h=600&fit=crop" 
-                  alt="New Canadian family learning French" 
-                  className="w-full h-96 object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
-              </div>
-              
-              {/* Floating Stats */}
-              <div className="absolute -bottom-6 -left-6 bg-lime-500 text-white p-6 rounded-xl shadow-lg">
-                <div className="text-center">
-                  <div className="text-2xl font-bold">1000+</div>
-                  <div className="text-sm opacity-90">Students Helped</div>
-                </div>
-              </div>
-              
-              <div className="absolute -top-6 -right-6 bg-blue-500 text-white p-6 rounded-xl shadow-lg">
-                <div className="text-center">
-                  <div className="text-2xl font-bold">95%</div>
-                  <div className="text-sm opacity-90">Success Rate</div>
-                </div>
               </div>
             </div>
           </div>
