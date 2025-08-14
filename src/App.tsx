@@ -228,7 +228,7 @@ function App() {
                 <div className="absolute inset-0 bg-blue-400 rounded-lg opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
                 <div className="relative flex items-center">
                   <Briefcase className="mr-2 h-5 w-5" />
-                  Explore Services
+                  Explore TR Services
                 </div>
               </button>
             </div>
