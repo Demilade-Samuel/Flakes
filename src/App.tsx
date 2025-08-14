@@ -441,7 +441,7 @@ function App() {
                 className="h-12 w-12 mr-4"
               />
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900">
-                Human Resources <span className="text-blue-500">Services</span>
+                Total Rewards (TR) <span className="text-blue-500">Consulting Services</span>
               </h2>
             </div>
             <div className="w-24 h-1 bg-blue-500 mx-auto rounded-full mb-6"></div>
@@ -452,9 +452,8 @@ function App() {
             <div className="bg-white rounded-2xl p-8 shadow-lg border-l-4 border-blue-500 mb-12">
               <div className="flex items-center mb-6">
                 <Briefcase className="h-8 w-8 text-blue-500 mr-3" />
-                <h3 className="text-xl sm:text-2xl font-bold text-gray-900">Total Rewards (TR) Consulting Services</h3>
+                <h3 className="text-xl sm:text-2xl font-bold text-gray-900">Our Expertise</h3>
               </div>
-              <h4 className="text-lg sm:text-xl font-bold text-gray-900 mb-4">Our Expertise</h4>
               <p className="text-base sm:text-lg text-gray-700 leading-relaxed">
                 We have a team with deep and trusted expertise of global Total Rewards (TR) strategy, philosophy, tools/processes design, policies draft, programs, training and project implementation in multiple industries across Americas, Asia Pacific, Europe, North Africa and Sub Sahara Africa.
               </p>
