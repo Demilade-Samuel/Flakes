@@ -371,11 +371,11 @@ function App() {
                     <span className="text-sm sm:text-base text-gray-600">Stress of PR language exam requirement</span>
                   </div>
                 </div>
-                
+
                 <p className="text-base sm:text-lg text-gray-700 leading-relaxed mb-6">
                   <strong>The owners of Flake Services have been through all the challenges outlined above.</strong> We understand the struggles of workforce engagement in business and the integration challenges faced by newcomers to French-speaking communities.
                 </p>
-                
+
                 <p className="text-base sm:text-lg text-gray-700 leading-relaxed">
                   To support you to succeed, <strong>Flake Services was created to serve both businesses seeking HR excellence and the community of new Canadians</strong> anywhere in Canada. We help businesses build motivated workforces through strategic Total Rewards solutions, while supporting individuals to learn French language through someone who gets you, understands your background, and helps you learn at your own pace and availability.
                 </p>
