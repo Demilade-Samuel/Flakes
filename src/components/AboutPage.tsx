@@ -41,7 +41,7 @@ const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
               <div className="flex-1">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">About Flake Services</h2>
                 <p className="text-gray-700 leading-relaxed text-lg">
-                  Flake Services is a consulting firm that was established to provide Human Resources services to organization of different sizes (start-up, small, medium and large) in Canada that need workforce engagement/motivation advisory, HR strategy guidance, QC/ON pay equity exercise and total rewards services. See the HR Services section for details.
+                  Flake is a consulting firm that is established to provide Total Reward consulting services to businesses of different sizes (start-up, small, medium and large companies) in Canada or other parts of the world that need workforce engagement/motivation advisory, Total Rewards strategy guidance, TR policies, benefits, compensation, training etc. See the TR Services section for more details.
                 </p>
               </div>
             </div>
@@ -73,7 +73,7 @@ const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
               <div className="flex-1">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">Our Reach</h2>
                 <p className="text-gray-700 leading-relaxed text-lg">
-                  The firm is based Saint Hubert, Quebec but provides HR services to any organizations in Canada from coast to coast to coast and supports French language enthusiasts everywhere in Canada.
+                  The firm is based Saint Hubert, Quebec but provides Total Reward consulting to all organizations as well and French language services to individuals/groups in Canada from coast to coast to coast.
                 </p>
               </div>
             </div>
@@ -82,20 +82,20 @@ const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
 
         {/* Services Overview Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* HR Services Card */}
+          {/* Total Rewards Services Card */}
           <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-8 text-center">
             <div className="bg-blue-500 text-white p-4 rounded-lg mb-6 inline-block">
               <Briefcase className="h-12 w-12" />
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-4">HR Consulting Services</h3>
+            <h3 className="text-xl font-bold text-gray-900 mb-4">Total Rewards Consulting Services</h3>
             <p className="text-gray-600 mb-6">
-              Comprehensive Human Resources consulting for Canadian organizations of all sizes
+              Comprehensive Total Rewards consulting for companies of all sizes
             </p>
             <button
               onClick={onClose}
               className="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition-colors font-medium"
             >
-              Explore HR Services
+              Explore TR Services
             </button>
           </div>
 
