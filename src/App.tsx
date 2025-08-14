@@ -659,7 +659,7 @@ function App() {
                 onClick={() => openBookingModal('corporate')}
                 className="w-full bg-gray-800 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-900 transition-all duration-300 transform hover:scale-105"
               >
-                SCHEDULE A SESSION
+                TELL US YOUR NEEDS
               </button>
             </div>
 
