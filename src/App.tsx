@@ -118,7 +118,7 @@ function App() {
                   }}
                   className="flex items-center text-gray-700 hover:text-lime-500 transition-colors"
                 >
-                  Services
+                  TR Services
                   <ChevronDown className={`ml-1 h-4 w-4 transition-transform ${servicesDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
                 
@@ -131,8 +131,8 @@ function App() {
                     >
                       <Briefcase className="h-5 w-5 text-blue-500 mr-3" />
                       <div>
-                        <div className="font-medium text-gray-900 underline">HR Services</div>
-                        <div className="text-sm text-gray-500">Human Resources consulting</div>
+                        <div className="font-medium text-gray-900 underline">TR Services</div>
+                        <div className="text-sm text-gray-500">Total Rewards consulting</div>
                       </div>
                     </a>
                     <a
