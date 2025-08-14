@@ -215,7 +215,7 @@ function App() {
             
             <div className="max-w-3xl mx-auto mb-8">
               <p className="text-base sm:text-lg md:text-xl text-gray-200 mb-8 leading-relaxed">
-                with business-oriented HR Strategy & Competitive Total Rewards
+                with business-oriented and simplified Total Rewards (TR) strategy
               </p>
             </div>
 
@@ -413,7 +413,7 @@ function App() {
                     className="bg-white text-blue-600 font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg border-2 border-blue-200 hover:border-blue-300 flex items-center justify-center"
                   >
                     <Briefcase className="mr-2 h-5 w-5" />
-                    Start your Workforce motivation journey
+                    Explore TR Services
                   </a>
                   
                   <button 
