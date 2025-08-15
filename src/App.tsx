@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BookOpen, User, Shield, Instagram, Users, Calendar, Building } from 'lucide-react';
+import { BookOpen, User, Shield, Instagram } from 'lucide-react';
 import { useUser } from './contexts/UserContext';
 import AuthModal from './components/AuthModal';
 import UserDashboard from './components/UserDashboard';
