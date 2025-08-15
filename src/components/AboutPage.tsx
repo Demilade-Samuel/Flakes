@@ -112,7 +112,7 @@ const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
               onClick={onClose}
               className="bg-lime-500 text-white px-6 py-3 rounded-lg hover:bg-lime-600 transition-colors font-medium"
             >
-              Schedule French Classes
+              Book French Classes
             </button>
           </div>
         </div>
