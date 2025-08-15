@@ -1,6 +1,6 @@
 import React from 'react';
 import { useState } from 'react';
-import { ChevronDown, Users, BookOpen, Globe, Facebook, Instagram, Mail, Phone, MessageSquare, User, LogIn, UserPlus, Shield, Briefcase, Languages } from 'lucide-react';
+import { ChevronDown, Users, BookOpen, Globe, Facebook, Instagram, Mail, Phone, MessageSquare, User, LogIn, UserPlus, Shield, Briefcase, Languages, Menu, X } from 'lucide-react';
 import BookingModal from './components/BookingModal';
 import AuthModal from './components/AuthModal';
 import UserDashboard from './components/UserDashboard';
@@ -29,6 +29,7 @@ function App() {
   const [selectedService, setSelectedService] = useState<'individual' | 'group' | 'exam' | 'corporate'>('individual');
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
   const [isAboutPageOpen, setIsAboutPageOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Check if we're on payment success or cancelled pages
   const currentPath = window.location.pathname;
@@ -181,8 +182,136 @@ function App() {
                 </div>
               ) : null}
             </div>
+
+            {/* Mobile menu button */}
+            <div className="lg:hidden">
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="text-gray-700 hover:text-lime-500 transition-colors p-2"
+              >
+                {isMobileMenuOpen ? (
+                  <X className="h-6 w-6" />
+                ) : (
+                  <Menu className="h-6 w-6" />
+                )}
+              </button>
+            </div>
           </div>
         </div>
+
+        {/* Mobile menu */}
+        {isMobileMenuOpen && (
+          <div className="lg:hidden bg-white border-t border-gray-200">
+            <div className="px-4 py-2 space-y-1">
+              <a 
+                href="#home" 
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block px-3 py-2 text-gray-700 hover:text-lime-500 hover:bg-gray-50 rounded-md transition-colors"
+              >
+                Home
+              </a>
+              
+              {/* Mobile Services Section */}
+              <div className="px-3 py-2">
+                <p className="text-gray-900 font-medium mb-2">Services</p>
+                <div className="pl-4 space-y-1">
+                  <a
+                    href="#hr-services"
+                    onClick={() => {
+                      scrollToHRServices();
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="flex items-center px-3 py-2 text-gray-600 hover:text-blue-500 hover:bg-gray-50 rounded-md transition-colors"
+                  >
+                    <Briefcase className="h-4 w-4 mr-2" />
+                    TR Services
+                  </a>
+                  <a
+                    href="#services"
+                    onClick={() => {
+                      scrollToFrenchServices();
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="flex items-center px-3 py-2 text-gray-600 hover:text-lime-500 hover:bg-gray-50 rounded-md transition-colors"
+                  >
+                    <Languages className="h-4 w-4 mr-2" />
+                    French Language Sessions
+                  </a>
+                </div>
+              </div>
+              
+              <button
+                onClick={() => {
+                  scrollToAbout();
+                  setIsMobileMenuOpen(false);
+                }}
+                className="block w-full text-left px-3 py-2 text-gray-700 hover:text-lime-500 hover:bg-gray-50 rounded-md transition-colors"
+              >
+                About
+              </button>
+              
+              <a 
+                href="#contact" 
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block px-3 py-2 text-gray-700 hover:text-lime-500 hover:bg-gray-50 rounded-md transition-colors"
+              >
+                Contact
+              </a>
+              
+              {/* Mobile User Actions */}
+              {user ? (
+                <div className="border-t border-gray-200 pt-2 mt-2">
+                  <p className="px-3 py-2 text-gray-600 text-sm">Welcome, {user.firstName}!</p>
+                  {isAdmin && (
+                    <button
+                      onClick={() => {
+                        setIsAdminDashboardOpen(true);
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className="flex items-center w-full px-3 py-2 text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                    >
+                      <Shield className="h-4 w-4 mr-2" />
+                      Admin Dashboard
+                    </button>
+                  )}
+                  <button
+                    onClick={() => {
+                      setIsUserDashboardOpen(true);
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="flex items-center w-full px-3 py-2 text-lime-600 hover:bg-lime-50 rounded-md transition-colors"
+                  >
+                    <User className="h-4 w-4 mr-2" />
+                    My Account
+                  </button>
+                </div>
+              ) : (
+                <div className="border-t border-gray-200 pt-2 mt-2 space-y-1">
+                  <button
+                    onClick={() => {
+                      openAuthModal('signin');
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="flex items-center w-full px-3 py-2 text-lime-600 hover:bg-lime-50 rounded-md transition-colors"
+                  >
+                    <LogIn className="h-4 w-4 mr-2" />
+                    Sign In
+                  </button>
+                  <button
+                    onClick={() => {
+                      openAuthModal('signup');
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="flex items-center w-full px-3 py-2 text-lime-600 hover:bg-lime-50 rounded-md transition-colors font-medium"
+                  >
+                    <UserPlus className="h-4 w-4 mr-2" />
+                    Sign Up Free
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </nav>
 
       {/* Hero Section */}
