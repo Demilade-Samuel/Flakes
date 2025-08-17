@@ -73,6 +73,24 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const loadingOperationsRef = useRef(new Set<string>());
   const authStateChangeCountRef = useRef(0);
 
+  // Define the generic function separately
+  const _withOperationLock = async <T>(
+    operationKey: string, 
+    operation: () => Promise<T>
+  ): Promise<T | null> => {
+    if (loadingOperationsRef.current.has(operationKey)) {
+      console.log(`Operation ${operationKey} already in progress, skipping`);
+      return null;
+    }
+
+    loadingOperationsRef.current.add(operationKey);
+    try {
+      return await operation();
+    } finally {
+      loadingOperationsRef.current.delete(operationKey);
+    }
+  };
+
   // Debounced state setters to prevent rapid state changes
   const setUserDebounced = useCallback((newUser: User | null) => {
     const userId = newUser?.id || null;
@@ -92,22 +110,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   // Prevent duplicate operations
-  const withOperationLock = useCallback(async <T>(
-    operationKey: string, 
-    operation: () => Promise<T>
-  ): Promise<T | null> => {
-    if (loadingOperationsRef.current.has(operationKey)) {
-      console.log(`Operation ${operationKey} already in progress, skipping`);
-      return null;
-    }
-
-    loadingOperationsRef.current.add(operationKey);
-    try {
-      return await operation();
-    } finally {
-      loadingOperationsRef.current.delete(operationKey);
-    }
-  }, []);
+  const withOperationLock = useCallback(_withOperationLock, []);
 
   // Memoized data loading functions to prevent unnecessary re-renders
   const loadUserProfile = useCallback(async (authUser: SupabaseUser) => {
