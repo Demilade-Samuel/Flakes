@@ -528,217 +528,76 @@ function App() {
         </div>
       </div>
 
-      {/* Services Section */}
-      <div className="bg-white py-20">
+      {/* Footer */}
+      <footer className="bg-gray-800 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Our French Language Services
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Choose from our range of professional French language training options, 
-              designed to meet your specific learning goals and schedule.
-            </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+            {/* Social Media Section */}
+            <div>
+              <h3 className="text-xl font-bold text-lime-400 mb-6">Social Media</h3>
+              <p className="text-gray-300 mb-6 leading-relaxed">
+                Follow us for HR Workforce motivation and French learning tips, success stories, 
+                and community updates
+              </p>
+              <div className="flex space-x-4">
+                <a
+                  href="#"
+                  className="inline-flex items-center justify-center w-12 h-12 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-all duration-300 transform hover:scale-110"
+                >
+                  <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                  </svg>
+                </a>
+                <a
+                  href="https://www.instagram.com/flake_services/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full hover:from-purple-600 hover:to-pink-600 transition-all duration-300 transform hover:scale-110"
+                >
+                  <Instagram className="h-6 w-6" />
+                </a>
+              </div>
+            </div>
+
+            {/* About Us Section */}
+            <div>
+              <h3 className="text-xl font-bold text-lime-400 mb-6">About Us</h3>
+              <p className="text-gray-300 mb-4">
+                Located in <span className="text-lime-400 font-medium">South Shore of Montreal, Quebec, Canada.</span>
+              </p>
+              <p className="text-gray-300 mb-6">
+                Powered by <span className="text-lime-400 font-medium">Silike Community Project</span>
+              </p>
+              
+              <div className="flex items-center mb-4">
+                <img 
+                  src="/flakes_logo-removebg-preview.png" 
+                  alt="Flake Services Logo" 
+                  className="h-6 w-6 mr-3"
+                />
+                <span className="text-xl font-bold text-white">Flakeservices</span>
+              </div>
+              <p className="text-gray-300 leading-relaxed">
+                Stimulating workforce engagement and empowering French language enthusiasts worldwide
+              </p>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {/* Individual Classes */}
-            <div className="bg-lime-50 border-2 border-lime-200 rounded-xl p-6 text-center hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
-              <div className="bg-lime-500 text-white p-4 rounded-lg mb-4 inline-block">
-                <User className="h-8 w-8" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Individual Classes</h3>
-              <p className="text-gray-600 mb-4">One-on-one personalized training sessions</p>
-              <p className="text-2xl font-bold text-lime-600 mb-4">C$40</p>
-              <button
-                onClick={() => handleServiceSelection('individual')}
-                className="w-full bg-lime-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-lime-600 transition-colors"
-              >
-                Book Now
-              </button>
-            </div>
-
-            {/* Group Classes */}
-            <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6 text-center hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
-              <div className="bg-blue-500 text-white p-4 rounded-lg mb-4 inline-block">
-                <Users className="h-8 w-8" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Group Classes</h3>
-              <p className="text-gray-600 mb-4">Interactive group sessions (3-5 people)</p>
-              <p className="text-2xl font-bold text-blue-600 mb-4">C$200</p>
-              <button
-                onClick={() => handleServiceSelection('group')}
-                className="w-full bg-blue-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-600 transition-colors"
-              >
-                Book Now
-              </button>
-            </div>
-
-            {/* Exam Preparation */}
-            <div className="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-6 text-center hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
-              <div className="bg-yellow-500 text-white p-4 rounded-lg mb-4 inline-block">
-                <BookOpen className="h-8 w-8" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Exam Preparation</h3>
-              <p className="text-gray-600 mb-4">Specialized exam preparation support</p>
-              <p className="text-2xl font-bold text-yellow-600 mb-4">C$100</p>
-              <button
-                onClick={() => handleServiceSelection('exam')}
-                className="w-full bg-yellow-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-yellow-600 transition-colors"
-              >
-                Book Now
-              </button>
-            </div>
-
-            {/* Corporate Training */}
-            <div className="bg-gray-50 border-2 border-gray-200 rounded-xl p-6 text-center hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
-              <div className="bg-gray-800 text-white p-4 rounded-lg mb-4 inline-block">
-                <Building className="h-8 w-8" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Corporate Training</h3>
-              <p className="text-gray-600 mb-4">Professional team training solutions</p>
-              <p className="text-2xl font-bold text-gray-600 mb-4">Custom</p>
-              <button
-                onClick={() => handleServiceSelection('corporate')}
-                className="w-full bg-gray-800 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-900 transition-colors"
-              >
-                Request Quote
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Contact Section */}
-      <div 
-        className="relative py-20 bg-cover bg-center bg-no-repeat"
-        style={{
-          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2')`
-        }}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Section Header */}
-          <div className="text-center mb-12">
-            <div className="flex items-center justify-center mb-4">
+          {/* Divider */}
+          <div className="border-t border-gray-700 mt-12 pt-8">
+            <div className="text-center">
               <img 
                 src="/flakes_logo-removebg-preview.png" 
                 alt="Flake Services Logo" 
-                className="h-8 w-8 mr-3"
+                className="h-8 w-8 mx-auto mb-4"
               />
-              <h2 className="text-4xl md:text-5xl font-bold text-white">
-                Contact <span className="text-lime-400">Us</span>
-              </h2>
-            </div>
-            <div className="w-24 h-1 bg-lime-500 mx-auto mb-6"></div>
-            <p className="text-xl text-white">
-              Have questions about our French language services? We'd love to hear from you!
-            </p>
-          </div>
-
-          {/* Contact Form */}
-          <div className="max-w-2xl mx-auto">
-            <div className="bg-white rounded-2xl p-8 shadow-2xl">
-              <form className="space-y-6">
-                {/* Full Name and Email - Two columns */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      <User className="inline h-4 w-4 mr-1" />
-                      Full Name*
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Enter your full name"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-lime-500 focus:border-transparent"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      <Mail className="inline h-4 w-4 mr-1" />
-                      Email address*
-                    </label>
-                    <input
-                      type="email"
-                      placeholder="Enter your email address"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-lime-500 focus:border-transparent"
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* Phone Number - Full width */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    <Phone className="inline h-4 w-4 mr-1" />
-                    Phone number
-                  </label>
-                  <input
-                    type="tel"
-                    placeholder="Enter your phone number"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-lime-500 focus:border-transparent"
-                  />
-                </div>
-
-                {/* Description - Full width */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    <BookOpen className="inline h-4 w-4 mr-1" />
-                    Description
-                  </label>
-                  <textarea
-                    rows={4}
-                    placeholder="Tell us about your French learning goals..."
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-lime-500 focus:border-transparent resize-none"
-                  />
-                </div>
-
-                {/* Submit Button */}
-                <button
-                  type="submit"
-                  className="w-full bg-lime-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105"
-                >
-                  Send Message
-                </button>
-              </form>
+              <p className="text-gray-400">
+                © 2025 Flakeservices. All rights reserved.
+              </p>
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Contact Section */}
-      <div className="bg-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-            Ready to Start Your French Journey?
-          </h2>
-          <p className="text-xl text-gray-600 mb-8">
-            Join hundreds of satisfied students who have improved their French with Flakeservices
-          </p>
-          <button
-            onClick={handleBookClass}
-            className="bg-lime-500 text-white font-bold px-8 py-4 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 shadow-lg"
-          >
-            <BookOpen className="inline h-5 w-5 mr-2" />
-            Start Learning Today
-          </button>
-        </div>
-      </div>
-
-      {/* Social Media Section */}
-      <div className="bg-gray-100 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-gray-600 mb-4">Follow us on social media for updates and tips</p>
-          <a
-            href="https://www.instagram.com/flake_services/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full hover:from-purple-600 hover:to-pink-600 transition-all duration-300 transform hover:scale-110 shadow-lg"
-          >
-            <Instagram className="h-6 w-6" />
-          </a>
-        </div>
-      </div>
+      </footer>
 
       {/* Modals */}
       <AuthModal 
