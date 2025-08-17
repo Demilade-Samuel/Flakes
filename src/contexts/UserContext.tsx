@@ -73,11 +73,11 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const loadingOperationsRef = useRef(new Set<string>());
   const authStateChangeCountRef = useRef(0);
 
-  // Define the generic function separately
-  const _withOperationLock = async <T>(
-    operationKey: string, 
+  // Define the generic function as a regular async function
+  async function _withOperationLock<T>(
+    operationKey: string,
     operation: () => Promise<T>
-  ): Promise<T | null> => {
+  ): Promise<T | null> {
     if (loadingOperationsRef.current.has(operationKey)) {
       console.log(`Operation ${operationKey} already in progress, skipping`);
       return null;
@@ -89,7 +89,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } finally {
       loadingOperationsRef.current.delete(operationKey);
     }
-  };
+  }
 
   // Debounced state setters to prevent rapid state changes
   const setUserDebounced = useCallback((newUser: User | null) => {
