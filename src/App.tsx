@@ -155,7 +155,12 @@ function App() {
             {/* Mobile Menu Button */}
             <div className="md:hidden">
               <button
-                onClick={() => setIsMobileMenuOpen(true)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  console.log('Hamburger clicked, current state:', isMobileMenuOpen);
+                  setIsMobileMenuOpen(true);
+                }}
                 className="text-gray-700 hover:text-lime-600 transition-colors"
               >
                 <Menu className="h-6 w-6" />
@@ -199,8 +204,23 @@ function App() {
 
         {/* Mobile Menu Overlay */}
         {isMobileMenuOpen && (
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] md:hidden" onClick={() => setIsMobileMenuOpen(false)}>
-            <div className="bg-white h-full w-full overflow-y-auto flex flex-col" onClick={(e) => e.stopPropagation()}>
+          <div 
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] md:hidden" 
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              console.log('Overlay clicked, closing menu');
+              setIsMobileMenuOpen(false);
+            }}
+          >
+            <div 
+              className="bg-white h-full w-full overflow-y-auto flex flex-col" 
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('Menu content clicked, preventing close');
+              }}
+            >
               {/* Mobile Menu Header */}
               <div className="bg-gradient-to-r from-lime-500 to-lime-600 p-6">
                 <div className="flex items-center justify-between">
@@ -213,7 +233,12 @@ function App() {
                     <span className="text-xl font-bold text-white">Flakeservices</span>
                   </div>
                   <button
-                    onClick={() => setIsMobileMenuOpen(false)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      console.log('Close button clicked');
+                      setIsMobileMenuOpen(false);
+                    }}
                     className="text-white hover:text-gray-200 transition-colors"
                   >
                     <X className="h-6 w-6" />
@@ -226,13 +251,19 @@ function App() {
                 {/* Navigation Links */}
                 <div className="space-y-4">
                   <button
-                    onClick={handleHomeScroll}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleHomeScroll();
+                    }}
                     className="w-full text-left text-lg font-medium text-gray-700 hover:text-lime-600 transition-colors py-3 border-b border-gray-200"
                   >
                     Home
                   </button>
                   <button
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
                       handleExploreTRServices();
                       setIsMobileMenuOpen(false);
                     }}
@@ -241,7 +272,9 @@ function App() {
                     Services
                   </button>
                   <button
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
                       setIsAboutPageOpen(true);
                       setIsMobileMenuOpen(false);
                     }}
@@ -250,7 +283,11 @@ function App() {
                     About
                   </button>
                   <button
-                    onClick={handleContactScroll}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleContactScroll();
+                    }}
                     className="w-full text-left text-lg font-medium text-gray-700 hover:text-lime-600 transition-colors py-3 border-b border-gray-200"
                   >
                     Contact
@@ -263,7 +300,9 @@ function App() {
                     <div className="space-y-3">
                       {isAdmin && (
                         <button
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
                             setIsAdminDashboardOpen(true);
                             setIsMobileMenuOpen(false);
                           }}
@@ -274,7 +313,9 @@ function App() {
                         </button>
                       )}
                       <button
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
                           setIsUserDashboardOpen(true);
                           setIsMobileMenuOpen(false);
                         }}
@@ -284,7 +325,9 @@ function App() {
                         My Account
                       </button>
                       <button
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
                           handleBookClass();
                           setIsMobileMenuOpen(false);
                         }}
@@ -296,7 +339,9 @@ function App() {
                   ) : (
                     <div className="space-y-3">
                       <button
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
                           handleSignIn();
                           setIsMobileMenuOpen(false);
                         }}
@@ -305,7 +350,9 @@ function App() {
                         Sign In
                       </button>
                       <button
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
                           handleBookClass();
                           setIsMobileMenuOpen(false);
                         }}
