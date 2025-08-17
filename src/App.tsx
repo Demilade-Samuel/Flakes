@@ -325,14 +325,14 @@ function App() {
       </div>
 
       {/* We Understand Your Journey Section */}
-      <div className="bg-lime-500 py-20">
+      <div className="bg-white py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
+          <div className="bg-lime-500 rounded-3xl p-12 text-center">
             <h2 className="text-4xl md:text-5xl font-bold text-white mb-12">
               We Understand Your Journey
             </h2>
             
-            <div className="space-y-8 text-lg md:text-xl text-white leading-relaxed">
+            <div className="space-y-8 text-lg md:text-xl text-white leading-relaxed text-justify">
               <p>
                 The owners of Flake Services have been through all the challenges outlined above both as business owners and 
                 as individuals. We empathize with businesses struggling to achieve workforce motivation/engagement, high 
