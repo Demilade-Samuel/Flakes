@@ -179,7 +179,7 @@ function App() {
         {/* First Hero Section - Total Rewards */}
         <div className="flex items-center justify-center min-h-[50vh] px-4 sm:px-6 lg:px-8">
           <div className="text-center text-white max-w-4xl">
-            <h1 className="text-4xl md:text-6xl font-bold mb-6">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold mb-6 whitespace-nowrap">
               Motivate & Engage Your <span className="text-blue-400">Workforce</span>
             </h1>
             <p className="text-xl md:text-2xl mb-8 text-gray-200">
@@ -195,7 +195,7 @@ function App() {
         {/* Second Hero Section - French Language */}
         <div className="flex items-center justify-center min-h-[50vh] px-4 sm:px-6 lg:px-8">
           <div className="text-center text-white max-w-4xl">
-            <h1 className="text-4xl md:text-6xl font-bold mb-6">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold mb-6 whitespace-nowrap">
               Unlock Your <span className="text-lime-400">French Language</span> Skills
             </h1>
             <div className="space-y-4 text-lg md:text-xl text-gray-200 mb-8">
