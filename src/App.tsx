@@ -90,7 +90,7 @@ function App() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-lime-50 to-green-50">
       {/* Navigation */}
-      <nav className="bg-white/90 backdrop-blur-sm shadow-sm sticky top-0 z-40">
+      <nav className="bg-white/95 backdrop-blur-sm shadow-sm sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
@@ -105,17 +105,25 @@ function App() {
 
             {/* Navigation Links */}
             <div className="hidden md:flex items-center space-x-8">
+              <button className="text-gray-700 hover:text-lime-600 font-medium transition-colors">
+                Home
+              </button>
+              <div className="relative group">
+                <button className="text-gray-700 hover:text-lime-600 font-medium transition-colors flex items-center">
+                  Services
+                  <svg className="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
               <button
                 onClick={() => setIsAboutPageOpen(true)}
                 className="text-gray-700 hover:text-lime-600 font-medium transition-colors"
               >
                 About
               </button>
-              <button
-                onClick={handleBookClass}
-                className="text-gray-700 hover:text-lime-600 font-medium transition-colors"
-              >
-                Book a Class
+              <button className="text-gray-700 hover:text-lime-600 font-medium transition-colors">
+                Contact
               </button>
             </div>
 
@@ -162,30 +170,67 @@ function App() {
       </nav>
 
       {/* Hero Section */}
-      <div className="relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <div className="text-center">
-            <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
-              Master French with
-              <span className="text-lime-500 block">Flakeservices</span>
+      <div 
+        className="relative overflow-hidden min-h-screen bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('https://images.pexels.com/photos/7688336/pexels-photo-7688336.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2')`
+        }}
+      >
+        {/* First Hero Section - Total Rewards */}
+        <div className="flex items-center justify-center min-h-[50vh] px-4 sm:px-6 lg:px-8">
+          <div className="text-center text-white max-w-4xl">
+            <div className="flex items-center justify-center mb-6">
+              <img 
+                src="/flakes_logo-removebg-preview.png" 
+                alt="Flake Services Logo" 
+                className="h-12 w-12 mr-4"
+              />
+            </div>
+            <h1 className="text-4xl md:text-6xl font-bold mb-6">
+              Motivate & Engage Your <span className="text-blue-400">Workforce</span>
             </h1>
-            <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-              Professional French language training and Total Rewards consulting services. 
-              Learn from experienced instructors through personalized sessions designed for your success.
+            <p className="text-xl md:text-2xl mb-8 text-gray-200">
+              with business-oriented and simplified Total Rewards (TR) strategy
             </p>
+            <button className="bg-blue-500 text-white font-bold px-8 py-4 rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105 shadow-lg">
+              <BookOpen className="inline h-5 w-5 mr-2" />
+              Explore TR Services
+            </button>
+          </div>
+        </div>
+
+        {/* Second Hero Section - French Language */}
+        <div className="flex items-center justify-center min-h-[50vh] px-4 sm:px-6 lg:px-8">
+          <div className="text-center text-white max-w-4xl">
+            <div className="flex items-center justify-center mb-6">
+              <img 
+                src="/flakes_logo-removebg-preview.png" 
+                alt="Flake Services Logo" 
+                className="h-12 w-12 mr-4"
+              />
+            </div>
+            <h1 className="text-4xl md:text-6xl font-bold mb-6">
+              Unlock Your <span className="text-lime-400">French Language</span> Skills
+            </h1>
+            <div className="space-y-4 text-lg md:text-xl text-gray-200 mb-8">
+              <p>Have you just migrated to a French-speaking city, province or country?</p>
+              <p>Are you looking to grow your career in a French-speaking work environment?</p>
+              <p className="text-lime-200 font-medium">
+                At Flake Services, learn French language at your pace, convenience, ability and affordability.
+              </p>
+            </div>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <button
+                onClick={handleSignIn}
+                className="bg-white text-gray-800 font-bold px-8 py-4 rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg"
+              >
+                Sign In
+              </button>
               <button
                 onClick={handleBookClass}
                 className="bg-lime-500 text-white font-bold px-8 py-4 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 shadow-lg"
               >
-                <BookOpen className="inline h-5 w-5 mr-2" />
-                Book Your First Class
-              </button>
-              <button
-                onClick={() => setIsAboutPageOpen(true)}
-                className="bg-white text-gray-700 font-bold px-8 py-4 rounded-lg hover:bg-gray-50 transition-all duration-300 border-2 border-gray-200 hover:border-lime-300"
-              >
-                Learn More About Us
+                Sign Up Free
               </button>
             </div>
           </div>
