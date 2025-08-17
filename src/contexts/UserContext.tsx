@@ -74,12 +74,10 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const authStateChangeCountRef = useRef(0);
 
   // Define the generic function separately
-  type WithOperationLockFunction = <T>(
-    operationKey: string,
+  const _withOperationLock = async <T>(
+    operationKey: string, 
     operation: () => Promise<T>
-  ) => Promise<T | null>;
-
-  const _withOperationLock: WithOperationLockFunction = async (operationKey, operation) => {
+  ): Promise<T | null> => {
     if (loadingOperationsRef.current.has(operationKey)) {
       console.log(`Operation ${operationKey} already in progress, skipping`);
       return null;
@@ -783,7 +781,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 };
 
 export const useUser = (): UserContextType => {
-  }
   const context = useContext(UserContext);
   if (context === undefined) {
     throw new Error('useUser must be used within a UserProvider');
