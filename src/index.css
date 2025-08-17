@@ -82,6 +82,21 @@ body {
 .dropdown-menu {
   z-index: 9999;
 }
+
+/* Ensure mobile menu appears above everything */
+.mobile-menu-overlay {
+  z-index: 99999 !important;
+}
+
+.mobile-menu-content {
+  z-index: 99999 !important;
+}
+
+/* Ensure hero section doesn't interfere with mobile menu */
+.hero-section {
+  position: relative;
+  z-index: 1;
+}
 .scrollbar-hidden::-webkit-scrollbar {
   display: none;
 }
