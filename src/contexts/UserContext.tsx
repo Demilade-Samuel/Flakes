@@ -110,7 +110,12 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   // Prevent duplicate operations
-  const withOperationLock = useCallback(_withOperationLock, []);
+  const withOperationLock = useCallback(<T>(
+    operationKey: string, 
+    operation: () => Promise<T>
+  ): Promise<T | null> => {
+    return _withOperationLock(operationKey, operation);
+  }, []);
 
   // Memoized data loading functions to prevent unnecessary re-renders
   const loadUserProfile = useCallback(async (authUser: SupabaseUser) => {
