@@ -179,13 +179,6 @@ function App() {
         {/* First Hero Section - Total Rewards */}
         <div className="flex items-center justify-center min-h-[50vh] px-4 sm:px-6 lg:px-8">
           <div className="text-center text-white max-w-4xl">
-            <div className="flex items-center justify-center mb-6">
-              <img 
-                src="/flakes_logo-removebg-preview.png" 
-                alt="Flake Services Logo" 
-                className="h-12 w-12 mr-4"
-              />
-            </div>
             <h1 className="text-4xl md:text-6xl font-bold mb-6">
               Motivate & Engage Your <span className="text-blue-400">Workforce</span>
             </h1>
@@ -202,13 +195,6 @@ function App() {
         {/* Second Hero Section - French Language */}
         <div className="flex items-center justify-center min-h-[50vh] px-4 sm:px-6 lg:px-8">
           <div className="text-center text-white max-w-4xl">
-            <div className="flex items-center justify-center mb-6">
-              <img 
-                src="/flakes_logo-removebg-preview.png" 
-                alt="Flake Services Logo" 
-                className="h-12 w-12 mr-4"
-              />
-            </div>
             <h1 className="text-4xl md:text-6xl font-bold mb-6">
               Unlock Your <span className="text-lime-400">French Language</span> Skills
             </h1>
