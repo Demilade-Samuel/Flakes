@@ -200,7 +200,7 @@ function App() {
         {/* Mobile Menu Overlay */}
         {isMobileMenuOpen && (
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] md:hidden">
-            <div className="bg-white h-full w-full overflow-y-auto">
+            <div className="bg-white h-full w-full overflow-y-auto flex flex-col">
               {/* Mobile Menu Header */}
               <div className="bg-gradient-to-r from-lime-500 to-lime-600 p-6">
                 <div className="flex items-center justify-between">
@@ -222,7 +222,7 @@ function App() {
               </div>
 
               {/* Mobile Menu Content */}
-              <div className="p-6 space-y-6 safe-area-inset">
+              <div className="p-6 space-y-6 safe-area-inset flex-grow">
                 {/* Navigation Links */}
                 <div className="space-y-4">
                   <button
@@ -324,13 +324,13 @@ function App() {
 
       {/* Hero Section */}
       <div 
-        className="relative overflow-hidden min-h-screen bg-cover bg-center bg-no-repeat"
+        className="relative overflow-y-auto md:overflow-hidden min-h-[calc(100vh-64px)] md:min-h-screen bg-cover bg-center bg-no-repeat pt-16"
         style={{
           backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('https://images.pexels.com/photos/7688336/pexels-photo-7688336.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2')`
         }}
       >
         {/* First Hero Section - Total Rewards */}
-        <div className="flex items-center justify-center min-h-[50vh] px-4 sm:px-6 lg:px-8">
+        <div className="flex md:items-center md:justify-center md:min-h-[50vh] px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center text-white max-w-7xl w-full">
             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-4 sm:mb-6 leading-tight">
               <span>Motivate & Engage Your <span className="text-blue-400">Workforce</span></span>
@@ -349,7 +349,7 @@ function App() {
         </div>
 
         {/* Second Hero Section - French Language */}
-        <div className="flex items-center justify-center min-h-[50vh] px-4 sm:px-6 lg:px-8">
+        <div className="flex md:items-center md:justify-center md:min-h-[50vh] px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center text-white max-w-7xl w-full">
             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-4 sm:mb-6 leading-tight">
               <span>Unlock Your <span className="text-lime-400">French Language</span> Skills</span>
