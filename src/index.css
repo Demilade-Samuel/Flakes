@@ -22,23 +22,16 @@ html, body {
 
 /* Mobile menu specific styles */
 @media (max-width: 768px) {
-  .mobile-menu-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 99999;
-  }
-  
-  /* Ensure mobile menu is above everything */
-  .mobile-menu {
-    z-index: 99999 !important;
-  }
-  
   /* Safe area for mobile devices */
   .safe-area-inset {
     padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  /* Ensure mobile menu content is visible */
+  .mobile-menu-content {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
   }
 }
 
