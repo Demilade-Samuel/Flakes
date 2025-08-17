@@ -443,16 +443,6 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
   );
 };
 
-  const canCancelWithRefund = (booking: any) => {
-    const sessionDateTime = new Date(`${booking.date}T${convertTo24Hour(booking.time)}`);
-    const now = new Date();
-    const diffInMs = sessionDateTime.getTime() - now.getTime();
-    const diffInHours = diffInMs / (1000 * 60 * 60);
-    
-    return diffInHours >= 2;
-  };
-
-
 const canCancelSession = (booking: any) => {
   const sessionDateTime = new Date(`${booking.date}T${convertTo24Hour(booking.time)}`);
   const now = new Date();
@@ -460,6 +450,25 @@ const canCancelSession = (booking: any) => {
   const diffInHours = diffInMs / (1000 * 60 * 60);
   
   return diffInHours >= 2;
+};
+
+const getServiceTitle = (serviceType: string) => {
+  switch (serviceType) {
+    case 'individual': return 'Individual French Class';
+    case 'group': return 'Group French Class';
+    case 'exam': return 'French Exam Preparation';
+    case 'corporate': return 'Corporate Training';
+    default: return 'French Class';
+  }
+};
+
+const getStatusColor = (status: string) => {
+  switch (status) {
+    case 'upcoming': return 'bg-blue-100 text-blue-800';
+    case 'completed': return 'bg-green-100 text-green-800';
+    case 'cancelled': return 'bg-red-100 text-red-800';
+    default: return 'bg-gray-100 text-gray-800';
+  }
 };
 
 const convertTo24Hour = (time12h: string) => {
