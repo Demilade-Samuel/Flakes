@@ -85,11 +85,11 @@ body {
 
 /* Ensure mobile menu appears above everything */
 .mobile-menu-overlay {
-  z-index: 999999 !important;
+  z-index: 9999999 !important;
 }
 
 .mobile-menu-content {
-  z-index: 999999 !important;
+  z-index: 9999999 !important;
 }
 
 /* Ensure hero section doesn't interfere with mobile menu */
@@ -100,7 +100,7 @@ body {
 
 /* Force mobile menu to be on top */
 .mobile-menu-force-top {
-  z-index: 999999 !important;
+  z-index: 9999999 !important;
   position: fixed !important;
   top: 0 !important;
   left: 0 !important;

@@ -112,7 +112,7 @@ function App() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-lime-50 to-green-50">
       {/* Navigation */}
-      <nav className="bg-white/95 backdrop-blur-sm shadow-sm sticky top-0 z-40">
+      <nav className="bg-white/95 backdrop-blur-sm shadow-sm sticky top-0 z-[999999] relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
@@ -205,7 +205,7 @@ function App() {
         {/* Mobile Menu Overlay */}
         {isMobileMenuOpen && (
           <div 
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[999999] md:hidden" 
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999999] md:hidden" 
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -214,7 +214,7 @@ function App() {
             }}
           >
             <div 
-              className="bg-white h-full w-full overflow-y-auto flex flex-col relative z-[999999]" 
+              className="bg-white h-full w-full overflow-y-auto flex flex-col relative z-[9999999]" 
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
