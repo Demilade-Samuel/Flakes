@@ -77,20 +77,20 @@ const ContactUsSection: React.FC = () => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-12">
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4 px-4">
             ✨ Contact <span className="text-lime-400">Us</span>
           </h2>
           <div className="w-24 h-1 bg-lime-400 mx-auto mb-6"></div>
-          <p className="text-xl text-gray-200">
+          <p className="text-base sm:text-lg md:text-xl text-gray-200 px-4">
             Have questions about our French language services? We'd love to hear from you!
           </p>
         </div>
 
         {/* Contact Form */}
-        <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-8 shadow-2xl">
+        <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-6 sm:p-8 shadow-2xl mx-4 sm:mx-0">
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Full Name and Email - Side by side */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
               <div>
                 <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-2">
                   <User className="inline h-4 w-4 mr-1" />
@@ -102,7 +102,7 @@ const ContactUsSection: React.FC = () => {
                   value={formData.fullName}
                   onChange={(e) => setFormData({...formData, fullName: e.target.value})}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-lime-500 focus:border-lime-500 transition-all duration-200"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-lime-500 focus:border-lime-500 transition-all duration-200 text-sm sm:text-base"
                   placeholder="Enter your full name"
                 />
               </div>
@@ -118,7 +118,7 @@ const ContactUsSection: React.FC = () => {
                   value={formData.email}
                   onChange={(e) => setFormData({...formData, email: e.target.value})}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-lime-500 focus:border-lime-500 transition-all duration-200"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-lime-500 focus:border-lime-500 transition-all duration-200 text-sm sm:text-base"
                   placeholder="Enter your email address"
                 />
               </div>
@@ -135,7 +135,7 @@ const ContactUsSection: React.FC = () => {
                 id="phoneNumber"
                 value={formData.phoneNumber}
                 onChange={(e) => setFormData({...formData, phoneNumber: e.target.value})}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-lime-500 focus:border-lime-500 transition-all duration-200"
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-lime-500 focus:border-lime-500 transition-all duration-200 text-sm sm:text-base"
                 placeholder="Enter your phone number"
               />
             </div>
@@ -151,7 +151,7 @@ const ContactUsSection: React.FC = () => {
                 value={formData.description}
                 onChange={(e) => setFormData({...formData, description: e.target.value})}
                 rows={5}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-lime-500 focus:border-lime-500 transition-all duration-200 resize-none"
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-lime-500 focus:border-lime-500 transition-all duration-200 resize-none text-sm sm:text-base"
                 placeholder="Tell us about your French learning goals..."
               />
             </div>
@@ -160,7 +160,7 @@ const ContactUsSection: React.FC = () => {
             <button
               type="submit"
               disabled={submitContactForm.loading}
-              className="w-full bg-lime-500 text-white font-bold py-4 px-8 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none shadow-lg"
+              className="w-full bg-lime-500 text-white font-bold py-3 sm:py-4 px-6 sm:px-8 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none shadow-lg text-sm sm:text-base"
             >
               {submitContactForm.loading ? (
                 <div className="flex items-center justify-center">
@@ -197,13 +197,13 @@ const ContactUsSection: React.FC = () => {
 
         {/* Additional Contact Information */}
         <div className="mt-12 text-center">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-white">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 text-white px-4 sm:px-0">
             <div className="flex flex-col items-center">
               <Mail className="h-8 w-8 text-lime-400 mb-3" />
-              <h3 className="font-bold text-lg mb-2">Email Us</h3>
+              <h3 className="font-bold text-base sm:text-lg mb-2">Email Us</h3>
               <a 
                 href="mailto:reachout@flakeservices.com"
-                className="text-lime-300 hover:text-lime-200 transition-colors"
+                className="text-sm sm:text-base text-lime-300 hover:text-lime-200 transition-colors"
               >
                 reachout@flakeservices.com
               </a>
@@ -211,8 +211,8 @@ const ContactUsSection: React.FC = () => {
             
             <div className="flex flex-col items-center">
               <MessageSquare className="h-8 w-8 text-lime-400 mb-3" />
-              <h3 className="font-bold text-lg mb-2">Response Time</h3>
-              <p className="text-lime-300">
+              <h3 className="font-bold text-base sm:text-lg mb-2">Response Time</h3>
+              <p className="text-sm sm:text-base text-lime-300">
                 Within 24 hours
               </p>
             </div>
