@@ -115,22 +115,20 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-   e.stopPropagation();
+    e.stopPropagation();
 
     const result = await signInOperation.run(signInData.email, signInData.password);
     
     if (result) {
-      // Small delay to ensure loading state renders before modal closes
-      setTimeout(() => {
-        onClose();
-        resetForms();
-      }, 50);
+      // Close modal immediately after successful sign in
+      onClose();
+      resetForms();
     }
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-   e.stopPropagation();
+    e.stopPropagation();
     // Only run validation through signUpOperation
     await signUpOperation.run(signUpData);
   };

@@ -217,18 +217,30 @@ function App() {
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button
-                onClick={handleSignIn}
-                className="bg-white text-gray-800 font-bold px-8 py-4 rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg"
-              >
-                Sign In
-              </button>
-              <button
-                onClick={handleBookClass}
-                className="bg-lime-500 text-white font-bold px-8 py-4 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 shadow-lg"
-              >
-                Sign Up Free
-              </button>
+              {!user && (
+                <>
+                  <button
+                    onClick={handleSignIn}
+                    className="bg-white text-gray-800 font-bold px-8 py-4 rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg"
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    onClick={handleBookClass}
+                    className="bg-lime-500 text-white font-bold px-8 py-4 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 shadow-lg"
+                  >
+                    Sign Up Free
+                  </button>
+                </>
+              )}
+              {user && (
+                <button
+                  onClick={handleBookClass}
+                  className="bg-lime-500 text-white font-bold px-8 py-4 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 shadow-lg"
+                >
+                  Book a French Class
+                </button>
+              )}
             </div>
           </div>
         </div>

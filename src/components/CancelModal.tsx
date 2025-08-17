@@ -59,8 +59,12 @@ const CancelModal: React.FC<CancelModalProps> = ({ isOpen, onClose, booking }) =
   };
 
   const handleCancel = async () => {
-   event?.preventDefault?.();
-   event?.stopPropagation?.();
+    // Prevent any event bubbling
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    
     if (!booking) return;
 
     const result = await cancelBookingOperation.run(booking.id);

@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Prevent scroll restoration and smooth scrolling issues */
+html {
+  scroll-behavior: auto !important;
+}
+
+/* Prevent body scroll when modals are open */
+body.modal-open {
+  overflow: hidden;
+  position: fixed;
+  width: 100%;
+}
+
 /* Prevent horizontal scrolling */
 html, body {
   overflow-x: hidden;
@@ -11,6 +23,11 @@ html, body {
 /* Ensure all containers respect viewport width */
 * {
   box-sizing: border-box;
+}
+
+/* Prevent scroll restoration issues */
+* {
+  scroll-behavior: auto !important;
 }
 
 @layer utilities {

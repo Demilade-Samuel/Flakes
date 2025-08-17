@@ -58,21 +58,23 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
   };
 
   const handleSignOut = async () => {
-   event?.preventDefault?.();
-   event?.preventDefault?.();
-   event?.stopPropagation?.();
-   event?.stopPropagation?.();
+    // Prevent any event bubbling
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    
     try {
       const result = await signOutOperation.run();
       
       if (result) {
-        // Small delay to ensure loading state renders before modal closes
-        setTimeout(() => {
-          onClose(); // Close the dashboard modal after signing out
-        }, 50);
+        // Close modal immediately after successful sign out
+        onClose();
       }
     } catch (error) {
       console.error('Error signing out:', error);
+      // Close modal even on error to prevent stuck state
+      onClose();
     }
   };
 
