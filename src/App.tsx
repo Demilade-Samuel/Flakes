@@ -373,13 +373,15 @@ function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <div className="text-center mb-16">
-            <div className="flex items-center justify-center mb-4 text-4xl md:text-5xl font-bold text-gray-900">
+            <div className="flex items-center justify-center mb-4">
               <img 
                 src="/flakes_logo-removebg-preview.png" 
                 alt="Flake Services Logo" 
                 className="h-8 w-8 mr-3"
               />
-              <h2>Total Rewards (TR) <span className="text-blue-500">Consulting Services</span></h2>
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
+                Total Rewards (TR) <span className="text-blue-500">Consulting Services</span>
+              </h2>
             </div>
             <div className="w-24 h-1 bg-blue-500 mx-auto"></div>
           </div>
