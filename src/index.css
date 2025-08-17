@@ -28,7 +28,17 @@ html, body {
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 9999;
+    z-index: 99999;
+  }
+  
+  /* Ensure mobile menu is above everything */
+  .mobile-menu {
+    z-index: 99999 !important;
+  }
+  
+  /* Safe area for mobile devices */
+  .safe-area-inset {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }
 

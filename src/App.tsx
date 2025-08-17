@@ -199,8 +199,8 @@ function App() {
 
         {/* Mobile Menu Overlay */}
         {isMobileMenuOpen && (
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 md:hidden">
-            <div className="bg-white h-full w-full">
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] md:hidden">
+            <div className="bg-white h-full w-full overflow-y-auto">
               {/* Mobile Menu Header */}
               <div className="bg-gradient-to-r from-lime-500 to-lime-600 p-6">
                 <div className="flex items-center justify-between">
@@ -222,7 +222,7 @@ function App() {
               </div>
 
               {/* Mobile Menu Content */}
-              <div className="p-6 space-y-6">
+              <div className="p-6 space-y-6 safe-area-inset">
                 {/* Navigation Links */}
                 <div className="space-y-4">
                   <button
