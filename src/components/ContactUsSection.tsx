@@ -197,7 +197,7 @@ const ContactUsSection: React.FC = () => {
 
         {/* Additional Contact Information */}
         <div className="mt-12 text-center">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-white">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-white">
             <div className="flex flex-col items-center">
               <Mail className="h-8 w-8 text-lime-400 mb-3" />
               <h3 className="font-bold text-lg mb-2">Email Us</h3>
@@ -206,17 +206,6 @@ const ContactUsSection: React.FC = () => {
                 className="text-lime-300 hover:text-lime-200 transition-colors"
               >
                 reachout@flakeservices.com
-              </a>
-            </div>
-            
-            <div className="flex flex-col items-center">
-              <Phone className="h-8 w-8 text-lime-400 mb-3" />
-              <h3 className="font-bold text-lg mb-2">Call Us</h3>
-              <a 
-                href="tel:+15141234567"
-                className="text-lime-300 hover:text-lime-200 transition-colors"
-              >
-                +1 (514) 123-4567
               </a>
             </div>
             
