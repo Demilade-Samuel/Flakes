@@ -368,6 +368,166 @@ function App() {
         </div>
       </div>
 
+      {/* Total Rewards Consulting Services Section */}
+      <div className="bg-white py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Section Header */}
+          <div className="text-center mb-16">
+            <div className="flex items-center justify-center mb-4">
+              <img 
+                src="/flakes_logo-removebg-preview.png" 
+                alt="Flake Services Logo" 
+                className="h-8 w-8 mr-3"
+              />
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
+                Total Rewards (TR) <span className="text-blue-500">Consulting Services</span>
+              </h2>
+            </div>
+            <div className="w-24 h-1 bg-blue-500 mx-auto"></div>
+          </div>
+
+          {/* Our Expertise Section */}
+          <div className="mb-16">
+            <div className="border-l-4 border-blue-500 pl-8">
+              <div className="flex items-center mb-6">
+                <div className="bg-blue-500 text-white p-3 rounded-lg mr-4">
+                  <Building className="h-6 w-6" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900">Our Expertise</h3>
+              </div>
+              <p className="text-lg text-gray-700 leading-relaxed text-justify">
+                We have a team with deep and trusted expertise of global Total Rewards (TR) strategy, philosophy, 
+                tools/processes design, policies draft, programs, training and project implementation in multiple 
+                industries across Americas, Asia Pacific, Europe, North Africa and Sub Sahara Africa.
+              </p>
+            </div>
+          </div>
+
+          {/* Services List */}
+          <div className="mb-16">
+            <h3 className="text-2xl font-bold text-gray-900 text-center mb-12">
+              See below the TR consulting services that we provide:
+            </h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {/* Service 1 */}
+              <div className="border-l-4 border-blue-500 bg-blue-50 p-6 rounded-lg">
+                <h4 className="font-bold text-gray-900 text-lg">
+                  Total Rewards Strategy and Philosophy Development and Implementation
+                </h4>
+              </div>
+
+              {/* Service 2 */}
+              <div className="border-l-4 border-blue-500 bg-blue-50 p-6 rounded-lg">
+                <h4 className="font-bold text-gray-900 text-lg">
+                  Job Architecture/Structure Design and Implementation
+                </h4>
+              </div>
+
+              {/* Service 3 */}
+              <div className="border-l-4 border-blue-500 bg-blue-50 p-6 rounded-lg">
+                <h4 className="font-bold text-gray-900 text-lg">
+                  Compensation Survey
+                </h4>
+              </div>
+
+              {/* Service 4 */}
+              <div className="border-l-4 border-blue-500 bg-blue-50 p-6 rounded-lg">
+                <h4 className="font-bold text-gray-900 text-lg">
+                  Pay Structure Development
+                </h4>
+              </div>
+
+              {/* Service 5 */}
+              <div className="border-l-4 border-blue-500 bg-blue-50 p-6 rounded-lg">
+                <h4 className="font-bold text-gray-900 text-lg">
+                  Annual Incentive Compensation Design and Implementation
+                </h4>
+              </div>
+
+              {/* Service 6 */}
+              <div className="border-l-4 border-blue-500 bg-blue-50 p-6 rounded-lg">
+                <h4 className="font-bold text-gray-900 text-lg">
+                  Sales Incentive Compensation Design and Implementation
+                </h4>
+              </div>
+
+              {/* Service 7 */}
+              <div className="border-l-4 border-blue-500 bg-blue-50 p-6 rounded-lg">
+                <h4 className="font-bold text-gray-900 text-lg">
+                  Comp 101 training for HRD/HRM/HRBPs and People Leaders
+                </h4>
+              </div>
+
+              {/* Service 8 */}
+              <div className="border-l-4 border-blue-500 bg-blue-50 p-6 rounded-lg">
+                <h4 className="font-bold text-gray-900 text-lg">
+                  Benefits Survey
+                </h4>
+              </div>
+
+              {/* Service 9 */}
+              <div className="border-l-4 border-blue-500 bg-blue-50 p-6 rounded-lg">
+                <h4 className="font-bold text-gray-900 text-lg">
+                  Benefits Plan Design and Implementation
+                </h4>
+              </div>
+
+              {/* Service 10 */}
+              <div className="border-l-4 border-blue-500 bg-blue-50 p-6 rounded-lg">
+                <h4 className="font-bold text-gray-900 text-lg">
+                  Benefits Strategy Development and Implementation
+                </h4>
+              </div>
+
+              {/* Service 11 */}
+              <div className="border-l-4 border-blue-500 bg-blue-50 p-6 rounded-lg">
+                <h4 className="font-bold text-gray-900 text-lg">
+                  Performance Development System
+                </h4>
+              </div>
+
+              {/* Service 12 */}
+              <div className="border-l-4 border-blue-500 bg-blue-50 p-6 rounded-lg">
+                <h4 className="font-bold text-gray-900 text-lg">
+                  Pay Equity Exercise (Quebec & Ontario)
+                </h4>
+              </div>
+
+              {/* Service 13 */}
+              <div className="border-l-4 border-blue-500 bg-blue-50 p-6 rounded-lg">
+                <h4 className="font-bold text-gray-900 text-lg">
+                  Total Rewards Policy Design and Guidance
+                </h4>
+              </div>
+
+              {/* Service 14 */}
+              <div className="border-l-4 border-blue-500 bg-blue-50 p-6 rounded-lg">
+                <h4 className="font-bold text-gray-900 text-lg">
+                  Reward and Recognition Programs Design and Implementation
+                </h4>
+              </div>
+            </div>
+          </div>
+
+          {/* Call to Action */}
+          <div className="text-center">
+            <h3 className="text-2xl font-bold text-gray-900 mb-4">
+              Ready to optimize/simplify/transform your Total Rewards?
+            </h3>
+            <p className="text-lg text-gray-600 mb-6">
+              Contact us for a free TR Audit/Analysis: 
+              <a 
+                href="mailto:reachout@flakeservices.com" 
+                className="text-blue-500 hover:text-blue-600 font-semibold ml-2"
+              >
+                reachout@flakeservices.com
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Services Section */}
       <div className="bg-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
