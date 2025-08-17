@@ -528,6 +528,162 @@ function App() {
         </div>
       </div>
 
+      {/* French Language Services Section */}
+      <div className="bg-gray-50 py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Section Header */}
+          <div className="text-center mb-16">
+            <div className="flex items-center justify-center mb-4">
+              <div className="text-4xl mr-3">✨</div>
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
+                French Language <span className="text-lime-500">Services</span>
+              </h2>
+            </div>
+            <div className="w-24 h-1 bg-lime-500 mx-auto mb-6"></div>
+            <p className="text-xl text-gray-600 max-w-4xl mx-auto">
+              Discover our comprehensive range of French language learning programs designed to 
+              help you succeed in your personal and professional journey
+            </p>
+          </div>
+
+          {/* Services Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+            {/* Individual French Language Sessions */}
+            <div className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
+              <div className="h-64 bg-cover bg-center" style={{
+                backgroundImage: `url('https://images.pexels.com/photos/4145190/pexels-photo-4145190.jpeg?auto=compress&cs=tinysrgb&w=800')`
+              }}></div>
+              <div className="p-8">
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">Individual French Language Sessions</h3>
+                <p className="text-gray-600 mb-6 leading-relaxed">
+                  Our virtual individual one-on-one training sessions are tailored to meet your 
+                  specific language goals and needs. Whether you're a beginner or looking to 
+                  refine your skills, our experienced instructors will guide you through the process.
+                </p>
+                <button
+                  onClick={handleBookClass}
+                  className="w-full bg-lime-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105"
+                >
+                  SCHEDULE A SESSION
+                </button>
+              </div>
+            </div>
+
+            {/* Group French Language Sessions */}
+            <div className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
+              <div className="h-64 bg-cover bg-center" style={{
+                backgroundImage: `url('https://images.pexels.com/photos/7688336/pexels-photo-7688336.jpeg?auto=compress&cs=tinysrgb&w=800')`
+              }}></div>
+              <div className="p-8">
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">Group French Language Sessions</h3>
+                <p className="text-gray-600 mb-6 leading-relaxed">
+                  At Flake Services, we strive to provide high-quality virtual French language 
+                  training sessions in a group environment that fosters interaction and 
+                  engagement. Our mission is to help groups achieve fluency in French for 
+                  personal and professional growth wherever you live.
+                </p>
+                <button
+                  onClick={handleBookClass}
+                  className="w-full bg-blue-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105"
+                >
+                  SCHEDULE A SESSION
+                </button>
+              </div>
+            </div>
+
+            {/* Exam Preparation Support */}
+            <div className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
+              <div className="h-64 bg-cover bg-center" style={{
+                backgroundImage: `url('https://images.pexels.com/photos/4145038/pexels-photo-4145038.jpeg?auto=compress&cs=tinysrgb&w=800')`
+              }}></div>
+              <div className="p-8">
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">Exam Preparation Support</h3>
+                <p className="text-gray-600 mb-6 leading-relaxed">
+                  Are you planning to take or getting ready for a French language exam either 
+                  for immigration or professional opportunity? Flake Services will support you 
+                  in achieving your goals or dreams.
+                </p>
+                <button
+                  onClick={handleBookClass}
+                  className="w-full bg-yellow-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-yellow-600 transition-all duration-300 transform hover:scale-105"
+                >
+                  SCHEDULE A SESSION
+                </button>
+              </div>
+            </div>
+
+            {/* Corporate French Language Services */}
+            <div className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
+              <div className="h-64 bg-cover bg-center" style={{
+                backgroundImage: `url('https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=800')`
+              }}></div>
+              <div className="p-8">
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">Corporate French Language Services</h3>
+                <p className="text-gray-600 mb-6 leading-relaxed">
+                  Flake Services provides language services to corporate executives or team 
+                  members who want to improve their French speaking competencies to 
+                  support business operations.
+                </p>
+                <button
+                  onClick={handleBookClass}
+                  className="w-full bg-gray-800 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-900 transition-all duration-300 transform hover:scale-105"
+                >
+                  TELL US YOUR NEEDS
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Why Choose Our French Language Services */}
+          <div className="bg-lime-500 rounded-3xl p-12 text-center">
+            <h3 className="text-3xl md:text-4xl font-bold text-white mb-8">
+              Why Choose Our French Language Services?
+            </h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-white">
+              <div className="flex flex-col items-center">
+                <div className="bg-white/20 p-4 rounded-full mb-4">
+                  <User className="h-8 w-8 text-white" />
+                </div>
+                <h4 className="text-xl font-bold mb-3">Personalized Learning</h4>
+                <p className="text-lime-100">
+                  Tailored sessions that adapt to your learning pace, schedule, and specific goals
+                </p>
+              </div>
+              
+              <div className="flex flex-col items-center">
+                <div className="bg-white/20 p-4 rounded-full mb-4">
+                  <Clock className="h-8 w-8 text-white" />
+                </div>
+                <h4 className="text-xl font-bold mb-3">Flexible Scheduling</h4>
+                <p className="text-lime-100">
+                  Virtual sessions that fit your busy lifestyle with convenient time slots
+                </p>
+              </div>
+              
+              <div className="flex flex-col items-center">
+                <div className="bg-white/20 p-4 rounded-full mb-4">
+                  <BookOpen className="h-8 w-8 text-white" />
+                </div>
+                <h4 className="text-xl font-bold mb-3">Expert Instructors</h4>
+                <p className="text-lime-100">
+                  Learn from experienced French language professionals who understand your journey
+                </p>
+              </div>
+            </div>
+            
+            <div className="mt-12">
+              <button
+                onClick={handleBookClass}
+                className="bg-white text-lime-600 font-bold px-8 py-4 rounded-lg hover:bg-gray-50 transition-all duration-300 transform hover:scale-105 shadow-lg"
+              >
+                Start Your French Learning Journey Today
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Contact Us Section */}
       <ContactUsSection />
 
