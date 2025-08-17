@@ -1,0 +1,792 @@
+import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback, useRef } from 'react';
+import { supabase, CorporateRequest, AvailableSlot } from '../lib/supabase';
+import type { User as SupabaseUser } from '@supabase/supabase-js';
+
+export interface User {
+  id: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+  email: string;
+  city: string;
+  province: string;
+  country: string;
+  createdAt: string;
+  isAdmin: boolean;
+}
+
+export type SignUpResult = 
+  | { success: true; requiresEmailVerification: boolean }
+  | { success: false; error: string };
+
+export interface Booking {
+  id: string;
+  userId: string;
+  serviceType: 'individual' | 'group' | 'exam' | 'corporate';
+  date: string;
+  time: string;
+  price: string;
+  status: 'upcoming' | 'completed' | 'cancelled';
+  createdAt: string;
+  userInfo?: {
+    firstName: string;
+    lastName: string;
+    phoneNumber: string;
+    email: string;
+  };
+}
+
+interface UserContextType {
+  user: User | null;
+  bookings: Booking[];
+  allBookings: Booking[];
+  corporateRequests: CorporateRequest[];
+  availableSlots: AvailableSlot[];
+  isAdmin: boolean;
+  isLoading: boolean;
+  refreshAdminData: () => Promise<void>;
+  signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  signUp: (userData: Omit<User, 'id' | 'createdAt'> & { password: string }) => Promise<SignUpResult>;
+  signOut: () => Promise<void>;
+  updateProfile: (userData: Partial<User>) => Promise<{ success: boolean; error?: string }>;
+  addBooking: (booking: Omit<Booking, 'id' | 'userId' | 'createdAt'>) => Promise<{ success: boolean; error?: string }>;
+  updateBooking: (bookingId: string, updateData: Partial<Booking>) => Promise<{ success: boolean; error?: string }>;
+  cancelBooking: (bookingId: string) => Promise<{ success: boolean; error?: string }>;
+  addAvailableSlot: (slotData: Omit<AvailableSlot, 'id' | 'created_at' | 'is_available'>) => Promise<{ success: boolean; error?: string }>;
+  deleteAvailableSlot: (slotId: string) => Promise<{ success: boolean; error?: string }>;
+  fetchAvailableSlots: (serviceType?: string, date?: string) => Promise<void>;
+}
+
+const UserContext = createContext<UserContextType | undefined>(undefined);
+
+export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [allBookings, setAllBookings] = useState<Booking[]>([]);
+  const [corporateRequests, setCorporateRequests] = useState<CorporateRequest[]>([]);
+  const [availableSlots, setAvailableSlots] = useState<AvailableSlot[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  
+  // Refs to prevent infinite loops and race conditions
+  const isInitializedRef = useRef(false);
+  const currentUserIdRef = useRef<string | null>(null);
+  const loadingOperationsRef = useRef(new Set<string>());
+  const authStateChangeCountRef = useRef(0);
+
+  // Define the generic function separately
+  type WithOperationLockFunction = <T>(
+    operationKey: string,
+    operation: () => Promise<T>
+  ) => Promise<T | null>;
+
+  const _withOperationLock: WithOperationLockFunction = async (operationKey, operation) => {
+    if (loadingOperationsRef.current.has(operationKey)) {
+      console.log(`Operation ${operationKey} already in progress, skipping`);
+      return null;
+    }
+
+    loadingOperationsRef.current.add(operationKey);
+    try {
+      return await operation();
+    } finally {
+      loadingOperationsRef.current.delete(operationKey);
+    }
+  };
+
+  // Debounced state setters to prevent rapid state changes
+  const setUserDebounced = useCallback((newUser: User | null) => {
+    const userId = newUser?.id || null;
+    if (currentUserIdRef.current !== userId) {
+      currentUserIdRef.current = userId;
+      setUser(newUser);
+    }
+  }, []);
+
+  const setLoadingDebounced = useCallback((loading: boolean) => {
+    setIsLoading(prev => {
+      if (prev !== loading) {
+        return loading;
+      }
+      return prev;
+    });
+  }, []);
+
+  // Prevent duplicate operations
+  const withOperationLock = useCallback(_withOperationLock, []);
+
+  // Memoized data loading functions to prevent unnecessary re-renders
+  const loadUserProfile = useCallback(async (authUser: SupabaseUser) => {
+    return withOperationLock(`loadProfile-${authUser.id}`, async () => {
+      console.log('Loading user profile for:', authUser.id);
+      
+      try {
+        const { data: profileData, error: profileError } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', authUser.id)
+          .single();
+
+        let isAdminUser = false;
+        let userProfileData = null;
+        
+        if (!profileError && profileData) {
+          userProfileData = profileData;
+          const dbAdminStatus = profileData.is_admin === true;
+          const isSpecificAdminEmail = authUser.email === 'demiladesamuel225@gmail.com';
+          isAdminUser = dbAdminStatus && isSpecificAdminEmail;
+        }
+
+        const newUser: User = {
+          id: authUser.id,
+          firstName: userProfileData?.first_name || authUser.user_metadata?.first_name || 'User',
+          lastName: userProfileData?.last_name || authUser.user_metadata?.last_name || '',
+          phoneNumber: userProfileData?.phone_number || authUser.user_metadata?.phone_number || '',
+          email: authUser.email || '',
+          city: userProfileData?.city || authUser.user_metadata?.city || '',
+          province: userProfileData?.province || authUser.user_metadata?.province || '',
+          country: userProfileData?.country || authUser.user_metadata?.country || '',
+          createdAt: authUser.created_at || new Date().toISOString(),
+          isAdmin: isAdminUser
+        };
+        
+        setUserDebounced(newUser);
+        
+        // Load user's bookings
+        await loadUserBookings(authUser.id);
+        
+        // If admin, load admin data
+        if (isAdminUser) {
+          await Promise.all([
+            loadAllBookings(),
+            loadCorporateRequests(),
+            fetchAvailableSlots()
+          ]);
+        }
+        
+        setLoadingDebounced(false);
+      } catch (error) {
+        console.error('Error loading user profile:', error);
+        setLoadingDebounced(false);
+      }
+    });
+  }, [withOperationLock, setUserDebounced, setLoadingDebounced]);
+
+  const loadUserBookings = useCallback(async (userId: string) => {
+    return withOperationLock(`loadUserBookings-${userId}`, async () => {
+      try {
+        const { data: bookingsData, error } = await supabase
+          .from('bookings')
+          .select('*')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false });
+
+        if (!error && bookingsData) {
+          const formattedBookings: Booking[] = bookingsData.map(booking => ({
+            id: booking.id,
+            userId: booking.user_id,
+            serviceType: booking.service_type,
+            date: booking.date,
+            time: booking.time,
+            price: booking.price,
+            status: booking.status,
+            createdAt: booking.created_at
+          }));
+
+          setBookings(formattedBookings);
+        }
+      } catch (error) {
+        console.error('Error loading user bookings:', error);
+      }
+    });
+  }, [withOperationLock]);
+
+  const loadAllBookings = useCallback(async () => {
+    return withOperationLock('loadAllBookings', async () => {
+      try {
+        const { data: bookingsData, error: bookingsError } = await supabase
+          .from('bookings')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (bookingsError || !bookingsData) {
+          return;
+        }
+
+        const userIds = [...new Set(bookingsData.map(booking => booking.user_id))];
+        
+        const { data: profilesData } = await supabase
+          .from('profiles')
+          .select('id, first_name, last_name, phone_number')
+          .in('id', userIds);
+
+        let emailsMap = new Map();
+        
+        try {
+          const { data: adminUsersData } = await supabase.auth.admin.listUsers();
+          if (adminUsersData?.users) {
+            adminUsersData.users.forEach(user => {
+              if (userIds.includes(user.id)) {
+                emailsMap.set(user.id, user.email);
+              }
+            });
+          }
+        } catch (adminApiError) {
+          console.log('Admin API failed, emails will show as unavailable');
+        }
+        
+        const profilesMap = new Map();
+        if (profilesData) {
+          profilesData.forEach(profile => {
+            profilesMap.set(profile.id, profile);
+          });
+        }
+
+        const formattedAllBookings: Booking[] = bookingsData.map(booking => {
+          const profile = profilesMap.get(booking.user_id);
+          const email = emailsMap.get(booking.user_id);
+          
+          return {
+            id: booking.id,
+            userId: booking.user_id,
+            serviceType: booking.service_type,
+            date: booking.date,
+            time: booking.time,
+            price: booking.price,
+            status: booking.status,
+            createdAt: booking.created_at,
+            userInfo: {
+              firstName: profile?.first_name || 'Unknown',
+              lastName: profile?.last_name || 'User',
+              phoneNumber: profile?.phone_number || 'Not provided',
+              email: email || 'Contact admin for email'
+            }
+          };
+        });
+
+        setAllBookings(formattedAllBookings);
+      } catch (error) {
+        console.error('Error loading all bookings:', error);
+      }
+    });
+  }, [withOperationLock]);
+
+  const loadCorporateRequests = useCallback(async () => {
+    return withOperationLock('loadCorporateRequests', async () => {
+      try {
+        const { data: corporateData, error } = await supabase
+          .from('corporate_requests')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (!error && corporateData) {
+          const formattedCorporateRequests: CorporateRequest[] = corporateData.map(request => ({
+            id: request.id,
+            company_name: request.company_name,
+            full_address: request.full_address,
+            industry: request.industry,
+            website: request.website,
+            contact_name: request.contact_name,
+            contact_email: request.contact_email,
+            contact_phone: request.contact_phone,
+            request_details: request.request_details,
+            created_at: request.created_at
+          }));
+
+          setCorporateRequests(formattedCorporateRequests);
+        }
+      } catch (error) {
+        console.error('Error loading corporate requests:', error);
+      }
+    });
+  }, [withOperationLock]);
+
+  const fetchAvailableSlots = useCallback(async (serviceType?: string, date?: string): Promise<void> => {
+    return withOperationLock(`fetchSlots-${serviceType || 'all'}-${date || 'all'}`, async () => {
+      try {
+        let query = supabase
+          .from('available_slots')
+          .select('*')
+          .order('date', { ascending: true })
+          .order('time', { ascending: true });
+
+        if (serviceType) {
+          query = query.eq('service_type', serviceType);
+        }
+
+        if (date) {
+          query = query.eq('date', date);
+        }
+
+        const { data, error } = await query;
+
+        if (!error && data) {
+          const formattedSlots: AvailableSlot[] = data.map(slot => ({
+            id: slot.id,
+            service_type: slot.service_type,
+            date: slot.date,
+            time: slot.time,
+            is_available: slot.is_available,
+            created_at: slot.created_at
+          }));
+
+          setAvailableSlots(formattedSlots);
+        }
+      } catch (error) {
+        console.error('Error fetching available slots:', error);
+      }
+    });
+  }, [withOperationLock]);
+
+  const refreshAdminData = useCallback(async () => {
+    if (user?.isAdmin) {
+      await Promise.all([
+        loadAllBookings(),
+        loadCorporateRequests(),
+        fetchAvailableSlots()
+      ]);
+    }
+  }, [user?.isAdmin, loadAllBookings, loadCorporateRequests, fetchAvailableSlots]);
+
+  // Initialize session only once
+  useEffect(() => {
+    if (isInitializedRef.current) return;
+    
+    const initializeAuth = async () => {
+      console.log('Initializing authentication...');
+      isInitializedRef.current = true;
+      setLoadingDebounced(true);
+      
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user) {
+          await loadUserProfile(session.user);
+        } else {
+          // Clear all state when no session
+          setUserDebounced(null);
+          setBookings([]);
+          setAllBookings([]);
+          setCorporateRequests([]);
+          setAvailableSlots([]);
+          setLoadingDebounced(false);
+        }
+      } catch (error) {
+        console.error('Error initializing auth:', error);
+        setLoadingDebounced(false);
+      }
+    };
+
+    initializeAuth();
+  }, [loadUserProfile, setUserDebounced, setLoadingDebounced]);
+
+  // Auth state change listener with debouncing
+  useEffect(() => {
+    let timeoutId: NodeJS.Timeout;
+    
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      // Increment counter to track auth state changes
+      authStateChangeCountRef.current += 1;
+      const currentCount = authStateChangeCountRef.current;
+      
+      console.log(`Auth state change #${currentCount}:`, event);
+      
+      // Clear any pending timeout
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+      
+      // Debounce auth state changes to prevent rapid firing
+      timeoutId = setTimeout(async () => {
+        // Only process if this is still the latest auth state change
+        if (currentCount === authStateChangeCountRef.current) {
+          if (event === 'SIGNED_IN' && session?.user) {
+            console.log('Processing SIGNED_IN event');
+            await loadUserProfile(session.user);
+          } else if (event === 'SIGNED_OUT') {
+            console.log('Processing SIGNED_OUT event');
+            setUserDebounced(null);
+            setBookings([]);
+            setAllBookings([]);
+            setCorporateRequests([]);
+            setAvailableSlots([]);
+            setLoadingDebounced(false);
+          }
+        }
+      }, 100); // 100ms debounce
+    });
+
+    return () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+      subscription.unsubscribe();
+    };
+  }, [loadUserProfile, setUserDebounced, setLoadingDebounced]);
+
+  const signIn = useCallback(async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+    return withOperationLock('signIn', async () => {
+      console.log('Starting sign in process for:', email);
+      
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) {
+          if (error.message.includes('Invalid login credentials')) {
+            return { success: false, error: 'Invalid email or password. Please check your credentials and try again.' };
+          } else if (error.message.includes('Email not confirmed')) {
+            return { success: false, error: 'Please check your email and click the confirmation link before signing in.' };
+          } else {
+            return { success: false, error: error.message };
+          }
+        }
+
+        if (data.user) {
+          // Don't manually load profile here - let auth state change handle it
+          return { success: true };
+        }
+
+        return { success: false, error: 'Sign in failed. Please try again.' };
+      } catch (error) {
+        console.error('Unexpected sign in error:', error);
+        return { success: false, error: 'An unexpected error occurred. Please try again.' };
+      }
+    });
+  }, [withOperationLock]);
+
+  const signUp = useCallback(async (userData: Omit<User, 'id' | 'createdAt'> & { password: string }): Promise<SignUpResult> => {
+    return withOperationLock('signUp', async () => {
+      console.log('Starting sign up process for:', userData.email);
+      
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email: userData.email,
+          password: userData.password,
+          options: {
+            data: {
+              first_name: userData.firstName,
+              last_name: userData.lastName,
+              phone_number: userData.phoneNumber,
+              city: userData.city,
+              province: userData.province,
+              country: userData.country
+            }
+          }
+        });
+
+        if (error) {
+          return { success: false, error: error.message };
+        }
+
+        // Create profile entry
+        if (data.user) {
+          try {
+            const { error: profileError } = await supabase
+              .from('profiles')
+              .insert({
+                id: data.user.id,
+                first_name: userData.firstName,
+                last_name: userData.lastName,
+                phone_number: userData.phoneNumber,
+                city: userData.city,
+                province: userData.province,
+                country: userData.country,
+                is_admin: false
+              });
+
+            if (profileError) {
+              console.error('Profile creation error:', profileError.message);
+            }
+          } catch (profileCreateError) {
+            console.error('Unexpected profile creation error:', profileCreateError);
+          }
+        }
+
+        if (data.user && !data.session) {
+          return { success: true, requiresEmailVerification: true };
+        }
+
+        if (data.user && data.session) {
+          // Don't manually load profile here - let auth state change handle it
+          return { success: true, requiresEmailVerification: false };
+        }
+
+        return { success: false, error: 'Account creation failed. Please try again.' };
+      } catch (error) {
+        console.error('Unexpected sign up error:', error);
+        return { success: false, error: 'An unexpected error occurred. Please try again.' };
+      }
+    });
+  }, [withOperationLock]);
+
+  const signOut = useCallback(async (): Promise<void> => {
+    return withOperationLock('signOut', async () => {
+      console.log('Starting sign out process...');
+      try {
+        await supabase.auth.signOut();
+        // Don't manually clear state here - let auth state change handle it
+      } catch (error) {
+        console.error('Error signing out:', error);
+        // Force clear state on error
+        setUserDebounced(null);
+        setBookings([]);
+        setAllBookings([]);
+        setCorporateRequests([]);
+        setAvailableSlots([]);
+        setLoadingDebounced(false);
+      }
+    });
+  }, [withOperationLock, setUserDebounced, setLoadingDebounced]);
+
+  const updateProfile = useCallback(async (updatedData: Partial<User>): Promise<{ success: boolean; error?: string }> => {
+    if (!user) {
+      return { success: false, error: 'No user logged in' };
+    }
+
+    try {
+      const updatePayload: any = {};
+      
+      if (updatedData.firstName) updatePayload.first_name = updatedData.firstName;
+      if (updatedData.lastName) updatePayload.last_name = updatedData.lastName;
+      if (updatedData.phoneNumber) updatePayload.phone_number = updatedData.phoneNumber;
+      if (updatedData.city) updatePayload.city = updatedData.city;
+      if (updatedData.province) updatePayload.province = updatedData.province;
+      if (updatedData.country) updatePayload.country = updatedData.country;
+
+      const { error } = await supabase
+        .from('profiles')
+        .update(updatePayload)
+        .eq('id', user.id);
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      setUserDebounced({ ...user, ...updatedData });
+      return { success: true };
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      return { success: false, error: 'Failed to update profile. Please try again.' };
+    }
+  }, [user, setUserDebounced]);
+
+  const addBooking = useCallback(async (bookingData: Omit<Booking, 'id' | 'userId' | 'createdAt'>): Promise<{ success: boolean; error?: string }> => {
+    if (!user) {
+      return { success: false, error: 'No user logged in' };
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from('bookings')
+        .insert({
+          user_id: user.id,
+          service_type: bookingData.serviceType,
+          date: bookingData.date,
+          time: bookingData.time,
+          price: bookingData.price,
+          status: bookingData.status
+        })
+        .select()
+        .single();
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      if (data) {
+        const newBooking: Booking = {
+          id: data.id,
+          userId: data.user_id,
+          serviceType: data.service_type,
+          date: data.date,
+          time: data.time,
+          price: data.price,
+          status: data.status,
+          createdAt: data.created_at
+        };
+
+        setBookings(prev => [newBooking, ...prev]);
+        
+        if (user.isAdmin) {
+          await loadAllBookings();
+        }
+        
+        return { success: true };
+      }
+
+      return { success: false, error: 'Failed to create booking' };
+    } catch (error) {
+      console.error('Error adding booking:', error);
+      return { success: false, error: 'Failed to create booking. Please try again.' };
+    }
+  }, [user, loadAllBookings]);
+
+  const updateBooking = useCallback(async (bookingId: string, updateData: Partial<Booking>): Promise<{ success: boolean; error?: string }> => {
+    if (!user) {
+      return { success: false, error: 'No user logged in' };
+    }
+
+    try {
+      const updatePayload: any = {};
+      
+      if (updateData.date) updatePayload.date = updateData.date;
+      if (updateData.time) updatePayload.time = updateData.time;
+      if (updateData.status) updatePayload.status = updateData.status;
+
+      const { error } = await supabase
+        .from('bookings')
+        .update(updatePayload)
+        .eq('id', bookingId)
+        .eq('user_id', user.id);
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      setBookings(prev => prev.map(booking => 
+        booking.id === bookingId 
+          ? { ...booking, ...updateData }
+          : booking
+      ));
+
+      return { success: true };
+    } catch (error) {
+      console.error('Error updating booking:', error);
+      return { success: false, error: 'Failed to update booking. Please try again.' };
+    }
+  }, [user]);
+
+  const cancelBooking = useCallback(async (bookingId: string): Promise<{ success: boolean; error?: string }> => {
+    if (!user) {
+      return { success: false, error: 'No user logged in' };
+    }
+
+    try {
+      const { error } = await supabase
+        .from('bookings')
+        .update({ status: 'cancelled' })
+        .eq('id', bookingId)
+        .eq('user_id', user.id);
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      setBookings(prev => prev.map(booking => 
+        booking.id === bookingId 
+          ? { ...booking, status: 'cancelled' }
+          : booking
+      ));
+
+      return { success: true };
+    } catch (error) {
+      console.error('Error cancelling booking:', error);
+      return { success: false, error: 'Failed to cancel booking. Please try again.' };
+    }
+  }, [user]);
+
+  const addAvailableSlot = useCallback(async (slotData: Omit<AvailableSlot, 'id' | 'created_at' | 'is_available'>): Promise<{ success: boolean; error?: string }> => {
+    if (!user?.isAdmin) {
+      return { success: false, error: 'Admin access required' };
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from('available_slots')
+        .insert({
+          service_type: slotData.service_type,
+          date: slotData.date,
+          time: slotData.time,
+          is_available: true
+        })
+        .select()
+        .single();
+
+      if (error) {
+        if (error.code === '23505') {
+          return { success: false, error: 'A slot for this service, date, and time already exists' };
+        }
+        return { success: false, error: error.message };
+      }
+
+      if (data) {
+        const newSlot: AvailableSlot = {
+          id: data.id,
+          service_type: data.service_type,
+          date: data.date,
+          time: data.time,
+          is_available: data.is_available,
+          created_at: data.created_at
+        };
+
+        setAvailableSlots(prev => [newSlot, ...prev]);
+        return { success: true };
+      }
+
+      return { success: false, error: 'Failed to create slot' };
+    } catch (error) {
+      console.error('Error adding available slot:', error);
+      return { success: false, error: 'Failed to create slot. Please try again.' };
+    }
+  }, [user?.isAdmin]);
+
+  const deleteAvailableSlot = useCallback(async (slotId: string): Promise<{ success: boolean; error?: string }> => {
+    if (!user?.isAdmin) {
+      return { success: false, error: 'Admin access required' };
+    }
+
+    try {
+      const { error } = await supabase
+        .from('available_slots')
+        .delete()
+        .eq('id', slotId);
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      setAvailableSlots(prev => prev.filter(slot => slot.id !== slotId));
+      return { success: true };
+    } catch (error) {
+      console.error('Error deleting available slot:', error);
+      return { success: false, error: 'Failed to delete slot. Please try again.' };
+    }
+  }, [user?.isAdmin]);
+
+  const value: UserContextType = {
+    user,
+    bookings,
+    allBookings,
+    corporateRequests,
+    availableSlots,
+    isAdmin: user?.isAdmin || false,
+    isLoading,
+    refreshAdminData,
+    signIn,
+    signUp,
+    signOut,
+    updateProfile,
+    addBooking,
+    updateBooking,
+    cancelBooking,
+    addAvailableSlot,
+    deleteAvailableSlot,
+    fetchAvailableSlots
+  };
+
+  return (
+    <UserContext.Provider value={value}>
+      {children}
+    </UserContext.Provider>
+  );
+};
+
+export const useUser = (): UserContextType => {
+  }
+  const context = useContext(UserContext);
+  if (context === undefined) {
+    throw new Error('useUser must be used within a UserProvider');
+  }
+  return context;
+};
