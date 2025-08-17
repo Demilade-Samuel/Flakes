@@ -609,47 +609,98 @@ function App() {
         </div>
       </div>
 
-      {/* Features Section */}
-      <div className="bg-gray-50 py-20">
+      {/* Contact Section */}
+      <div 
+        className="relative py-20 bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2')`
+        }}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Why Choose Flakeservices?
-            </h2>
-            <p className="text-xl text-gray-600">
-              Experience the difference with our professional approach to French language education
+          {/* Section Header */}
+          <div className="text-center mb-12">
+            <div className="flex items-center justify-center mb-4">
+              <img 
+                src="/flakes_logo-removebg-preview.png" 
+                alt="Flake Services Logo" 
+                className="h-8 w-8 mr-3"
+              />
+              <h2 className="text-4xl md:text-5xl font-bold text-white">
+                Contact <span className="text-lime-400">Us</span>
+              </h2>
+            </div>
+            <div className="w-24 h-1 bg-lime-500 mx-auto mb-6"></div>
+            <p className="text-xl text-white">
+              Have questions about our French language services? We'd love to hear from you!
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="text-center">
-              <div className="bg-lime-500 text-white p-4 rounded-full mb-4 inline-block">
-                <User className="h-8 w-8" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Expert Instructors</h3>
-              <p className="text-gray-600">
-                Learn from qualified French language professionals with years of teaching experience
-              </p>
-            </div>
+          {/* Contact Form */}
+          <div className="max-w-2xl mx-auto">
+            <div className="bg-white rounded-2xl p-8 shadow-2xl">
+              <form className="space-y-6">
+                {/* Full Name and Email - Two columns */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <User className="inline h-4 w-4 mr-1" />
+                      Full Name*
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Enter your full name"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Mail className="inline h-4 w-4 mr-1" />
+                      Email address*
+                    </label>
+                    <input
+                      type="email"
+                      placeholder="Enter your email address"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                      required
+                    />
+                  </div>
+                </div>
 
-            <div className="text-center">
-              <div className="bg-blue-500 text-white p-4 rounded-full mb-4 inline-block">
-                <Calendar className="h-8 w-8" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Flexible Scheduling</h3>
-              <p className="text-gray-600">
-                Book sessions that fit your schedule with easy rescheduling and cancellation options
-              </p>
-            </div>
+                {/* Phone Number - Full width */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <Phone className="inline h-4 w-4 mr-1" />
+                    Phone number
+                  </label>
+                  <input
+                    type="tel"
+                    placeholder="Enter your phone number"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                  />
+                </div>
 
-            <div className="text-center">
-              <div className="bg-green-500 text-white p-4 rounded-full mb-4 inline-block">
-                <BookOpen className="h-8 w-8" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Personalized Learning</h3>
-              <p className="text-gray-600">
-                Tailored curriculum and teaching methods adapted to your learning style and goals
-              </p>
+                {/* Description - Full width */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <BookOpen className="inline h-4 w-4 mr-1" />
+                    Description
+                  </label>
+                  <textarea
+                    rows={4}
+                    placeholder="Tell us about your French learning goals..."
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-lime-500 focus:border-transparent resize-none"
+                  />
+                </div>
+
+                {/* Submit Button */}
+                <button
+                  type="submit"
+                  className="w-full bg-lime-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105"
+                >
+                  Send Message
+                </button>
+              </form>
             </div>
           </div>
         </div>
