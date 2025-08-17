@@ -9,6 +9,7 @@ import BookingModal from './components/BookingModal';
 import AboutPage from './components/AboutPage';
 import PaymentSuccess from './components/PaymentSuccess';
 import PaymentCancelled from './components/PaymentCancelled';
+import ContactUsSection from './components/ContactUsSection';
 
 function App() {
   const { user, isAdmin, isLoading } = useUser();
@@ -513,6 +514,9 @@ function App() {
           </div>
         </div>
       </div>
+
+      {/* Contact Us Section */}
+      <ContactUsSection />
 
       {/* Footer */}
       <footer className="bg-gray-800 text-white py-16">
