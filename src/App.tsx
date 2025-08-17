@@ -324,6 +324,50 @@ function App() {
         </div>
       </div>
 
+      {/* We Understand Your Journey Section */}
+      <div className="bg-lime-500 py-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-12">
+              We Understand Your Journey
+            </h2>
+            
+            <div className="space-y-8 text-lg md:text-xl text-white leading-relaxed">
+              <p>
+                The owners of Flake Services have been through all the challenges outlined above both as business owners and 
+                as individuals. We empathize with businesses struggling to achieve workforce motivation/engagement, high 
+                turnover, or lack of TR processes/policies/tools as well as individuals who find it hard to integrate or make head 
+                way in their new location due to French language difficulty.
+              </p>
+              
+              <p>
+                Flake Services is established to help small and medium size businesses with creative, flexible and simplified Total 
+                Rewards solutions that significantly drive employee motivation for business growth and profitability.
+              </p>
+              
+              <p>
+                We are also determined to non-French speaking individuals/families/groups minority communities across 
+                Canada to learn French language through virtual sessions that are flexible, affordable, tailored pace and 
+                culturally sensitive, which allow for quicker integration into the Canadian society.
+              </p>
+            </div>
+            
+            <div className="flex flex-col sm:flex-row gap-6 justify-center mt-12">
+              <button className="bg-white text-blue-600 font-bold px-8 py-4 rounded-lg hover:bg-gray-50 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                <BookOpen className="inline h-5 w-5 mr-2" />
+                Explore TR Services
+              </button>
+              <button
+                onClick={handleBookClass}
+                className="bg-white text-lime-600 font-bold px-8 py-4 rounded-lg hover:bg-gray-50 transition-all duration-300 transform hover:scale-105 shadow-lg"
+              >
+                Start your French Language journey
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Services Section */}
       <div className="bg-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
