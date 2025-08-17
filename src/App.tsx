@@ -72,6 +72,13 @@ function App() {
     }
   };
 
+  const handleExploreTRServices = () => {
+    const trSection = document.getElementById('tr-services-section');
+    if (trSection) {
+      trSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   const handleSignIn = () => {
     setAuthModalMode('signin');
     setIsAuthModalOpen(true);
@@ -186,7 +193,10 @@ function App() {
             <p className="text-xl md:text-2xl mb-8 text-gray-200">
               with business-oriented and simplified Total Rewards (TR) strategy
             </p>
-            <button className="bg-blue-500 text-white font-bold px-8 py-4 rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105 shadow-lg">
+            <button 
+              onClick={handleExploreTRServices}
+              className="bg-blue-500 text-white font-bold px-8 py-4 rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105 shadow-lg"
+            >
               <BookOpen className="inline h-5 w-5 mr-2" />
               Explore TR Services
             </button>
@@ -340,7 +350,10 @@ function App() {
             </div>
             
             <div className="flex flex-col sm:flex-row gap-6 justify-center mt-12">
-              <button className="bg-white text-blue-600 font-bold px-8 py-4 rounded-lg hover:bg-gray-50 transition-all duration-300 transform hover:scale-105 shadow-lg">
+              <button 
+                onClick={handleExploreTRServices}
+                className="bg-white text-blue-600 font-bold px-8 py-4 rounded-lg hover:bg-gray-50 transition-all duration-300 transform hover:scale-105 shadow-lg"
+              >
                 <BookOpen className="inline h-5 w-5 mr-2" />
                 Explore TR Services
               </button>
@@ -356,7 +369,7 @@ function App() {
       </div>
 
       {/* Total Rewards Consulting Services Section */}
-      <div className="bg-white py-20">
+      <div id="tr-services-section" className="bg-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <div className="text-center mb-16">
