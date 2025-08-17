@@ -73,8 +73,8 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const loadingOperationsRef = useRef(new Set<string>());
   const authStateChangeCountRef = useRef(0);
 
-  // Define the operation lock function without generics
-  const _withOperationLock = async (
+  // Define the operation lock function
+  const withOperationLock = useCallback(async (
     operationKey: string,
     operation: () => Promise<any>
   ): Promise<any> => {
@@ -89,7 +89,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } finally {
       loadingOperationsRef.current.delete(operationKey);
     }
-  };
+  }, []);
 
   // Debounced state setters to prevent rapid state changes
   const setUserDebounced = useCallback((newUser: User | null) => {
@@ -107,14 +107,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
       return prev;
     });
-  }, []);
-
-  // Prevent duplicate operations
-  const withOperationLock = useCallback((
-    operationKey: string, 
-    operation: () => Promise<any>
-  ): Promise<any> => {
-    return _withOperationLock(operationKey, operation);
   }, []);
 
   // Memoized data loading functions to prevent unnecessary re-renders
