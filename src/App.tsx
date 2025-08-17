@@ -205,7 +205,7 @@ function App() {
         {/* Mobile Menu Overlay */}
         {isMobileMenuOpen && (
           <div 
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[99999] md:hidden" 
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[999999] md:hidden" 
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -214,7 +214,7 @@ function App() {
             }}
           >
             <div 
-              className="bg-white h-full w-full overflow-y-auto flex flex-col relative z-[99999]" 
+              className="bg-white h-full w-full overflow-y-auto flex flex-col relative z-[999999]" 
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
