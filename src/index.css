@@ -14,6 +14,11 @@ body.modal-open {
   width: 100%;
 }
 
+/* Ensure body has proper padding for fixed nav */
+body {
+  padding-top: 64px;
+}
+
 /* Prevent horizontal scrolling */
 html, body {
   overflow-x: hidden;
@@ -86,27 +91,17 @@ body {
 /* Ensure mobile menu appears above everything */
 .mobile-menu-overlay {
   z-index: 9999999 !important;
-}
-
-.mobile-menu-content {
-  z-index: 9999999 !important;
-}
-
-/* Ensure hero section doesn't interfere with mobile menu */
-.hero-section {
-  position: relative;
-  z-index: 1 !important;
-}
-
-/* Force mobile menu to be on top */
-.mobile-menu-force-top {
-  z-index: 9999999 !important;
   position: fixed !important;
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
   bottom: 0 !important;
 }
+
+.mobile-menu-content {
+  z-index: 9999999 !important;
+}
+
 .scrollbar-hidden::-webkit-scrollbar {
   display: none;
 }
