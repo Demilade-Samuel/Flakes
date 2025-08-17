@@ -186,11 +186,11 @@ function App() {
       >
         {/* First Hero Section - Total Rewards */}
         <div className="flex items-center justify-center min-h-[50vh] px-4 sm:px-6 lg:px-8">
-          <div className="text-center text-white max-w-6xl w-full">
+          <div className="text-center text-white max-w-7xl w-full">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold mb-6">
-              Motivate & Engage Your <span className="text-blue-400">Workforce</span>
+              <span className="whitespace-nowrap">Motivate & Engage Your <span className="text-blue-400">Workforce</span></span>
             </h1>
-            <p className="text-xl md:text-2xl mb-8 text-gray-200">
+            <p className="text-xl md:text-2xl mb-8 text-gray-200 whitespace-nowrap">
               with business-oriented and simplified Total Rewards (TR) strategy
             </p>
             <button 
@@ -205,14 +205,14 @@ function App() {
 
         {/* Second Hero Section - French Language */}
         <div className="flex items-center justify-center min-h-[50vh] px-4 sm:px-6 lg:px-8">
-          <div className="text-center text-white max-w-6xl w-full">
+          <div className="text-center text-white max-w-7xl w-full">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold mb-6">
-              Unlock Your <span className="text-lime-400">French Language</span> Skills
+              <span className="whitespace-nowrap">Unlock Your <span className="text-lime-400">French Language</span> Skills</span>
             </h1>
             <div className="space-y-4 text-lg md:text-xl text-gray-200 mb-8">
-              <p>Have you just migrated to a French-speaking city, province or country?</p>
-              <p>Are you looking to grow your career in a French-speaking work environment?</p>
-              <p className="text-lime-200 font-medium">
+              <p className="whitespace-nowrap">Have you just migrated to a French-speaking city, province or country?</p>
+              <p className="whitespace-nowrap">Are you looking to grow your career in a French-speaking work environment?</p>
+              <p className="text-lime-200 font-medium whitespace-nowrap">
                 At Flake Services, learn French language at your pace, convenience, ability and affordability.
               </p>
             </div>
