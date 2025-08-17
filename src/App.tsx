@@ -237,6 +237,93 @@ function App() {
         </div>
       </div>
 
+      {/* Our Story Section */}
+      <div className="bg-white py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Section Header */}
+          <div className="text-center mb-16">
+            <div className="flex items-center justify-center mb-4">
+              <img 
+                src="/flakes_logo-removebg-preview.png" 
+                alt="Flake Services Logo" 
+                className="h-8 w-8 mr-3"
+              />
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
+                Our <span className="text-lime-500">Story</span>
+              </h2>
+            </div>
+            <div className="w-24 h-1 bg-lime-500 mx-auto"></div>
+          </div>
+
+          {/* Story Content */}
+          <div className="max-w-5xl mx-auto">
+            <div className="border-l-4 border-lime-500 pl-8 space-y-8">
+              {/* Business Challenges Paragraph */}
+              <div className="text-lg text-gray-700 leading-relaxed">
+                <p>
+                  We have engaged many business owners whose businesses are struggling with workforce motivation 
+                  and engagement, thus negatively impacting productivity and profitability. Some businesses do not have 
+                  TR policies/processes/tools while others have complex sales commission/bonus not understood by the 
+                  workforce and in turn does not drive the desired business growth.
+                </p>
+              </div>
+
+              {/* Community Challenges Paragraph */}
+              <div className="text-lg text-gray-700 leading-relaxed">
+                <p className="mb-6">
+                  At the community level for language integration, we have interacted with individuals and families who 
+                  relocated to Canada and settled in cities where French is the official language which posed the following 
+                  challenges for them:
+                </p>
+
+                {/* Challenges List */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-2 h-2 bg-lime-500 rounded-full"></div>
+                    <span className="text-gray-700">Difficulty finding suitable jobs</span>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <div className="w-2 h-2 bg-lime-500 rounded-full"></div>
+                    <span className="text-gray-700">Communication barriers</span>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <div className="w-2 h-2 bg-lime-500 rounded-full"></div>
+                    <span className="text-gray-700">Long waiting lists for free French classes</span>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <div className="w-2 h-2 bg-lime-500 rounded-full"></div>
+                    <span className="text-gray-700">Limited hospital services access in French</span>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <div className="w-2 h-2 bg-lime-500 rounded-full"></div>
+                    <span className="text-gray-700">Blocked career progression</span>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <div className="w-2 h-2 bg-lime-500 rounded-full"></div>
+                    <span className="text-gray-700">Stress of PR language exam requirement</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Conclusion Paragraph */}
+              <div className="text-lg text-gray-700 leading-relaxed">
+                <p className="mb-4">
+                  <strong className="text-gray-900">The owners of Flake Services have been through all the challenges outlined above.</strong> We understand 
+                  the struggles of workforce engagement in business and the integration challenges faced by newcomers to 
+                  French-speaking communities.
+                </p>
+                <p>
+                  To support you to succeed, Flake Services was created to serve both businesses seeking HR excellence and 
+                  the community of new Canadians anywhere in Canada. We help businesses build motivated workforces through 
+                  strategic Total Rewards solutions, while supporting individuals to learn French language through someone 
+                  who gets you, understands your background, and helps you learn at your own pace and availability.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Services Section */}
       <div className="bg-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
