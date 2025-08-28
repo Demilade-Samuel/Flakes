@@ -112,6 +112,25 @@ function App() {
     }, 100);
   };
 
+  const handleServicesScroll = () => {
+    // Close any open modals/pages first
+    setIsAboutPageOpen(false);
+    setIsAuthModalOpen(false);
+    setIsUserDashboardOpen(false);
+    setIsAdminDashboardOpen(false);
+    setIsServiceSelectionOpen(false);
+    setIsBookingModalOpen(false);
+    setIsMobileMenuOpen(false);
+    
+    // Small delay to ensure page transition, then scroll to services
+    setTimeout(() => {
+      const servicesSection = document.getElementById('french-services-section');
+      if (servicesSection) {
+        servicesSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 100);
+  };
+
   const handleHomeNavigation = () => {
     // Close any open modals/pages first
     setIsAboutPageOpen(false);
@@ -185,6 +204,12 @@ function App() {
                 className="text-gray-700 hover:text-lime-600 font-medium transition-colors"
               >
                 Home
+              </button>
+              <button
+                onClick={handleServicesScroll}
+                className="text-gray-700 hover:text-lime-600 font-medium transition-colors"
+              >
+                Services
               </button>
               <button
                 onClick={() => setIsAboutPageOpen(true)}
@@ -307,6 +332,16 @@ function App() {
                     className="w-full text-left text-lg font-medium text-gray-700 hover:text-lime-600 transition-colors py-3 border-b border-gray-200"
                   >
                     Home
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleServicesScroll();
+                    }}
+                    className="w-full text-left text-lg font-medium text-gray-700 hover:text-lime-600 transition-colors py-3 border-b border-gray-200"
+                  >
+                    Services
                   </button>
                   <button
                     onClick={(e) => {
@@ -770,7 +805,7 @@ function App() {
       </div>
 
       {/* French Language Services Section */}
-      <div className="bg-gray-50 py-20">
+      <div id="french-services-section" className="bg-gray-50 py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <div className="text-center mb-16">
