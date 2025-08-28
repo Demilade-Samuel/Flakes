@@ -20,7 +20,10 @@ const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
   const handleBookFrenchClass = () => {
     onClose(); // Close the about page first
     setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const frenchSection = document.querySelector('.bg-gray-50');
+      if (frenchSection) {
+        frenchSection.scrollIntoView({ behavior: 'smooth' });
+      }
     }, 100); // Small delay to ensure page transition
   };
 
@@ -129,7 +132,7 @@ const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
               onClick={handleBookFrenchClass}
               className="bg-lime-500 text-white px-6 py-3 rounded-lg hover:bg-lime-600 transition-colors font-medium"
             >
-              Book French Classes
+              Schedule French Classes
             </button>
           </div>
         </div>
@@ -144,7 +147,7 @@ const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
             onClick={onClose}
             className="bg-lime-500 text-white px-8 py-3 rounded-lg hover:bg-lime-600 transition-colors font-bold"
           >
-            Contact Us Today
+            Schedule French Classes
           </button>
         </div>
       </div>
