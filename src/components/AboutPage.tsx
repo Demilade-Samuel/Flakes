@@ -143,12 +143,12 @@ const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
           <p className="text-gray-600 mb-6">
             Ready to start your journey with Flakeservices? We're here to help you succeed.
           </p>
-          <button
-            onClick={onClose}
-            className="bg-lime-500 text-white px-8 py-3 rounded-lg hover:bg-lime-600 transition-colors font-bold"
+          <a
+            href="mailto:reachout@flakeservices.com"
+            className="inline-block bg-lime-500 text-white px-8 py-3 rounded-lg hover:bg-lime-600 transition-colors font-bold"
           >
-            Schedule French Classes
-          </button>
+            Contact Us
+          </a>
         </div>
       </div>
     </div>
