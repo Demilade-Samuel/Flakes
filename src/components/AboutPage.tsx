@@ -10,12 +10,12 @@ const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-white z-50 overflow-y-auto">
+    <div className="fixed inset-0 bg-white z-50 overflow-y-auto pt-16">
       {/* Header */}
-      <div className="relative bg-gradient-to-r from-lime-500 to-lime-600 p-6">
+      <div className="relative bg-gradient-to-r from-lime-500 to-lime-600 p-6 mt-0">
         <button
           onClick={onClose}
-          className="absolute top-4 left-4 z-10 bg-white text-lime-600 px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors shadow-lg font-medium flex items-center"
+          className="absolute top-6 left-6 z-10 bg-white text-lime-600 px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors shadow-lg font-medium flex items-center"
         >
           <ArrowLeft className="h-4 w-4 mr-1" />
           Back to Home
