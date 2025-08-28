@@ -302,7 +302,7 @@ function App() {
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      handleHomeScroll();
+                      handleHomeNavigation();
                     }}
                     className="w-full text-left text-lg font-medium text-gray-700 hover:text-lime-600 transition-colors py-3 border-b border-gray-200"
                   >
@@ -592,7 +592,6 @@ function App() {
             
             <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center mt-8 sm:mt-12">
               <button 
-               onClick={handleHomeScroll}
                 onClick={handleExploreTRServices}
                 className="bg-white text-blue-600 font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-lg hover:bg-gray-50 transition-all duration-300 transform hover:scale-105 shadow-lg text-sm sm:text-base"
               >
