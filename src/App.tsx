@@ -117,17 +117,25 @@ function App() {
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
             <div className="flex items-center">
-              <img 
-                src="/flakes_logo-removebg-preview.png" 
-                alt="Flake Services Logo" 
-                className="h-10 w-10 mr-3"
-              />
-              <span className="text-xl font-bold text-gray-900">Flakeservices</span>
+              <button 
+                onClick={handleHomeScroll}
+                className="flex items-center hover:opacity-80 transition-opacity"
+              >
+                <img 
+                  src="/flakes_logo-removebg-preview.png" 
+                  alt="Flake Services Logo" 
+                  className="h-10 w-10 mr-3"
+                />
+                <span className="text-xl font-bold text-gray-900">Flakeservices</span>
+              </button>
             </div>
 
             {/* Navigation Links */}
             <div className="hidden md:flex items-center space-x-8">
-              <button className="text-gray-700 hover:text-lime-600 font-medium transition-colors">
+              <button 
+                onClick={handleHomeScroll}
+                className="text-gray-700 hover:text-lime-600 font-medium transition-colors"
+              >
                 Home
               </button>
               <button
