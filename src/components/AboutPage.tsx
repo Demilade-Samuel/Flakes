@@ -7,6 +7,23 @@ interface AboutPageProps {
 }
 
 const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
+  const handleExploreTRServices = () => {
+    onClose(); // Close the about page first
+    setTimeout(() => {
+      const trSection = document.getElementById('tr-services-section');
+      if (trSection) {
+        trSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 100); // Small delay to ensure page transition
+  };
+
+  const handleBookFrenchClass = () => {
+    onClose(); // Close the about page first
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 100); // Small delay to ensure page transition
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -92,7 +109,7 @@ const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
               Comprehensive Total Rewards consulting for companies of all sizes
             </p>
             <button
-              onClick={onClose}
+              onClick={handleExploreTRServices}
               className="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition-colors font-medium"
             >
               Explore TR Services
@@ -109,7 +126,7 @@ const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
               Virtual French classes for individuals, groups, and corporate teams
             </p>
             <button
-              onClick={onClose}
+              onClick={handleBookFrenchClass}
               className="bg-lime-500 text-white px-6 py-3 rounded-lg hover:bg-lime-600 transition-colors font-medium"
             >
               Book French Classes
