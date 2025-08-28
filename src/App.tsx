@@ -130,14 +130,6 @@ function App() {
               <button className="text-gray-700 hover:text-lime-600 font-medium transition-colors">
                 Home
               </button>
-              <div className="relative group">
-                <button className="text-gray-700 hover:text-lime-600 font-medium transition-colors flex items-center">
-                  Services
-                  <svg className="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-              </div>
               <button
                 onClick={() => setIsAboutPageOpen(true)}
                 className="text-gray-700 hover:text-lime-600 font-medium transition-colors"
@@ -259,17 +251,6 @@ function App() {
                     className="w-full text-left text-lg font-medium text-gray-700 hover:text-lime-600 transition-colors py-3 border-b border-gray-200"
                   >
                     Home
-                  </button>
-                  <button
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      handleExploreTRServices();
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="w-full text-left text-lg font-medium text-gray-700 hover:text-lime-600 transition-colors py-3 border-b border-gray-200"
-                  >
-                    Services
                   </button>
                   <button
                     onClick={(e) => {
