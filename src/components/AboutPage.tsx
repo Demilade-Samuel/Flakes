@@ -15,13 +15,13 @@ const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
       <div className="relative bg-gradient-to-r from-lime-500 to-lime-600 p-6">
         <button
           onClick={onClose}
-          className="absolute top-4 left-4 bg-white/20 text-white px-4 py-2 rounded-lg hover:bg-white/30 transition-colors"
+          className="absolute top-4 left-4 z-10 bg-white text-lime-600 px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors shadow-lg font-medium flex items-center"
         >
-          <ArrowLeft className="h-4 w-4 mr-2" />
+          <ArrowLeft className="h-4 w-4 mr-1" />
           Back to Home
         </button>
         <div className="max-w-6xl mx-auto">
-          <div className="flex items-center ml-20">
+          <div className="flex items-center justify-center">
             <BookOpen className="h-8 w-8 text-white mr-3" />
             <h1 className="text-3xl font-bold text-white">About Flakeservices</h1>
           </div>
