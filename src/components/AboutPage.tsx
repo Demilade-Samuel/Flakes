@@ -10,20 +10,30 @@ const AboutPage: React.FC<AboutPageProps> = ({ isOpen, onClose }) => {
   const handleExploreTRServices = () => {
     onClose(); // Close the about page first
     setTimeout(() => {
-      const trSection = document.getElementById('tr-services-section');
-      if (trSection) {
-        trSection.scrollIntoView({ behavior: 'smooth' });
-      }
+      // Navigate to home page and scroll to TR services section
+      window.location.hash = '';
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      setTimeout(() => {
+        const trSection = document.getElementById('tr-services-section');
+        if (trSection) {
+          trSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 200);
     }, 100); // Small delay to ensure page transition
   };
 
   const handleBookFrenchClass = () => {
     onClose(); // Close the about page first
     setTimeout(() => {
-      const frenchSection = document.querySelector('.bg-gray-50');
-      if (frenchSection) {
-        frenchSection.scrollIntoView({ behavior: 'smooth' });
-      }
+      // Navigate to home page and scroll to French services section
+      window.location.hash = '';
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      setTimeout(() => {
+        const frenchSection = document.querySelector('.bg-gray-50');
+        if (frenchSection) {
+          frenchSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 200);
     }, 100); // Small delay to ensure page transition
   };
 

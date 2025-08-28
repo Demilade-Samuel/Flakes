@@ -74,6 +74,19 @@ function App() {
   };
 
   const handleExploreTRServices = () => {
+    // Close any open modals/pages first
+    setIsAboutPageOpen(false);
+    
+    // Small delay to ensure page transition
+    setTimeout(() => {
+      const trSection = document.getElementById('tr-services-section');
+      if (trSection) {
+        trSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 100);
+  };
+
+  const handleExploreTRServicesOld = () => {
     const trSection = document.getElementById('tr-services-section');
     if (trSection) {
       trSection.scrollIntoView({ behavior: 'smooth' });
@@ -81,6 +94,41 @@ function App() {
   };
 
   const handleContactScroll = () => {
+    // Close any open modals/pages first
+    setIsAboutPageOpen(false);
+    setIsAuthModalOpen(false);
+    setIsUserDashboardOpen(false);
+    setIsAdminDashboardOpen(false);
+    setIsServiceSelectionOpen(false);
+    setIsBookingModalOpen(false);
+    setIsMobileMenuOpen(false);
+    
+    // Small delay to ensure page transition, then scroll to contact
+    setTimeout(() => {
+      const contactSection = document.getElementById('contact-section');
+      if (contactSection) {
+        contactSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 100);
+  };
+
+  const handleHomeNavigation = () => {
+    // Close any open modals/pages first
+    setIsAboutPageOpen(false);
+    setIsAuthModalOpen(false);
+    setIsUserDashboardOpen(false);
+    setIsAdminDashboardOpen(false);
+    setIsServiceSelectionOpen(false);
+    setIsBookingModalOpen(false);
+    setIsMobileMenuOpen(false);
+    
+    // Small delay to ensure page transition, then scroll to top
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 100);
+  };
+
+  const handleContactScrollOld = () => {
     const contactSection = document.getElementById('contact-section');
     if (contactSection) {
       contactSection.scrollIntoView({ behavior: 'smooth' });
@@ -88,7 +136,7 @@ function App() {
     setIsMobileMenuOpen(false);
   };
 
-  const handleHomeScroll = () => {
+  const handleHomeScrollOld = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setIsMobileMenuOpen(false);
   };
@@ -118,7 +166,7 @@ function App() {
             {/* Logo */}
             <div className="flex items-center">
               <button 
-                onClick={handleHomeScroll}
+                onClick={handleHomeNavigation}
                 className="flex items-center hover:opacity-80 transition-opacity"
               >
                 <img 
@@ -133,7 +181,7 @@ function App() {
             {/* Navigation Links */}
             <div className="hidden md:flex items-center space-x-8">
               <button 
-                onClick={handleHomeScroll}
+                onClick={handleHomeNavigation}
                 className="text-gray-700 hover:text-lime-600 font-medium transition-colors"
               >
                 Home
@@ -176,7 +224,7 @@ function App() {
                       onClick={() => setIsAdminDashboardOpen(true)}
                       className="flex items-center bg-red-500 text-white px-3 py-2 rounded-lg hover:bg-red-600 transition-colors"
                     >
-                      <Shield className="h-4 w-4 mr-1" />
+                        handleHomeNavigation();
                       Admin
                     </button>
                   )}
