@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { X, User, Calendar, Edit2, Save, X as Cancel, Clock, RotateCcw, BookOpen } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
