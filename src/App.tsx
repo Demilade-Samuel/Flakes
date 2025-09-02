@@ -11,6 +11,7 @@ import UnderstandingJourneySection from './components/UnderstandingJourneySectio
 import ContactUsSection from './components/ContactUsSection';
 import PaymentSuccess from './components/PaymentSuccess';
 import PaymentCancelled from './components/PaymentCancelled';
+import Footer from './components/Footer';
 
 function App() {
   const { user, isAdmin, isLoading } = useUser();
@@ -743,6 +744,9 @@ function App() {
 
         {/* Contact Section */}
         <ContactUsSection />
+
+        {/* Footer */}
+        <Footer />
       </>
 
       {/* Modals */}
