@@ -735,7 +735,9 @@ function App() {
                 Ready to optimize/simplify/transform your Total Rewards?
               </h3>
               <p className="text-lg text-gray-600">
-                Contact us for a free TR Audit/Analysis:{' '}
+                Contact us for a free TR Audit/Analysis:
+              </p>
+            </div>
           </div>
         </div>
 
