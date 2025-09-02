@@ -7,6 +7,7 @@ import AdminDashboard from './components/AdminDashboard';
 import ServiceSelectionModal from './components/ServiceSelectionModal';
 import BookingModal from './components/BookingModal';
 import OurStorySection from './components/OurStorySection';
+import UnderstandingJourneySection from './components/UnderstandingJourneySection';
 import ContactUsSection from './components/ContactUsSection';
 import PaymentSuccess from './components/PaymentSuccess';
 import PaymentCancelled from './components/PaymentCancelled';
@@ -485,6 +486,9 @@ function App() {
 
         {/* Our Story Section */}
         <OurStorySection />
+
+        {/* We Understand Your Journey Section */}
+        <UnderstandingJourneySection onStartFrenchJourney={handleBookClass} />
 
         {/* French Language Services Section */}
         <div className="py-16 sm:py-20 bg-gray-50">
