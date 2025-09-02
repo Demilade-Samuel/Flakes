@@ -615,7 +615,7 @@ function App() {
               </div>
               <p className="text-lg text-gray-700 leading-relaxed">
                 We have a team with deep and trusted expertise of global Total Rewards (TR) strategy, philosophy, tools/processes design, policies draft, programs, training and project implementation in multiple industries across Americas, Asia Pacific, Europe, North Africa and Sub Sahara Africa.
-              </h2>
+              </p>
             </div>
 
             {/* Services Introduction */}
