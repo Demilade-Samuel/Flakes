@@ -740,7 +740,6 @@ function App() {
                   reachout@flakeservices.com
                 </a>
               </p>
-              </div>
             </div>
           </div>
         </div>
