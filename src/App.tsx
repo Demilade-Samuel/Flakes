@@ -497,89 +497,92 @@ function App() {
               <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 px-4">
                 French Language <span className="text-lime-500">Services</span>
               </h2>
-              <div className="w-24 h-1 bg-lime-500 mx-auto mb-6"></div>
               <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-3xl mx-auto px-4">
                 Choose from our comprehensive range of French language learning options, designed to meet your specific needs and schedule.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12">
               {/* Individual Classes */}
-              <div className="bg-white rounded-xl p-6 sm:p-8 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-t-4 border-lime-500">
-                <div className="text-center">
-                  <div className="bg-lime-100 p-4 rounded-full w-16 h-16 mx-auto mb-6 flex items-center justify-center">
-                    <User className="h-8 w-8 text-lime-600" />
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">Individual Sessions</h3>
+              <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden">
+                <img 
+                  src="https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
+                  alt="Individual French Language Sessions"
+                  className="rounded-t-xl object-cover h-48 w-full"
+                />
+                <div className="p-6 sm:p-8">
+                  <h3 className="text-xl font-bold text-gray-900 mb-4">Individual French Language Sessions</h3>
                   <p className="text-gray-600 mb-6 leading-relaxed">
-                    One-on-one personalized training sessions tailored to your specific language goals and needs.
+                    Our virtual individual one-on-one training sessions are tailored to meet your specific language goals and needs. Whether you're a beginner or looking to refine your skills, our experienced instructors will guide you through the process.
                   </p>
-                  <div className="text-3xl font-bold text-lime-600 mb-6">C$1</div>
                   <button
                     onClick={() => handleSelectService('individual')}
                     className="w-full bg-lime-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105"
                   >
-                    Book Individual
+                    SCHEDULE A SESSION
                   </button>
                 </div>
               </div>
 
               {/* Group Classes */}
-              <div className="bg-white rounded-xl p-6 sm:p-8 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-t-4 border-blue-500">
-                <div className="text-center">
-                  <div className="bg-blue-100 p-4 rounded-full w-16 h-16 mx-auto mb-6 flex items-center justify-center">
-                    <Users className="h-8 w-8 text-blue-600" />
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">Group Sessions</h3>
+              <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden">
+                <img 
+                  src="https://images.pexels.com/photos/3184433/pexels-photo-3184433.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
+                  alt="Group French Language Sessions"
+                  className="rounded-t-xl object-cover h-48 w-full"
+                />
+                <div className="p-6 sm:p-8">
+                  <h3 className="text-xl font-bold text-gray-900 mb-4">Group French Language Sessions</h3>
                   <p className="text-gray-600 mb-6 leading-relaxed">
-                    Interactive group sessions that foster engagement and collaborative learning.
+                    At Flake Services, we strive to provide high-quality virtual French language training sessions in a group environment that fosters interaction and engagement. Our mission is to help groups achieve fluency in French for personal and professional growth wherever you live.
                   </p>
-                  <div className="text-3xl font-bold text-blue-600 mb-6">C$200</div>
                   <button
                     onClick={() => handleSelectService('group')}
                     className="w-full bg-blue-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105"
                   >
-                    Book Group
+                    SCHEDULE A SESSION
                   </button>
                 </div>
               </div>
 
               {/* Exam Preparation */}
-              <div className="bg-white rounded-xl p-6 sm:p-8 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-t-4 border-yellow-500">
-                <div className="text-center">
-                  <div className="bg-yellow-100 p-4 rounded-full w-16 h-16 mx-auto mb-6 flex items-center justify-center">
-                    <BookOpen className="h-8 w-8 text-yellow-600" />
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">Exam Preparation</h3>
+              <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden">
+                <img 
+                  src="https://images.pexels.com/photos/3861969/pexels-photo-3861969.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
+                  alt="Exam Preparation Support"
+                  className="rounded-t-xl object-cover h-48 w-full"
+                />
+                <div className="p-6 sm:p-8">
+                  <h3 className="text-xl font-bold text-gray-900 mb-4">Exam Preparation Support</h3>
                   <p className="text-gray-600 mb-6 leading-relaxed">
-                    Specialized preparation support for French language exams and certifications.
+                    Are you planning to take or getting ready for a French language exam either for immigration or professional opportunity? Flake Services will support you in achieving your goals or dreams.
                   </p>
-                  <div className="text-3xl font-bold text-yellow-600 mb-6">C$100</div>
                   <button
                     onClick={() => handleSelectService('exam')}
                     className="w-full bg-yellow-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-yellow-600 transition-all duration-300 transform hover:scale-105"
                   >
-                    Book Exam Prep
+                    SCHEDULE A SESSION
                   </button>
                 </div>
               </div>
 
               {/* Corporate Training */}
-              <div className="bg-white rounded-xl p-6 sm:p-8 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-t-4 border-gray-600">
-                <div className="text-center">
-                  <div className="bg-gray-100 p-4 rounded-full w-16 h-16 mx-auto mb-6 flex items-center justify-center">
-                    <Building className="h-8 w-8 text-gray-600" />
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">Corporate Training</h3>
+              <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden">
+                <img 
+                  src="https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
+                  alt="Corporate French Language Services"
+                  className="rounded-t-xl object-cover h-48 w-full"
+                />
+                <div className="p-6 sm:p-8">
+                  <h3 className="text-xl font-bold text-gray-900 mb-4">Corporate French Language Services</h3>
                   <p className="text-gray-600 mb-6 leading-relaxed">
-                    Professional French language services for corporate executives and teams.
+                    Flake Services provides language services to corporate executives or team members who want to improve their French speaking competencies to support business operations.
                   </p>
-                  <div className="text-3xl font-bold text-gray-600 mb-6">Custom</div>
                   <button
                     onClick={() => handleSelectService('corporate')}
-                    className="w-full bg-gray-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-700 transition-all duration-300 transform hover:scale-105"
+                    className="w-full bg-gray-800 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-900 transition-all duration-300 transform hover:scale-105"
                   >
-                    Request Quote
+                    TELL US YOUR NEEDS
                   </button>
                 </div>
               </div>
@@ -733,14 +736,6 @@ function App() {
               </h3>
               <p className="text-lg text-gray-600">
                 Contact us for a free TR Audit/Analysis:{' '}
-                <a
-                  href="mailto:reachout@flakeservices.com"
-                  className="text-blue-600 hover:text-blue-700 underline font-semibold"
-                >
-                  reachout@flakeservices.com
-                </a>
-              </p>
-            </div>
           </div>
         </div>
 
