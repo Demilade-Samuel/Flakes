@@ -380,7 +380,10 @@ function App() {
               ) : (
                 <div className="border-t border-gray-200 pt-4 space-y-2">
                   <button
-                      setIsAboutPageOpen(true);
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      setAuthModalMode('signin');
+                      setIsAuthModalOpen(true);
                     }}
                     className="block w-full text-left text-gray-700 hover:text-lime-600 font-medium py-2 transition-colors"
                   >
