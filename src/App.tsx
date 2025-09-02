@@ -457,24 +457,28 @@ function App() {
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center px-4">
-                  <button
-                    onClick={() => {
-                      setAuthModalMode('signin');
-                      setIsAuthModalOpen(true);
-                    }}
-                    className="bg-white text-gray-800 font-bold px-8 py-4 rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg text-lg border border-gray-300"
-                  >
-                    Sign In
-                  </button>
-                  <button
-                    onClick={() => {
-                      setAuthModalMode('signup');
-                      setIsAuthModalOpen(true);
-                    }}
-                    className="bg-lime-500 text-white font-bold px-8 py-4 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 shadow-lg text-lg"
-                  >
-                    Sign Up Free
-                  </button>
+                  {!user && (
+                    <>
+                      <button
+                        onClick={() => {
+                          setAuthModalMode('signin');
+                          setIsAuthModalOpen(true);
+                        }}
+                        className="bg-white text-gray-800 font-bold px-8 py-4 rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg text-lg border border-gray-300"
+                      >
+                        Sign In
+                      </button>
+                      <button
+                        onClick={() => {
+                          setAuthModalMode('signup');
+                          setIsAuthModalOpen(true);
+                        }}
+                        className="bg-lime-500 text-white font-bold px-8 py-4 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 shadow-lg text-lg"
+                      >
+                        Sign Up Free
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
