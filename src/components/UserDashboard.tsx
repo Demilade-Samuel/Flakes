@@ -9,11 +9,12 @@ interface UserDashboardProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenServiceSelection: () => void;
+  initialTab?: 'profile' | 'bookings';
 }
 
-const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenServiceSelection }) => {
+const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenServiceSelection, initialTab = 'profile' }) => {
   const { user, bookings, signOut, updateProfile } = useUser();
-  const [activeTab, setActiveTab] = useState<'profile' | 'bookings'>('profile');
+  const [activeTab, setActiveTab] = useState<'profile' | 'bookings'>(initialTab);
   const [isEditing, setIsEditing] = useState(false);
   const [isRescheduleModalOpen, setIsRescheduleModalOpen] = useState(false);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
@@ -27,6 +28,11 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
     province: user?.province || '',
     country: user?.country || ''
   });
+
+  // Update active tab when initialTab prop changes
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
 
   // Initialize sign out operation
   const signOutOperation = useAsyncOperation(async () => {

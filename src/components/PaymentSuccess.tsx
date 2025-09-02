@@ -3,7 +3,7 @@ import { CheckCircle, Calendar, Mail, ArrowLeft, Home } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
 
 const PaymentSuccess: React.FC = () => {
-  const { user, refreshAdminData } = useUser();
+  const { user } = useUser();
   const [sessionId, setSessionId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -12,21 +12,17 @@ const PaymentSuccess: React.FC = () => {
     const sessionIdParam = urlParams.get('session_id');
     setSessionId(sessionIdParam);
 
-    // Refresh user data to show the new booking
-    if (user) {
-      // Small delay to ensure webhook has processed
-      setTimeout(() => {
-        window.location.reload();
-      }, 2000);
-    }
-  }, [user, refreshAdminData]);
+  }, []);
 
   const handleGoHome = () => {
     window.location.href = '/';
   };
 
   const handleViewBookings = () => {
-    window.location.href = '/?tab=bookings';
+    // Navigate to home page with bookings tab parameter
+    const url = new URL(window.location.origin);
+    url.searchParams.set('tab', 'bookings');
+    window.location.href = url.toString();
   };
 
   return (
