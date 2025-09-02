@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, Users, BookOpen, Building, ChevronDown, Menu, X, User, Shield } from 'lucide-react';
+import { Calendar, Users, BookOpen, Building, ChevronDown, Menu, X, User, Shield, ClipboardList } from 'lucide-react';
 import { useUser } from './contexts/UserContext';
 import AuthModal from './components/AuthModal';
 import UserDashboard from './components/UserDashboard';
@@ -591,63 +591,156 @@ function App() {
         <div id="tr-services-section" className="py-16 sm:py-20 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12 sm:mb-16">
-              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 px-4">
-                Total Rewards <span className="text-blue-600">Consulting</span>
+              <div className="flex items-center justify-center mb-4">
+                <div className="text-lime-500 mr-3">
+                  <svg className="h-8 w-8" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L13.09 8.26L20 9L13.09 9.74L12 16L10.91 9.74L4 9L10.91 8.26L12 2Z"/>
+                    <path d="M19 15L20.09 18.26L24 19L20.09 19.74L19 23L17.91 19.74L14 19L17.91 18.26L19 15Z"/>
+                    <path d="M5 15L6.09 18.26L10 19L6.09 19.74L5 23L3.91 19.74L0 19L3.91 18.26L5 15Z"/>
+                  </svg>
+                </div>
+                <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900">
+                  Total Rewards (TR) <span className="text-blue-500 border-b-4 border-blue-500">Consulting Services</span>
+                </h2>
+              </div>
+            </div>
+
+            {/* Our Expertise Section */}
+            <div className="border-l-4 border-blue-500 bg-blue-50 pl-8 p-6 mb-12 rounded-r-lg">
+              <div className="flex items-center mb-4">
+                <div className="bg-blue-500 text-white p-3 rounded-lg mr-4">
+                  <ClipboardList className="h-6 w-6" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900">Our Expertise</h3>
+              </div>
+              <p className="text-lg text-gray-700 leading-relaxed">
+                We have a team with deep and trusted expertise of global Total Rewards (TR) strategy, philosophy, tools/processes design, policies draft, programs, training and project implementation in multiple industries across Americas, Asia Pacific, Europe, North Africa and Sub Sahara Africa.
               </h2>
-              <div className="w-24 h-1 bg-blue-600 mx-auto mb-6"></div>
-              <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-4xl mx-auto leading-relaxed px-4">
-                Comprehensive Total Rewards consulting services to help businesses of all sizes optimize their workforce engagement, compensation strategies, and employee benefits programs.
+            </div>
+
+            {/* Services Introduction */}
+            <div className="text-center mb-12">
+              <p className="text-xl font-semibold text-gray-900">
+                See below the TR consulting services that we provide:
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {/* Compensation Strategy */}
-              <div className="bg-blue-50 rounded-xl p-6 sm:p-8 border border-blue-200 hover:shadow-lg transition-all duration-300">
-                <div className="text-center">
-                  <div className="bg-blue-500 text-white p-4 rounded-lg mb-6 inline-block">
-                    <Calendar className="h-8 w-8" />
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">Compensation Strategy</h3>
-                  <p className="text-gray-600 leading-relaxed">
-                    Develop competitive compensation frameworks that attract and retain top talent while aligning with your business objectives.
-                  </p>
-                </div>
+            {/* TR Services Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+              {/* Service Item 1 */}
+              <div className="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+                <h3 className="text-lg font-bold text-gray-900">
+                  Total Rewards Strategy and Philosophy Development and Implementation
+                </h3>
               </div>
 
-              {/* Benefits Design */}
-              <div className="bg-green-50 rounded-xl p-6 sm:p-8 border border-green-200 hover:shadow-lg transition-all duration-300">
-                <div className="text-center">
-                  <div className="bg-green-500 text-white p-4 rounded-lg mb-6 inline-block">
-                    <Users className="h-8 w-8" />
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">Benefits Design</h3>
-                  <p className="text-gray-600 leading-relaxed">
-                    Create comprehensive benefits packages that support employee wellbeing and enhance your total rewards offering.
-                  </p>
-                </div>
+              {/* Service Item 2 */}
+              <div className="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+                <h3 className="text-lg font-bold text-gray-900">
+                  Job Architecture/Structure Design and Implementation
+                </h3>
               </div>
 
-              {/* Workforce Engagement */}
-              <div className="bg-purple-50 rounded-xl p-6 sm:p-8 border border-purple-200 hover:shadow-lg transition-all duration-300">
-                <div className="text-center">
-                  <div className="bg-purple-500 text-white p-4 rounded-lg mb-6 inline-block">
-                    <BookOpen className="h-8 w-8" />
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">Workforce Engagement</h3>
-                  <p className="text-gray-600 leading-relaxed">
-                    Implement strategies to boost employee motivation, satisfaction, and overall organizational performance.
-                  </p>
-                </div>
+              {/* Service Item 3 */}
+              <div className="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+                <h3 className="text-lg font-bold text-gray-900">
+                  Compensation Survey
+                </h3>
+              </div>
+
+              {/* Service Item 4 */}
+              <div className="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+                <h3 className="text-lg font-bold text-gray-900">
+                  Pay Structure Development
+                </h3>
+              </div>
+
+              {/* Service Item 5 */}
+              <div className="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+                <h3 className="text-lg font-bold text-gray-900">
+                  Annual Incentive Compensation Design and Implementation
+                </h3>
+              </div>
+
+              {/* Service Item 6 */}
+              <div className="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+                <h3 className="text-lg font-bold text-gray-900">
+                  Sales Incentive Compensation Design and Implementation
+                </h3>
+              </div>
+
+              {/* Service Item 7 */}
+              <div className="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+                <h3 className="text-lg font-bold text-gray-900">
+                  Comp 101 training for HRD/HRM/HRBPs and People Leaders
+                </h3>
+              </div>
+
+              {/* Service Item 8 */}
+              <div className="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+                <h3 className="text-lg font-bold text-gray-900">
+                  Benefits Survey
+                </h3>
+              </div>
+
+              {/* Service Item 9 */}
+              <div className="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+                <h3 className="text-lg font-bold text-gray-900">
+                  Benefits Plan Design and Implementation
+                </h3>
+              </div>
+
+              {/* Service Item 10 */}
+              <div className="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+                <h3 className="text-lg font-bold text-gray-900">
+                  Benefits Strategy Development and Implementation
+                </h3>
+              </div>
+
+              {/* Service Item 11 */}
+              <div className="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+                <h3 className="text-lg font-bold text-gray-900">
+                  Performance Development System
+                </h3>
+              </div>
+
+              {/* Service Item 12 */}
+              <div className="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+                <h3 className="text-lg font-bold text-gray-900">
+                  Pay Equity Exercise (Quebec & Ontario)
+                </h3>
+              </div>
+
+              {/* Service Item 13 */}
+              <div className="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+                <h3 className="text-lg font-bold text-gray-900">
+                  Total Rewards Policy Design and Guidance
+                </h3>
+              </div>
+
+              {/* Service Item 14 */}
+              <div className="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+                <h3 className="text-lg font-bold text-gray-900">
+                  Reward and Recognition Programs Design and Implementation
+                </h3>
               </div>
             </div>
 
-            <div className="text-center mt-12">
-              <a
-                href="mailto:reachout@flakeservices.com"
-                className="inline-block bg-blue-600 text-white font-bold px-8 py-4 rounded-lg hover:bg-blue-700 transition-all duration-300 transform hover:scale-105 shadow-lg"
-              >
-                Get TR Consulting Quote
-              </a>
+            {/* Call to Action */}
+            <div className="text-center">
+              <h3 className="text-2xl font-bold text-gray-900 mb-4">
+                Ready to optimize/simplify/transform your Total Rewards?
+              </h3>
+              <p className="text-lg text-gray-600">
+                Contact us for a free TR Audit/Analysis:{' '}
+                <a
+                  href="mailto:reachout@flakeservices.com"
+                  className="text-blue-600 hover:text-blue-700 underline font-semibold"
+                >
+                  reachout@flakeservices.com
+                </a>
+              </p>
+              </div>
             </div>
           </div>
         </div>
