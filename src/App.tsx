@@ -210,7 +210,7 @@ function App() {
                       }}
                       className="w-full text-left px-4 py-3 hover:bg-lime-50 transition-colors"
                     >
-                      <div className="font-medium text-gray-900">Total Rewards (TR) Consulting Services</div>
+                      <div className="font-bold text-gray-900">French Language Services</div>
                       <div className="text-sm text-gray-500">Individual, group, exam prep & corporate classes</div>
                     </button>
                   </div>
