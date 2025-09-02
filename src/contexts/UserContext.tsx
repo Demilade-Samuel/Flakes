@@ -217,19 +217,38 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           .select('id, first_name, last_name, phone_number')
           .in('id', userIds);
 
+        // Fetch emails using the secure Edge Function
         let emailsMap = new Map();
         
         try {
-          const { data: adminUsersData } = await supabase.auth.admin.listUsers();
-          if (adminUsersData?.users) {
-            adminUsersData.users.forEach(user => {
-              if (userIds.includes(user.id)) {
-                emailsMap.set(user.id, user.email);
+          const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+          const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+          
+          if (supabaseUrl && anonKey) {
+            const { data: { session } } = await supabase.auth.getSession();
+            
+            if (session?.access_token) {
+              const response = await fetch(`${supabaseUrl}/functions/v1/fetch-user-emails`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${session.access_token}`,
+                },
+                body: JSON.stringify({ userIds })
+              });
+
+              if (response.ok) {
+                const { emails } = await response.json();
+                Object.entries(emails).forEach(([userId, email]) => {
+                  emailsMap.set(userId, email);
+                });
+              } else {
+                console.error('Failed to fetch user emails:', await response.text());
               }
-            });
+            }
           }
-        } catch (adminApiError) {
-          console.log('Admin API failed, emails will show as unavailable');
+        } catch (emailFetchError) {
+          console.error('Error fetching user emails:', emailFetchError);
         }
         
         const profilesMap = new Map();
