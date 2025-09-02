@@ -12,10 +12,12 @@ import ContactUsSection from './components/ContactUsSection';
 import PaymentSuccess from './components/PaymentSuccess';
 import PaymentCancelled from './components/PaymentCancelled';
 import Footer from './components/Footer';
+import AboutPage from './components/AboutPage';
 
 function App() {
   const { user, isAdmin, isLoading } = useUser();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isAboutPageOpen, setIsAboutPageOpen] = useState(false);
   const [isUserDashboardOpen, setIsUserDashboardOpen] = useState(false);
   const [isAdminDashboardOpen, setIsAdminDashboardOpen] = useState(false);
   const [isServiceSelectionOpen, setIsServiceSelectionOpen] = useState(false);
@@ -169,10 +171,7 @@ function App() {
               
               <button
                 onClick={() => {
-                  const ourStorySection = document.getElementById('our-story-section');
-                  if (ourStorySection) {
-                    ourStorySection.scrollIntoView({ behavior: 'smooth' });
-                  }
+                  setIsAboutPageOpen(true);
                 }}
                 className="text-gray-700 hover:text-lime-600 font-medium transition-colors"
               >
@@ -381,10 +380,7 @@ function App() {
               ) : (
                 <div className="border-t border-gray-200 pt-4 space-y-2">
                   <button
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      setAuthModalMode('signin');
-                      setIsAuthModalOpen(true);
+                      setIsAboutPageOpen(true);
                     }}
                     className="block w-full text-left text-gray-700 hover:text-lime-600 font-medium py-2 transition-colors"
                   >
@@ -776,6 +772,11 @@ function App() {
         isOpen={isBookingModalOpen}
         onClose={() => setIsBookingModalOpen(false)}
         serviceType={selectedServiceType}
+      />
+
+      <AboutPage
+        isOpen={isAboutPageOpen}
+        onClose={() => setIsAboutPageOpen(false)}
       />
     </div>
   );
