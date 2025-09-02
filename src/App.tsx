@@ -198,7 +198,7 @@ function App() {
                       className="w-full text-left px-4 py-3 hover:bg-lime-50 transition-colors"
                     >
                       <div className="font-medium text-gray-900">French Language Services</div>
-                      <div className="text-sm text-gray-500">Individual, group, exam, and corporate</div>
+                      <div className="text-sm text-gray-500">Consulting for workforce engagement</div>
                     </button>
                     <button
                       onClick={() => {
@@ -211,7 +211,7 @@ function App() {
                       className="w-full text-left px-4 py-3 hover:bg-lime-50 transition-colors"
                     >
                       <div className="font-bold text-gray-900">French Language Services</div>
-                      <div className="text-sm text-gray-500">Individual, group, exam prep & corporate classes</div>
+                      <div className="text-sm text-gray-500">individual, group exam prep and corporate classes</div>
                     </button>
                   </div>
                 )}
