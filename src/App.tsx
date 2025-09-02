@@ -15,6 +15,7 @@ function App() {
   const { user, isAdmin, isLoading } = useUser();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isUserDashboardOpen, setIsUserDashboardOpen] = useState(false);
+  const [isAdminDashboardOpen, setIsAdminDashboardOpen] = useState(false);
   const [isServiceSelectionOpen, setIsServiceSelectionOpen] = useState(false);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [isAboutPageOpen, setIsAboutPageOpen] = useState(false);
@@ -261,6 +262,51 @@ function App() {
               </button>
             </div>
 
+            {/* User Actions */}
+            <div className="hidden md:flex items-center space-x-4">
+              {user ? (
+                <div className="flex items-center space-x-3">
+                  {isAdmin && (
+                    <button
+                      onClick={() => setIsAdminDashboardOpen(true)}
+                      className="flex items-center bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors"
+                    >
+                      <Shield className="h-4 w-4 mr-2" />
+                      Admin
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setIsUserDashboardOpen(true)}
+                    className="flex items-center bg-lime-500 text-white px-4 py-2 rounded-lg hover:bg-lime-600 transition-colors"
+                  >
+                    <User className="h-4 w-4 mr-2" />
+                    My Account
+                  </button>
+                  <button
+                    onClick={handleBookClass}
+                    className="bg-blue-500 text-white font-bold px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
+                  >
+                    Book a French Class
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center space-x-3">
+                  <button
+                    onClick={handleSignIn}
+                    className="bg-gray-500 text-white font-medium px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors"
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    onClick={handleBookClass}
+                    className="bg-lime-500 text-white font-bold px-4 py-2 rounded-lg hover:bg-lime-600 transition-colors"
+                  >
+                    Get Started
+                  </button>
+                </div>
+              )}
+            </div>
+
             {/* Mobile Menu Button */}
             <div className="md:hidden">
               <button
@@ -272,31 +318,8 @@ function App() {
                 }}
                 className="text-gray-700 hover:text-lime-600 transition-colors"
               >
-
-            {/* Services Dropdown */}
-            <div className="relative group">
-              <button className="flex items-center text-white hover:text-lime-300 transition-colors font-medium">
-                Services
-                <ChevronDown className="h-4 w-4 ml-1" />
+                <Menu className="h-6 w-6" />
               </button>
-              
-              {/* Dropdown Menu */}
-              <div className="absolute top-full left-0 mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
-                <button
-                  onClick={handleExploreTRServices}
-                  className="w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors"
-                >
-                  <div className="font-medium text-gray-900">Total Rewards (TR) Consulting Services</div>
-                  <div className="text-sm text-gray-600">Comprehensive HR consulting for businesses</div>
-                </button>
-                <button
-                  onClick={handleFrenchServicesScroll}
-                  className="w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors"
-                >
-                  <div className="font-medium text-gray-900">French Language Services</div>
-                  <div className="text-sm text-gray-600">Virtual French classes for individuals and groups</div>
-                </button>
-              </div>
             </div>
           </div>
         </div>
