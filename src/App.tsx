@@ -190,22 +190,15 @@ function App() {
                     <button
                       onClick={() => {
                         setIsServicesDropdownOpen(false);
-                        handleBookClass();
+                        const frenchSection = document.getElementById('french-services-section');
+                        if (frenchSection) {
+                          frenchSection.scrollIntoView({ behavior: 'smooth' });
+                        }
                       }}
                       className="w-full text-left px-4 py-3 hover:bg-lime-50 transition-colors"
                     >
-                      <div className="font-medium text-gray-900">French Language Classes</div>
-                      <div className="text-sm text-gray-500">Individual, group, and exam prep</div>
-                    </button>
-                    <button
-                      onClick={() => {
-                        setIsServicesDropdownOpen(false);
-                        handleCorporateRequest();
-                      }}
-                      className="w-full text-left px-4 py-3 hover:bg-lime-50 transition-colors"
-                    >
-                      <div className="font-medium text-gray-900">Corporate Training</div>
-                      <div className="text-sm text-gray-500">Professional team training</div>
+                      <div className="font-medium text-gray-900">French Language Services</div>
+                      <div className="text-sm text-gray-500">Individual, group, exam, and corporate</div>
                     </button>
                     <button
                       onClick={() => {
@@ -492,7 +485,7 @@ function App() {
         <UnderstandingJourneySection onStartFrenchJourney={handleBookClass} />
 
         {/* French Language Services Section */}
-        <div className="py-16 sm:py-20 bg-gray-50">
+        <div id="french-services-section" className="py-16 sm:py-20 bg-gray-50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12 sm:mb-16">
               <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 px-4">
