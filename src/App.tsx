@@ -146,18 +146,22 @@ function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
-            <div className="flex items-center">
+            <button
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="flex items-center hover:opacity-80 transition-opacity"
+            >
               <img 
                 src="/flakes_logo-removebg-preview.png" 
                 alt="Flakeservices Logo" 
                 className="h-10 w-auto mr-3"
               />
               <span className="text-xl font-bold text-gray-900">Flakeservices</span>
-            </div>
+            </button>
 
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-8">
               <button
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                 className="text-gray-700 hover:text-lime-600 font-medium transition-colors"
               >
                 Home
