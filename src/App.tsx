@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BookOpen, User, Shield, Instagram, Users, Calendar, Building, Mail, Phone, Clock, Menu, X } from 'lucide-react';
+import { BookOpen, User, Shield, Instagram, Users, Calendar, Building, Mail, Phone, Clock, Menu, X, ChevronDown } from 'lucide-react';
 import { useUser } from './contexts/UserContext';
 import AuthModal from './components/AuthModal';
 import UserDashboard from './components/UserDashboard';
@@ -22,6 +22,7 @@ function App() {
   const [selectedServiceType, setSelectedServiceType] = useState<'individual' | 'group' | 'exam' | 'corporate'>('individual');
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup'>('signin');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isServicesDropdownOpen, setIsServicesDropdownOpen] = useState(false);
 
   // Check URL for payment status
   useEffect(() => {
@@ -76,6 +77,8 @@ function App() {
   const handleExploreTRServices = () => {
     // Close any open modals/pages first
     setIsAboutPageOpen(false);
+    setIsMobileMenuOpen(false);
+    setIsServicesDropdownOpen(false);
     
     // Small delay to ensure page transition
     setTimeout(() => {
@@ -121,6 +124,7 @@ function App() {
     setIsServiceSelectionOpen(false);
     setIsBookingModalOpen(false);
     setIsMobileMenuOpen(false);
+    setIsServicesDropdownOpen(false);
     
     // Small delay to ensure page transition, then scroll to services
     setTimeout(() => {
@@ -205,12 +209,45 @@ function App() {
               >
                 Home
               </button>
-              <button
-                onClick={handleServicesScroll}
-                className="text-gray-700 hover:text-lime-600 font-medium transition-colors"
+              
+              {/* Services Dropdown */}
+              <div 
+                className="relative"
+                onMouseEnter={() => setIsServicesDropdownOpen(true)}
+                onMouseLeave={() => setIsServicesDropdownOpen(false)}
               >
-                Services
-              </button>
+                <button
+                  className="flex items-center text-gray-700 hover:text-lime-600 font-medium transition-colors"
+                >
+                  Services
+                  <ChevronDown className="h-4 w-4 ml-1" />
+                </button>
+                
+                {/* Dropdown Menu */}
+                {isServicesDropdownOpen && (
+                  <div className="absolute top-full left-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
+                    <button
+                      onClick={handleExploreTRServices}
+                      className="w-full text-left px-4 py-3 text-gray-700 hover:bg-lime-50 hover:text-lime-600 transition-colors"
+                    >
+                      <div>
+                        <div className="font-medium">Total Rewards (TR) Consulting Services</div>
+                        <div className="text-sm text-gray-500">HR consulting for workforce engagement</div>
+                      </div>
+                    </button>
+                    <button
+                      onClick={handleServicesScroll}
+                      className="w-full text-left px-4 py-3 text-gray-700 hover:bg-lime-50 hover:text-lime-600 transition-colors"
+                    >
+                      <div>
+                        <div className="font-medium">French Language Services</div>
+                        <div className="text-sm text-gray-500">Individual, group, exam prep & corporate classes</div>
+                      </div>
+                    </button>
+                  </div>
+                )}
+              </div>
+              
               <button
                 onClick={() => setIsAboutPageOpen(true)}
                 className="text-gray-700 hover:text-lime-600 font-medium transition-colors"
@@ -333,16 +370,37 @@ function App() {
                   >
                     Home
                   </button>
-                  <button
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      handleServicesScroll();
-                    }}
-                    className="w-full text-left text-lg font-medium text-gray-700 hover:text-lime-600 transition-colors py-3 border-b border-gray-200"
-                  >
-                    Services
-                  </button>
+                  
+                  {/* Services Expandable Section */}
+                  <details className="w-full border-b border-gray-200">
+                    <summary className="w-full text-left text-lg font-medium text-gray-700 hover:text-lime-600 transition-colors py-3 cursor-pointer flex items-center justify-between">
+                      Services
+                      <ChevronDown className="h-4 w-4" />
+                    </summary>
+                    <div className="pl-4 pb-3 space-y-2">
+                      <button
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleExploreTRServices();
+                        }}
+                        className="w-full text-left text-base font-medium text-gray-600 hover:text-lime-600 transition-colors py-2"
+                      >
+                        Total Rewards (TR) Consulting Services
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleServicesScroll();
+                        }}
+                        className="w-full text-left text-base font-medium text-gray-600 hover:text-lime-600 transition-colors py-2"
+                      >
+                        French Language Services
+                      </button>
+                    </div>
+                  </details>
+                  
                   <button
                     onClick={(e) => {
                       e.preventDefault();
