@@ -48,6 +48,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
 
   // Initialize Stripe checkout operation
   const stripeCheckoutOperation = useAsyncOperation(async () => {
+    console.log('stripeCheckoutOperation: Starting checkout');
     if (!user) {
       throw new Error('User not authenticated');
     }
@@ -63,13 +64,15 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
 
     const { checkoutUrl } = await createCheckoutSession(checkoutData);
     
+    console.log('stripeCheckoutOperation: Checkout session created, redirecting');
     // Redirect to Stripe Checkout
     window.location.href = checkoutUrl;
     
     return { success: true };
-  });
+  }, { timeout: 15000 });
 
   const corporateRequestOperation = useAsyncOperation(async (corporateInfo: any) => {
+    console.log('corporateRequestOperation: Submitting request');
     const { error } = await supabase
       .from('corporate_requests')
       .insert({
@@ -84,10 +87,12 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
       });
 
     if (error) {
+      console.error('corporateRequestOperation: Database error:', error);
       throw new Error('Failed to submit your request. Please try again.');
     }
+    console.log('corporateRequestOperation: Request submitted successfully');
     return true;
-  });
+  }, { timeout: 10000 });
 
   // Show toast on error for Stripe checkout
   React.useEffect(() => {

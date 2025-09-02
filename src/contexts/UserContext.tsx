@@ -78,14 +78,17 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     operationKey: string,
     operation: () => Promise<any>
   ): Promise<any> => {
+    // Don't block operations, just log if duplicate
     if (loadingOperationsRef.current.has(operationKey)) {
-      console.log(`Operation ${operationKey} already in progress, skipping`);
-      return null;
+      console.log(`Operation ${operationKey} already in progress, allowing duplicate`);
     }
 
     loadingOperationsRef.current.add(operationKey);
     try {
       return await operation();
+    } catch (error) {
+      console.error(`Operation ${operationKey} failed:`, error);
+      throw error; // Re-throw to maintain error handling
     } finally {
       loadingOperationsRef.current.delete(operationKey);
     }
@@ -418,120 +421,139 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, [loadUserProfile, setUserDebounced, setLoadingDebounced]);
 
   const signIn = useCallback(async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
-    return withOperationLock('signIn', async () => {
-      console.log('Starting sign in process for:', email);
-      
-      try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email,
-          password
-        });
+    console.log('Starting sign in process for:', email);
+    
+    try {
+      // Set a timeout for sign in
+      const signInPromise = supabase.auth.signInWithPassword({
+        email,
+        password
+      });
 
-        if (error) {
-          if (error.message.includes('Invalid login credentials')) {
-            return { success: false, error: 'Invalid email or password. Please check your credentials and try again.' };
-          } else if (error.message.includes('Email not confirmed')) {
-            return { success: false, error: 'Please check your email and click the confirmation link before signing in.' };
-          } else {
-            return { success: false, error: error.message };
-          }
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error('Sign in timed out. Please try again.')), 15000);
+      });
+
+      const { data, error } = await Promise.race([signInPromise, timeoutPromise]);
+
+      if (error) {
+        console.error('Supabase auth signin error:', error);
+        if (error.message.includes('Invalid login credentials')) {
+          return { success: false, error: 'Invalid email or password. Please check your credentials and try again.' };
+        } else if (error.message.includes('Email not confirmed')) {
+          return { success: false, error: 'Please check your email and click the confirmation link before signing in.' };
+        } else {
+          return { success: false, error: error.message };
         }
-
-        if (data.user) {
-          // Don't manually load profile here - let auth state change handle it
-          return { success: true };
-        }
-
-        return { success: false, error: 'Sign in failed. Please try again.' };
-      } catch (error) {
-        console.error('Unexpected sign in error:', error);
-        return { success: false, error: 'An unexpected error occurred. Please try again.' };
       }
-    });
+
+      if (data.user) {
+        return { success: true };
+      }
+
+      return { success: false, error: 'Sign in failed. Please try again.' };
+    } catch (error) {
+      console.error('Unexpected sign in error:', error);
+      return { success: false, error: 'An unexpected error occurred. Please try again.' };
+    }
   }, [withOperationLock]);
 
   const signUp = useCallback(async (userData: Omit<User, 'id' | 'createdAt'> & { password: string }): Promise<SignUpResult> => {
-    return withOperationLock('signUp', async () => {
-      console.log('Starting sign up process for:', userData.email);
-      
-      try {
-        const { data, error } = await supabase.auth.signUp({
-          email: userData.email,
-          password: userData.password,
-          options: {
-            data: {
+    console.log('Starting sign up process for:', userData.email);
+    
+    try {
+      // Set a timeout for the entire sign up process
+      const signUpPromise = supabase.auth.signUp({
+        email: userData.email,
+        password: userData.password,
+        options: {
+          data: {
+            first_name: userData.firstName,
+            last_name: userData.lastName,
+            phone_number: userData.phoneNumber,
+            city: userData.city,
+            province: userData.province,
+            country: userData.country
+          }
+        }
+      });
+
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error('Sign up timed out. Please try again.')), 15000);
+      });
+
+      const { data, error } = await Promise.race([signUpPromise, timeoutPromise]);
+
+      if (error) {
+        console.error('Supabase auth signup error:', error);
+        return { success: false, error: error.message };
+      }
+
+      // Create profile entry with timeout
+      if (data.user) {
+        try {
+          const profilePromise = supabase
+            .from('profiles')
+            .insert({
+              id: data.user.id,
               first_name: userData.firstName,
               last_name: userData.lastName,
               phone_number: userData.phoneNumber,
               city: userData.city,
               province: userData.province,
-              country: userData.country
-            }
-          }
-        });
+              country: userData.country,
+              is_admin: false
+            });
 
-        if (error) {
-          return { success: false, error: error.message };
+          const profileTimeoutPromise = new Promise<never>((_, reject) => {
+            setTimeout(() => reject(new Error('Profile creation timed out')), 10000);
+          });
+
+          await Promise.race([profilePromise, profileTimeoutPromise]);
+          console.log('Profile created successfully');
+        } catch (profileError) {
+          console.error('Profile creation error:', profileError);
+          // Don't fail the entire signup for profile creation issues
+          // The auth state listener will handle profile loading
         }
-
-        // Create profile entry
-        if (data.user) {
-          try {
-            const { error: profileError } = await supabase
-              .from('profiles')
-              .insert({
-                id: data.user.id,
-                first_name: userData.firstName,
-                last_name: userData.lastName,
-                phone_number: userData.phoneNumber,
-                city: userData.city,
-                province: userData.province,
-                country: userData.country,
-                is_admin: false
-              });
-
-            if (profileError) {
-              console.error('Profile creation error:', profileError.message);
-            }
-          } catch (profileCreateError) {
-            console.error('Unexpected profile creation error:', profileCreateError);
-          }
-        }
-
-        if (data.user && !data.session) {
-          return { success: true, requiresEmailVerification: true };
-        }
-
-        if (data.user && data.session) {
-          // Don't manually load profile here - let auth state change handle it
-          return { success: true, requiresEmailVerification: false };
-        }
-
-        return { success: false, error: 'Account creation failed. Please try again.' };
-      } catch (error) {
-        console.error('Unexpected sign up error:', error);
-        return { success: false, error: 'An unexpected error occurred. Please try again.' };
       }
-    });
+
+      if (data.user && !data.session) {
+        return { success: true, requiresEmailVerification: true };
+      }
+
+      if (data.user && data.session) {
+        return { success: true, requiresEmailVerification: false };
+      }
+
+      return { success: false, error: 'Account creation failed. Please try again.' };
+    } catch (error) {
+      console.error('Unexpected sign up error:', error);
+      return { success: false, error: 'An unexpected error occurred. Please try again.' };
+    }
   }, [withOperationLock]);
 
   const signOut = useCallback(async (): Promise<void> => {
-    return withOperationLock('signOut', async () => {
-      console.log('Starting sign out process...');
-      try {
-        await supabase.auth.signOut();
-        // Don't manually clear state here - let auth state change handle it
-      } catch (error) {
-        console.error('Error signing out:', error);
-        // Force clear state on error
-        setUserDebounced(null);
-        setBookings([]);
-        setAllBookings([]);
-        setCorporateRequests([]);
-        setAvailableSlots([]);
-        setLoadingDebounced(false);
-      }
-    });
+    console.log('Starting sign out process...');
+    try {
+      // Set a timeout for sign out
+      const signOutPromise = supabase.auth.signOut();
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error('Sign out timed out')), 10000);
+      });
+
+      await Promise.race([signOutPromise, timeoutPromise]);
+      console.log('Sign out completed successfully');
+    } catch (error) {
+      console.error('Error signing out:', error);
+      // Force clear state on error or timeout
+      setUserDebounced(null);
+      setBookings([]);
+      setAllBookings([]);
+      setCorporateRequests([]);
+      setAvailableSlots([]);
+      setLoadingDebounced(false);
+    }
   }, [withOperationLock, setUserDebounced, setLoadingDebounced]);
 
   const updateProfile = useCallback(async (updatedData: Partial<User>): Promise<{ success: boolean; error?: string }> => {

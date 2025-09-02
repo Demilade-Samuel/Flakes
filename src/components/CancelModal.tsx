@@ -15,12 +15,14 @@ const CancelModal: React.FC<CancelModalProps> = ({ isOpen, onClose, booking }) =
 
   // Initialize cancel booking operation
   const cancelBookingOperation = useAsyncOperation(async (bookingId: string) => {
+    console.log('cancelBookingOperation: Starting cancellation');
     const result = await cancelBooking(bookingId);
     if (!result.success) {
       throw new Error(result.error || 'Cancellation failed');
     }
+    console.log('cancelBookingOperation: Cancellation completed');
     return result;
-  });
+  }, { timeout: 10000 });
 
   const getServiceTitle = (serviceType: string) => {
     switch (serviceType) {

@@ -30,9 +30,11 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
 
   // Initialize sign out operation
   const signOutOperation = useAsyncOperation(async () => {
+    console.log('signOutOperation: Starting sign out');
     await signOut();
+    console.log('signOutOperation: Sign out completed');
     return true;
-  });
+  }, { timeout: 10000 });
 
   const handleSaveProfile = () => {
     updateProfile(editData).then((result) => {
@@ -64,16 +66,22 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
       event.stopPropagation();
     }
     
+    console.log('handleSignOut: Starting sign out process');
+    
     try {
       const result = await signOutOperation.run();
       
+      console.log('handleSignOut: Sign out result:', result);
+      
       if (result) {
         // Close modal immediately after successful sign out
+        console.log('handleSignOut: Closing dashboard');
         onClose();
       }
     } catch (error) {
       console.error('Error signing out:', error);
       // Close modal even on error to prevent stuck state
+      console.log('handleSignOut: Closing dashboard due to error');
       onClose();
     }
   };

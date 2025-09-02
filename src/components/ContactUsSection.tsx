@@ -20,6 +20,7 @@ const ContactUsSection: React.FC = () => {
 
   // Simulate form submission (you can integrate with your backend later)
   const submitContactForm = useAsyncOperation(async (data: ContactFormData) => {
+    console.log('submitContactForm: Submitting contact form');
     // Simulate API call delay
     await new Promise(resolve => setTimeout(resolve, 1500));
     
@@ -27,8 +28,9 @@ const ContactUsSection: React.FC = () => {
     // In a real implementation, you would send this to your backend
     console.log('Contact form submitted:', data);
     
+    console.log('submitContactForm: Form submitted successfully');
     return { success: true };
-  });
+  }, { timeout: 10000 });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

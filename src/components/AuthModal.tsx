@@ -19,36 +19,64 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
   
   // Initialize async operations
   const signInOperation = useAsyncOperation(async (email: string, password: string) => {
+    console.log('signInOperation: Starting sign in');
     const result = await signIn(email, password);
+    console.log('signInOperation: Sign in result:', result);
     if (!result.success) {
       throw new Error(result.error || 'Sign in failed');
     }
     return result;
-  });
+  }, { timeout: 15000 });
   
   // Wrapper for signUpOperation that handles validation
   const signUpWithValidation = async (userData: any) => {
+    console.log('signUpWithValidation: Starting validation');
+    
     // Basic validation checks - handled here so errors show in UI
+    if (!userData.firstName || !userData.lastName || !userData.email || !userData.password) {
+      throw new Error('Please fill out all required fields');
+    }
     if (userData.password !== userData.confirmPassword) {
       throw new Error('Passwords do not match');
     }
     if (userData.password.length < 6) {
       throw new Error('Password must be at least 6 characters long');
     }
+    
+    console.log('signUpWithValidation: Validation passed, calling signUp');
+    
     // Remove confirmPassword before sending to backend
     const { confirmPassword, ...signUpFields } = userData;
     const result = await signUp(signUpFields);
+    
+    console.log('signUpWithValidation: signUp result:', result);
+    
     if (!result.success) {
       throw new Error(result.error || 'Sign up failed');
     }
+    
+    console.log('signUpWithValidation: Success, updating UI state');
     resetForms();
     setSignedUp(true);
     setMode('success');
+    
+    // Auto-close modal after success if no email verification required
+    if (!result.requiresEmailVerification) {
+      setTimeout(() => {
+        console.log('signUpWithValidation: Auto-closing modal');
+        if (onSignUpSuccessAndBook) {
+          onSignUpSuccessAndBook();
+        } else {
+          onClose();
+        }
+      }, 2000);
+    }
+    
     return result;
   };
 
   // Initialize sign up operation with validation wrapper
-  const signUpOperation = useAsyncOperation(signUpWithValidation);
+  const signUpOperation = useAsyncOperation(signUpWithValidation, { timeout: 20000 });
 
   // Update mode when modal opens or initialMode changes
   React.useEffect(() => {
@@ -116,11 +144,16 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    
+    console.log('handleSignIn: Starting sign in process');
 
     const result = await signInOperation.run(signInData.email, signInData.password);
     
+    console.log('handleSignIn: Sign in operation completed:', result);
+    
     if (result) {
       // Close modal immediately after successful sign in
+      console.log('handleSignIn: Closing modal');
       onClose();
       resetForms();
     }
@@ -129,8 +162,11 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    
+    console.log('handleSignUp: Starting sign up process');
     // Only run validation through signUpOperation
     await signUpOperation.run(signUpData);
+    console.log('handleSignUp: Sign up operation completed');
   };
 
   const resetForms = () => {
@@ -151,6 +187,10 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
   };
 
   const handleClose = () => {
+    console.log('handleClose: Resetting and closing modal');
+    // Reset async operations
+    signInOperation.reset();
+    signUpOperation.reset();
     resetForms();
     setMode(initialMode);
     onClose();

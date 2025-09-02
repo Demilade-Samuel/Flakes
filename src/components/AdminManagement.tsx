@@ -12,6 +12,7 @@ const AdminManagement: React.FC<AdminManagementProps> = ({ onClose }) => {
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const addAdminOperation = useAsyncOperation(async (email: string) => {
+    console.log('addAdminOperation: Starting admin addition');
     // First, find the user by email
     const { data: userData, error: userError } = await supabase
       .from('profiles')
@@ -37,8 +38,9 @@ const AdminManagement: React.FC<AdminManagementProps> = ({ onClose }) => {
       throw new Error('Failed to update admin status');
     }
 
+    console.log('addAdminOperation: Admin added successfully');
     return { email, name: `${userData.first_name} ${userData.last_name}` };
-  });
+  }, { timeout: 15000 });
 
   const handleAddAdmin = async (e: React.FormEvent) => {
     e.preventDefault();

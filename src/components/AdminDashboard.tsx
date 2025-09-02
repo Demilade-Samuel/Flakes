@@ -79,12 +79,15 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
       event.stopPropagation();
     }
     
+    console.log('handleRefresh: Starting admin data refresh');
     setIsRefreshing(true);
     try {
       await refreshAdminData();
+      console.log('handleRefresh: Admin data refresh completed');
     } catch (error) {
       console.error('Error refreshing admin data:', error);
     } finally {
+      console.log('handleRefresh: Setting isRefreshing to false');
       setIsRefreshing(false);
     }
   };

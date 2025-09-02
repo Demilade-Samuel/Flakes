@@ -17,12 +17,14 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
 
   // Initialize update booking operation
   const updateBookingOperation = useAsyncOperation(async (bookingId: string, updateData: any) => {
+    console.log('updateBookingOperation: Starting reschedule');
     const result = await updateBooking(bookingId, updateData);
     if (!result.success) {
       throw new Error(result.error || 'Reschedule failed');
     }
+    console.log('updateBookingOperation: Reschedule completed');
     return result;
-  });
+  }, { timeout: 10000 });
 
   const availableTimes = [
     '09:00 AM', '10:30 AM', '12:00 PM', '01:30 PM', '03:00 PM', '04:30 PM', '06:00 PM', '07:30 PM'

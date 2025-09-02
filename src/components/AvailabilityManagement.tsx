@@ -29,25 +29,31 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
 
   // Initialize async operations
   const addSlotOperation = useAsyncOperation(async (slotData: any) => {
+    console.log('addSlotOperation: Adding slot');
     const result = await addAvailableSlot(slotData);
     if (!result.success) {
       throw new Error(result.error || 'Failed to add slot');
     }
+    console.log('addSlotOperation: Slot added successfully');
     return result;
-  });
+  }, { timeout: 10000 });
 
   const deleteSlotOperation = useAsyncOperation(async (slotId: string) => {
+    console.log('deleteSlotOperation: Deleting slot');
     const result = await deleteAvailableSlot(slotId);
     if (!result.success) {
       throw new Error(result.error || 'Failed to delete slot');
     }
+    console.log('deleteSlotOperation: Slot deleted successfully');
     return result;
-  });
+  }, { timeout: 10000 });
 
   const refreshSlotsOperation = useAsyncOperation(async () => {
+    console.log('refreshSlotsOperation: Refreshing slots');
     await fetchAvailableSlots();
+    console.log('refreshSlotsOperation: Slots refreshed successfully');
     return true;
-  });
+  }, { timeout: 10000 });
 
   // Load slots on component mount
   useEffect(() => {
