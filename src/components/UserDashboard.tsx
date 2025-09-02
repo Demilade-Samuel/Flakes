@@ -355,7 +355,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                 className="flex items-center bg-lime-500 text-white px-4 py-2 rounded-lg hover:bg-lime-600 transition-colors font-medium"
               >
                 <BookOpen className="h-4 w-4 mr-2" />
-                Book a Class
+                Schedule a Class
               </button>
             </div>
             
@@ -363,13 +363,13 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
               <div className="text-center py-12">
                 <Calendar className="h-16 w-16 text-gray-300 mx-auto mb-4" />
                 <h4 className="text-lg font-medium text-gray-900 mb-2">No sessions yet</h4>
-                <p className="text-gray-500 mb-6">Book your first French class to get started!</p>
+                <p className="text-gray-500 mb-6">Schedule your first French class to get started!</p>
                 <button
                   onClick={handleBookClass}
                   className="bg-lime-500 text-white font-bold px-6 py-3 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105"
                 >
                   <BookOpen className="inline h-5 w-5 mr-2" />
-                  Book Your First Class
+                  Schedule Your First Class
                 </button>
               </div>
             ) : (
