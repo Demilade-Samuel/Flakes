@@ -436,8 +436,9 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
               <div key={date} className="bg-gray-50 rounded-lg p-4">
                 <h5 className="font-semibold text-gray-900 mb-3">
                   {(() => {
-                    const [year, month, day] = date.split('-').map(Number);
-                    return new Date(year, month - 1, day).toLocaleDateString('en-US', {
+                    // Parse date string (YYYY-MM-DD) correctly
+                    const dateObj = new Date(date + 'T12:00:00'); // Add noon time to avoid timezone issues
+                    return dateObj.toLocaleDateString('en-US', {
                       weekday: 'long',
                       year: 'numeric',
                       month: 'long',
