@@ -879,6 +879,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       console.log(`[DEBUG] deleteAvailableSession called with:`, { serviceType, date, startTime });
       console.log(`[DEBUG] Date type:`, typeof date, `Date length:`, date?.length);
+      console.log(`[DEBUG] Date value:`, JSON.stringify(date));
       
       // Validate inputs
       if (!serviceType || !date || !startTime) {
@@ -886,11 +887,24 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return { success: false, error: 'Missing required parameters for deletion' };
       }
       
+      // Clean and validate date format
+      let cleanDate = date;
+      if (typeof date === 'string') {
+        // Remove any extra characters and ensure proper format
+        cleanDate = date.trim();
+        
+        // If date is just a year, this indicates a data corruption issue
+        if (/^\d{4}$/.test(cleanDate)) {
+          console.error(`[DEBUG] Date appears to be corrupted (year only): "${cleanDate}"`);
+          return { success: false, error: `Date appears corrupted: "${cleanDate}". Expected format: YYYY-MM-DD` };
+        }
+      }
+      
       // Validate date format (should be YYYY-MM-DD)
       const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
-      if (!dateRegex.test(date)) {
-        console.error(`[DEBUG] Invalid date format: "${date}". Expected YYYY-MM-DD`);
-        return { success: false, error: `Invalid date format: "${date}". Expected YYYY-MM-DD format.` };
+      if (!dateRegex.test(cleanDate)) {
+        console.error(`[DEBUG] Invalid date format: "${cleanDate}". Expected YYYY-MM-DD`);
+        return { success: false, error: `Invalid date format: "${cleanDate}". Expected YYYY-MM-DD format.` };
       }
       
       // Calculate all time slots covered by this session
@@ -899,7 +913,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const bufferMinutes = service?.bufferMinutes || 0;
       const coveredTimes = getCoveredTimes(startTime, serviceDuration, bufferMinutes);
       
-      console.log(`[DEBUG] Deleting session: ${serviceType} on ${date} at ${startTime}`);
+      console.log(`[DEBUG] Deleting session: ${serviceType} on ${cleanDate} at ${startTime}`);
       console.log(`[DEBUG] Service duration: ${serviceDuration}min, buffer: ${bufferMinutes}min`);
       console.log(`[DEBUG] Covered times:`, coveredTimes);
       
@@ -908,9 +922,9 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         .from('available_slots')
         .select('*')
         .eq('service_type', serviceType)
-        .eq('date', date);
+        .eq('date', cleanDate);
       
-      console.log(`[DEBUG] Existing slots for ${serviceType} on ${date}:`, existingSlots);
+      console.log(`[DEBUG] Existing slots for ${serviceType} on ${cleanDate}:`, existingSlots);
       
       if (fetchError) {
         console.error('[DEBUG] Error fetching existing slots:', fetchError);
@@ -936,7 +950,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         .from('available_slots')
         .delete({ count: 'exact' })
         .eq('service_type', serviceType)
-        .eq('date', date)
+        .eq('date', cleanDate)
         .in('time', coveredTimes);
 
       console.log(`[DEBUG] Delete operation result - Error:`, error, `Count:`, count);
@@ -951,7 +965,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         });
         console.error('[DEBUG] Delete operation parameters:', {
           serviceType,
-          date,
+          date: cleanDate,
           startTime,
           coveredTimes
         });
@@ -963,13 +977,13 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return { success: false, error: 'No slots were found to delete. They may have already been removed.' };
       }
 
-      console.log(`[DEBUG] Successfully deleted ${count} slots for session: ${serviceType} ${date} ${startTime}`);
+      console.log(`[DEBUG] Successfully deleted ${count} slots for session: ${serviceType} ${cleanDate} ${startTime}`);
 
       // Update local state immediately to remove deleted slots
       setAvailableSlots(prev => {
         const filtered = prev.filter(slot => 
           !(slot.service_type === serviceType && 
-            slot.date === date && 
+            slot.date === cleanDate && 
             coveredTimes.includes(slot.time))
         );
         console.log(`[DEBUG] Local state updated: removed ${prev.length - filtered.length} slots`);

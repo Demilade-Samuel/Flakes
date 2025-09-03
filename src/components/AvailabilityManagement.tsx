@@ -453,7 +453,12 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
             {Object.keys(groupedSessions).sort().map((date) => (
               <div key={date} className="bg-gray-50 rounded-lg p-4">
                 <h5 className="font-semibold text-gray-900 mb-3">
-                  {date}
+                  {new Date(date + 'T00:00:00').toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                  })} ({date})
                 </h5>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
