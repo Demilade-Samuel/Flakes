@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { X, Calendar, Clock, CheckCircle } from 'lucide-react';
 import { useUser, Booking } from '../contexts/UserContext';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
-import { serviceDetails, ServiceType } from '../utils/bookingUtils';
+import { serviceDetails, ServiceType, generateSelectableStartTimes, canAccommodateSession } from '../utils/bookingUtils';
 
 interface RescheduleModalProps {
   isOpen: boolean;
@@ -19,9 +19,40 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
   // Fetch available slots when date changes
   React.useEffect(() => {
     if (newDate && booking) {
-      fetchAvailableSlots(booking.serviceType, newDate);
+      fetchAvailableSlots();
     }
   }, [newDate, booking, fetchAvailableSlots]);
+
+  // Filter available slots to show only valid session start times for the current service and date
+  const getFilteredTimeSlots = useCallback(() => {
+    if (!booking.serviceType || !newDate) return [];
+
+    // Create a map of all available 30-minute slots for efficient lookup
+    const slotMap = new Map<string, boolean>();
+    availableSlots.forEach(slot => {
+      if (slot.service_type === booking.serviceType && 
+          slot.date === newDate && 
+          slot.is_available) {
+        const key = `${slot.date}_${slot.time_slot}`;
+        slotMap.set(key, true);
+      }
+    });
+
+    // Generate all possible start times for this service type
+    const possibleStartTimes = generateSelectableStartTimes(booking.serviceType);
+    
+    // Filter to only include start times that can accommodate a full session
+    const validStartTimes: string[] = [];
+    possibleStartTimes.forEach(startTime => {
+      if (canAccommodateSession(startTime, slotMap, booking.serviceType, newDate)) {
+        validStartTimes.push(startTime);
+      }
+    });
+
+    return validStartTimes;
+  }, [availableSlots, booking.serviceType, newDate]);
+
+  const filteredTimeSlots = getFilteredTimeSlots();
 
   // Initialize update booking operation
   const updateBookingOperation = useAsyncOperation(async (bookingId: string, updateData: any) => {
@@ -126,7 +157,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
                   <Clock className="inline h-4 w-4 mr-1" />
                   Select New Time (EST) - Duration: {booking ? serviceDetails[booking.serviceType as ServiceType].duration : '1 hr'}
                 </label>
-                {availableSlots.length === 0 ? (
+                {filteredTimeSlots.length === 0 ? (
                   <div className="text-center py-8 bg-gray-50 rounded-lg">
                     <Clock className="h-12 w-12 text-gray-300 mx-auto mb-4" />
                     <p className="text-gray-500 font-medium">No time slots available</p>
@@ -134,18 +165,18 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-60 overflow-y-auto">
-                    {availableSlots.map((slot) => (
+                    {filteredTimeSlots.map(timeSlot => (
                       <button
-                        key={slot.id}
+                        key={timeSlot}
                         type="button"
-                        onClick={() => setNewTime(slot.time)}
+                        onClick={() => setNewTime(timeSlot)}
                         className={`p-3 rounded-lg border-2 transition-all duration-200 ${
-                          newTime === slot.time
+                          newTime === timeSlot
                             ? 'border-blue-500 bg-blue-50 text-blue-700'
                             : 'border-green-300 bg-green-50 text-green-700 hover:border-blue-300 hover:bg-blue-50'
                         }`}
                       >
-                        {slot.time}
+                        {timeSlot}
                       </button>
                     ))}
                   </div>
