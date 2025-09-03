@@ -38,6 +38,25 @@ html, body {
     display: flex;
     flex-direction: column;
   }
+  
+  /* Force mobile menu to be visible */
+  nav .md\\:hidden {
+    display: block !important;
+  }
+  
+  /* Ensure mobile menu appears above content */
+  nav {
+    position: relative;
+  }
+  
+  /* Mobile menu positioning */
+  .mobile-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+  }
 }
 
 /* Ensure all containers respect viewport width */
