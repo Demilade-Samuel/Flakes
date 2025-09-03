@@ -883,7 +883,37 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const bufferMinutes = service?.bufferMinutes || 0;
       const coveredTimes = getCoveredTimes(startTime, serviceDuration, bufferMinutes);
       
-      console.log(`Deleting session: ${serviceType} on ${date} at ${startTime}, covering times:`, coveredTimes);
+      console.log(`[DEBUG] Deleting session: ${serviceType} on ${date} at ${startTime}`);
+      console.log(`[DEBUG] Service duration: ${serviceDuration}min, buffer: ${bufferMinutes}min`);
+      console.log(`[DEBUG] Covered times:`, coveredTimes);
+      
+      // First, let's see what slots exist for this service/date combination
+      const { data: existingSlots, error: fetchError } = await supabase
+        .from('available_slots')
+        .select('*')
+        .eq('service_type', serviceType)
+        .eq('date', date);
+      
+      console.log(`[DEBUG] Existing slots for ${serviceType} on ${date}:`, existingSlots);
+      
+      if (fetchError) {
+        console.error('[DEBUG] Error fetching existing slots:', fetchError);
+        return { success: false, error: `Failed to fetch existing slots: ${fetchError.message}` };
+      }
+      
+      if (!existingSlots || existingSlots.length === 0) {
+        console.log('[DEBUG] No existing slots found for this service/date combination');
+        return { success: false, error: 'No slots found for this service and date' };
+      }
+      
+      // Check which of our covered times actually exist in the database
+      const slotsToDelete = existingSlots.filter(slot => coveredTimes.includes(slot.time));
+      console.log(`[DEBUG] Slots that will be deleted:`, slotsToDelete);
+      
+      if (slotsToDelete.length === 0) {
+        console.log('[DEBUG] No matching slots found to delete');
+        return { success: false, error: 'No matching time slots found to delete' };
+      }
       
       // Delete all covered time slots in a single batch operation
       const { error, count } = await supabase
@@ -893,15 +923,17 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         .eq('date', date)
         .in('time', coveredTimes);
 
+      console.log(`[DEBUG] Delete operation result - Error:`, error, `Count:`, count);
+
       if (error) {
-        console.error('Error deleting session slots:', error);
-        console.error('Full error details:', {
+        console.error('[DEBUG] Supabase delete error:', error);
+        console.error('[DEBUG] Full error details:', {
           message: error.message,
           details: error.details,
           hint: error.hint,
           code: error.code
         });
-        console.error('Delete operation parameters:', {
+        console.error('[DEBUG] Delete operation parameters:', {
           serviceType,
           date,
           startTime,
@@ -910,7 +942,12 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return { success: false, error: error.message };
       }
 
-      console.log(`Successfully deleted ${count} slots for session: ${serviceType} ${date} ${startTime}`);
+      if (count === 0) {
+        console.log('[DEBUG] No slots were deleted (count = 0)');
+        return { success: false, error: 'No slots were found to delete. They may have already been removed.' };
+      }
+
+      console.log(`[DEBUG] Successfully deleted ${count} slots for session: ${serviceType} ${date} ${startTime}`);
 
       // Update local state immediately to remove deleted slots
       setAvailableSlots(prev => {
@@ -919,13 +956,13 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             slot.date === date && 
             coveredTimes.includes(slot.time))
         );
-        console.log(`Local state updated: removed ${prev.length - filtered.length} slots`);
+        console.log(`[DEBUG] Local state updated: removed ${prev.length - filtered.length} slots`);
         return filtered;
       });
 
       return { success: true };
     } catch (error) {
-      console.error('Error deleting available session:', error);
+      console.error('[DEBUG] Unexpected error deleting available session:', error);
       return { success: false, error: 'Failed to delete session. Please try again.' };
     }
   }, [user?.isAdmin]);

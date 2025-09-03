@@ -153,6 +153,11 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
 
   const handleDeleteSession = async (serviceType: string, date: string, startTime: string) => {
     console.log(`handleDeleteSession called with: ${serviceType}, ${date}, ${startTime}`);
+    
+    if (!confirm(`Are you sure you want to delete the ${serviceType} session on ${date} at ${startTime}?`)) {
+      return;
+    }
+    
     try {
       const result = await deleteSessionOperation.run(serviceType, date, startTime);
       if (result) {
@@ -162,11 +167,13 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
         await refreshSlotsOperation.run();
       } else {
         console.log('Delete operation returned false');
-        setMessage({ type: 'error', text: 'Failed to delete session' });
+        setMessage({ type: 'error', text: 'Failed to delete session. Check console for details.' });
       }
     } catch (error) {
       console.error('Delete operation failed:', error);
-      setMessage({ type: 'error', text: error instanceof Error ? error.message : 'Failed to delete session' });
+      const errorMessage = error instanceof Error ? error.message : 'Failed to delete session';
+      setMessage({ type: 'error', text: errorMessage });
+      console.error('[DEBUG] Full error object:', error);
     }
   };
 
