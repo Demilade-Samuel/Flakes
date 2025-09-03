@@ -3,7 +3,7 @@ import { Calendar, Clock, Plus, Trash2, AlertCircle, CheckCircle, RefreshCw } fr
 import { useUser } from '../contexts/UserContext';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
 import { AvailableSlot } from '../lib/supabase';
-import { generateSelectableStartTimes, serviceDetails, ServiceType } from '../utils/bookingUtils';
+import { generateSelectableStartTimes, serviceDetails, ServiceType, getCoveredTimes } from '../utils/bookingUtils';
 
 interface AvailabilityManagementProps {
   onClose: () => void;
@@ -74,19 +74,67 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
       return;
     }
 
-    try {
-      const result = await addSlotOperation.run({
-        service_type: selectedServiceType,
-        date: selectedDate,
-        time: selectedTime
-      });
+    // Skip time slot creation for corporate services
+    if (selectedServiceType === 'corporate') {
+      setMessage({ type: 'error', text: 'Corporate services do not use fixed time slots' });
+      return;
+    }
 
-      if (result) {
-        setMessage({ type: 'success', text: 'Available slot added successfully!' });
+    const service = serviceDetails[selectedServiceType];
+    const serviceDuration = service.durationMinutes;
+    const bufferMinutes = service.bufferMinutes;
+    
+    // Get all 30-minute time blocks that this session would cover
+    const coveredTimes = getCoveredTimes(selectedTime, serviceDuration, bufferMinutes);
+    
+    console.log(`Creating ${coveredTimes.length} time slots for ${selectedServiceType} session:`, coveredTimes);
+    try {
+      // Create all required time slots for this session
+      let successCount = 0;
+      let errorMessages: string[] = [];
+      
+      for (const timeSlot of coveredTimes) {
+        try {
+          const result = await addSlotOperation.run({
+            service_type: selectedServiceType,
+            date: selectedDate,
+            time: timeSlot
+          });
+          
+          if (result) {
+            successCount++;
+          }
+        } catch (error) {
+          const errorMsg = error instanceof Error ? error.message : 'Unknown error';
+          if (errorMsg.includes('already exists')) {
+            errorMessages.push(`${timeSlot} already exists`);
+          } else {
+            errorMessages.push(`${timeSlot}: ${errorMsg}`);
+          }
+        }
+      }
+
+      if (successCount > 0) {
+        if (errorMessages.length === 0) {
+          setMessage({ 
+            type: 'success', 
+            text: `Session availability created successfully! Added ${successCount} time slots.` 
+          });
+        } else {
+          setMessage({ 
+            type: 'success', 
+            text: `Partially successful: ${successCount} slots added. Some slots already existed: ${errorMessages.slice(0, 2).join(', ')}${errorMessages.length > 2 ? '...' : ''}` 
+          });
+        }
         setSelectedDate('');
         setSelectedTime('');
         // Refresh the slots list
         await refreshSlotsOperation.run();
+      } else {
+        setMessage({ 
+          type: 'error', 
+          text: `Failed to add session: ${errorMessages.slice(0, 2).join(', ')}${errorMessages.length > 2 ? '...' : ''}` 
+        });
       }
     } catch (error) {
       setMessage({ type: 'error', text: error instanceof Error ? error.message : 'Failed to add slot' });
