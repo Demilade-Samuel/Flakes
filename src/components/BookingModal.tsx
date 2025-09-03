@@ -393,7 +393,6 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                 <h4 className="font-medium text-blue-800 mb-2">Session Information</h4>
                 <div className="space-y-1 text-blue-700 text-sm">
                   <p><strong>Duration:</strong> {serviceDetails[serviceType].duration}</p>
-                  <p><strong>Buffer Time:</strong> 30 minutes after session</p>
                   <p><strong>Time Zone:</strong> Eastern Standard Time (EST)</p>
                   {serviceDetails[serviceType].note && (
                     <p><strong>Note:</strong> {serviceDetails[serviceType].note}</p>
