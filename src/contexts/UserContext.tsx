@@ -895,6 +895,18 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       if (error) {
         console.error('Error deleting session slots:', error);
+        console.error('Full error details:', {
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          code: error.code
+        });
+        console.error('Delete operation parameters:', {
+          serviceType,
+          date,
+          startTime,
+          coveredTimes
+        });
         return { success: false, error: error.message };
       }
 
