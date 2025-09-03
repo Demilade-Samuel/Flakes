@@ -285,29 +285,29 @@ function App() {
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden mobile-menu-overlay">
-            <div className="mobile-menu-content bg-white border-t border-gray-200 px-4 py-6 space-y-4">
+          <div className="md:hidden fixed inset-0 top-16 bg-white z-50 mobile-menu-overlay">
+            <div className="mobile-menu-content bg-white px-4 py-6 space-y-4 h-full overflow-y-auto">
               <button
                 onClick={() => {
                   setIsMobileMenuOpen(false);
-                  const ourStorySection = document.getElementById('our-story-section');
-                  if (ourStorySection) {
-                    ourStorySection.scrollIntoView({ behavior: 'smooth' });
-                  }
+                  setIsAboutPageOpen(true);
                 }}
-                className="block w-full text-left text-gray-700 hover:text-lime-600 font-medium py-2 transition-colors"
+                className="block w-full text-left text-gray-700 hover:text-lime-600 font-medium py-3 px-2 rounded-lg hover:bg-lime-50 transition-colors"
               >
                 About
               </button>
               
-              <div className="border-t border-gray-200 pt-4">
-                <p className="text-sm font-medium text-gray-500 mb-2">Services</p>
+              <div className="border-t border-gray-200 pt-4 space-y-2">
+                <p className="text-sm font-medium text-gray-500 mb-3 px-2">Services</p>
                 <button
                   onClick={() => {
                     setIsMobileMenuOpen(false);
-                    handleBookClass();
+                    const frenchSection = document.getElementById('french-services-section');
+                    if (frenchSection) {
+                      frenchSection.scrollIntoView({ behavior: 'smooth' });
+                    }
                   }}
-                  className="block w-full text-left text-gray-700 hover:text-lime-600 py-2 transition-colors"
+                  className="block w-full text-left text-gray-700 hover:text-lime-600 py-3 px-2 rounded-lg hover:bg-lime-50 transition-colors"
                 >
                   French Language Classes
                 </button>
@@ -319,7 +319,7 @@ function App() {
                       trSection.scrollIntoView({ behavior: 'smooth' });
                     }
                   }}
-                  className="block w-full text-left text-gray-700 hover:text-lime-600 py-2 transition-colors"
+                  className="block w-full text-left text-gray-700 hover:text-lime-600 py-3 px-2 rounded-lg hover:bg-lime-50 transition-colors"
                 >
                   Total Rewards Consulting
                 </button>
@@ -333,20 +333,20 @@ function App() {
                     contactSection.scrollIntoView({ behavior: 'smooth' });
                   }
                 }}
-                className="block w-full text-left text-gray-700 hover:text-lime-600 font-medium py-2 transition-colors"
+                className="block w-full text-left text-gray-700 hover:text-lime-600 font-medium py-3 px-2 rounded-lg hover:bg-lime-50 transition-colors"
               >
                 Contact
               </button>
 
               {user ? (
-                <div className="border-t border-gray-200 pt-4 space-y-2">
+                <div className="border-t border-gray-200 pt-4 space-y-3">
                   {isAdmin && (
                     <button
                       onClick={() => {
                         setIsMobileMenuOpen(false);
                         setIsAdminDashboardOpen(true);
                       }}
-                      className="flex items-center w-full bg-red-500 text-white px-4 py-3 rounded-lg hover:bg-red-600 transition-colors font-medium"
+                      className="flex items-center justify-center w-full bg-red-500 text-white px-4 py-3 rounded-lg hover:bg-red-600 transition-colors font-medium"
                     >
                       <Shield className="h-4 w-4 mr-2" />
                       Admin Dashboard
@@ -364,14 +364,14 @@ function App() {
                   </button>
                 </div>
               ) : (
-                <div className="border-t border-gray-200 pt-4 space-y-2">
+                <div className="border-t border-gray-200 pt-4 space-y-3">
                   <button
                     onClick={() => {
                       setIsMobileMenuOpen(false);
                       setAuthModalMode('signin');
                       setIsAuthModalOpen(true);
                     }}
-                    className="block w-full text-left text-gray-700 hover:text-lime-600 font-medium py-2 transition-colors"
+                    className="block w-full text-center bg-gray-100 text-gray-700 hover:text-lime-600 font-medium py-3 px-4 rounded-lg hover:bg-lime-50 transition-colors"
                   >
                     Sign In
                   </button>
@@ -381,7 +381,7 @@ function App() {
                       setAuthModalMode('signup');
                       setIsAuthModalOpen(true);
                     }}
-                    className="w-full bg-lime-500 text-white px-6 py-3 rounded-lg hover:bg-lime-600 transition-colors font-medium"
+                    className="w-full bg-lime-500 text-white px-6 py-3 rounded-lg hover:bg-lime-600 transition-colors font-medium text-center"
                   >
                     Sign Up
                   </button>
@@ -468,7 +468,7 @@ function App() {
                   {user && (
                     <button
                       onClick={() => handleOpenUserDashboard('profile')}
-                      className="bg-lime-500 text-white font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 shadow-lg text-base sm:text-lg flex items-center justify-center"
+                      className="flex items-center justify-center w-full bg-lime-500 text-white px-4 py-3 rounded-lg hover:bg-lime-600 transition-colors font-medium"
                     >
                       <User className="h-5 w-5 mr-2" />
                       My Account
