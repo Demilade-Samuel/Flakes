@@ -3,14 +3,14 @@ import { Calendar, Clock, Plus, Trash2, AlertCircle, CheckCircle, RefreshCw } fr
 import { useUser } from '../contexts/UserContext';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
 import { AvailableSlot } from '../lib/supabase';
-import { generateSelectableStartTimes, serviceDetails, ServiceType, getCoveredTimes } from '../utils/bookingUtils';
+import { generateSelectableStartTimes, serviceDetails, ServiceType, getCoveredTimes, canAccommodateSession } from '../utils/bookingUtils';
 
 interface AvailabilityManagementProps {
   onClose: () => void;
 }
 
 const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose }) => {
-  const { availableSlots, addAvailableSlot, deleteAvailableSlot, fetchAvailableSlots } = useUser();
+  const { availableSlots, addAvailableSlot, deleteAvailableSession, fetchAvailableSlots } = useUser();
   const [selectedServiceType, setSelectedServiceType] = useState<ServiceType>('individual');
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
@@ -36,13 +36,13 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
     return result;
   }, { timeout: 10000 });
 
-  const deleteSlotOperation = useAsyncOperation(async (slotId: string) => {
-    console.log('deleteSlotOperation: Deleting slot');
-    const result = await deleteAvailableSlot(slotId);
+  const deleteSessionOperation = useAsyncOperation(async (serviceType: string, date: string, startTime: string) => {
+    console.log('deleteSessionOperation: Deleting session');
+    const result = await deleteAvailableSession(serviceType, date, startTime);
     if (!result.success) {
-      throw new Error(result.error || 'Failed to delete slot');
+      throw new Error(result.error || 'Failed to delete session');
     }
-    console.log('deleteSlotOperation: Slot deleted successfully');
+    console.log('deleteSessionOperation: Session deleted successfully');
     return result;
   }, { timeout: 10000 });
 
@@ -141,16 +141,16 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
     }
   };
 
-  const handleDeleteSlot = async (slotId: string) => {
+  const handleDeleteSession = async (serviceType: string, date: string, startTime: string) => {
     try {
-      const result = await deleteSlotOperation.run(slotId);
+      const result = await deleteSessionOperation.run(serviceType, date, startTime);
       if (result) {
-        setMessage({ type: 'success', text: 'Slot deleted successfully!' });
+        setMessage({ type: 'success', text: 'Session deleted successfully!' });
         // Refresh the slots list
         await refreshSlotsOperation.run();
       }
     } catch (error) {
-      setMessage({ type: 'error', text: error instanceof Error ? error.message : 'Failed to delete slot' });
+      setMessage({ type: 'error', text: error instanceof Error ? error.message : 'Failed to delete session' });
     }
   };
 
@@ -175,6 +175,62 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
     const matchesDate = !selectedDate || slot.date === selectedDate;
     return matchesServiceType && matchesDate;
   });
+
+  // Get displayable session start times (only show start times of complete sessions)
+  const getDisplayableSessionStarts = () => {
+    const sessionStarts: { serviceType: string; date: string; startTime: string }[] = [];
+    const processedSessions = new Set<string>();
+    
+    // Group slots by service type and date
+    const groupedSlots = filteredSlots.reduce((groups: { [key: string]: AvailableSlot[] }, slot) => {
+      const key = `${slot.service_type}-${slot.date}`;
+      if (!groups[key]) {
+        groups[key] = [];
+      }
+      groups[key].push(slot);
+      return groups;
+    }, {});
+
+    // For each service type and date combination, find valid session start times
+    Object.entries(groupedSlots).forEach(([key, slots]) => {
+      const [serviceType, date] = key.split('-');
+      const service = serviceDetails[serviceType as ServiceType];
+      
+      if (!service || serviceType === 'corporate') return;
+      
+      const serviceDuration = service.durationMinutes;
+      const bufferMinutes = service.bufferMinutes;
+      
+      // Get all possible start times for this service type
+      const possibleStartTimes = generateSelectableStartTimes(serviceType as ServiceType);
+      
+      // Check which start times have all required slots available
+      possibleStartTimes.forEach(startTime => {
+        const sessionKey = `${serviceType}-${date}-${startTime}`;
+        if (processedSessions.has(sessionKey)) return;
+        
+        // Check if this start time can accommodate a full session
+        if (canAccommodateSession(startTime, serviceDuration, bufferMinutes, slots)) {
+          sessionStarts.push({ serviceType, date, startTime });
+          processedSessions.add(sessionKey);
+        }
+      });
+    });
+    
+    return sessionStarts;
+  };
+
+  const displayableSessionStarts = getDisplayableSessionStarts();
+
+  // Group displayable sessions by date
+  const groupedSessions = displayableSessionStarts.reduce((groups: { [key: string]: typeof displayableSessionStarts }, session) => {
+    const date = session.date;
+    if (!groups[date]) {
+      groups[date] = [];
+    }
+    groups[date].push(session);
+    return groups;
+  }, {});
 
   const groupedSlots = filteredSlots.reduce((groups: { [key: string]: AvailableSlot[] }, slot) => {
     const date = slot.date;
@@ -311,7 +367,7 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
               {' '}for {serviceDetails[selectedServiceType].title} on {selectedDate}
             </span>
           )}
-          {' '}({filteredSlots.length})
+          {' '}({displayableSessionStarts.length} sessions)
         </h4>
         
         {refreshSlotsOperation.loading ? (
@@ -319,25 +375,25 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500 mx-auto mb-4"></div>
             <p className="text-gray-600">Loading slots...</p>
           </div>
-        ) : sortedDates.length === 0 ? (
+        ) : Object.keys(groupedSessions).length === 0 ? (
           <div className="text-center py-8">
             <Calendar className="h-16 w-16 text-gray-300 mx-auto mb-4" />
             <h5 className="text-lg font-medium text-gray-900 mb-2">
               {selectedServiceType && selectedDate 
-                ? `No slots for ${serviceDetails[selectedServiceType].title} on ${selectedDate}`
-                : 'No available slots'
+                ? `No sessions for ${serviceDetails[selectedServiceType].title} on ${selectedDate}`
+                : 'No available sessions'
               }
             </h5>
             <p className="text-gray-500">
               {selectedServiceType && selectedDate
-                ? 'Select a different service type or date, or add slots above.'
-                : 'Add your first available slot above to get started.'
+                ? 'Select a different service type or date, or add sessions above.'
+                : 'Add your first available session above to get started.'
               }
             </p>
           </div>
         ) : (
           <div className="space-y-6">
-            {sortedDates.map((date) => (
+            {Object.keys(groupedSessions).sort().map((date) => (
               <div key={date} className="bg-gray-50 rounded-lg p-4">
                 <h5 className="font-semibold text-gray-900 mb-3">
                   {new Date(date + 'T00:00:00').toLocaleDateString('en-US', {
@@ -349,39 +405,27 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
                 </h5>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {groupedSlots[date]
-                    .sort((a, b) => a.time.localeCompare(b.time))
-                    .map((slot) => (
+                  {groupedSessions[date]
+                    .sort((a, b) => a.startTime.localeCompare(b.startTime))
+                    .map((session) => (
                       <div
-                        key={slot.id}
-                        className={`p-4 rounded-lg border-2 ${
-                          slot.is_available 
-                            ? 'bg-green-100 border-green-300 text-green-800' 
-                            : 'bg-gray-100 border-gray-300 text-gray-600'
-                        }`}
+                        key={`${session.serviceType}-${session.date}-${session.startTime}`}
+                        className="p-4 rounded-lg border-2 bg-green-100 border-green-300 text-green-800"
                       >
                         <div className="flex items-center justify-between mb-2">
-                          <span className="font-medium">{slot.time}</span>
+                          <span className="font-medium">{session.startTime}</span>
                           <button
-                            onClick={() => handleDeleteSlot(slot.id)}
-                            disabled={deleteSlotOperation.loading}
-                            className={`transition-colors disabled:opacity-50 ${
-                              slot.is_available 
-                                ? 'text-red-500 hover:text-red-700' 
-                                : 'text-gray-400 hover:text-gray-600'
-                            }`}
-                            title="Delete slot"
+                            onClick={() => handleDeleteSession(session.serviceType, session.date, session.startTime)}
+                            disabled={deleteSessionOperation.loading}
+                            className="text-red-500 hover:text-red-700 transition-colors disabled:opacity-50"
+                            title="Delete entire session"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </div>
-                        <p className="text-sm">{getServiceLabel(slot.service_type)}</p>
-                        <p className="text-xs mt-1">
-                          <span className={`font-medium ${
-                            slot.is_available ? 'text-green-700' : 'text-gray-500'
-                          }`}>
-                            {slot.is_available ? '✓ Available' : '✗ Booked'}
-                          </span>
+                        <p className="text-sm">{getServiceLabel(session.serviceType)}</p>
+                        <p className="text-xs mt-1 text-green-700 font-medium">
+                          ✓ Available Session
                         </p>
                       </div>
                     ))}

@@ -55,6 +55,7 @@ interface UserContextType {
   cancelBooking: (bookingId: string) => Promise<{ success: boolean; error?: string }>;
   addAvailableSlot: (slotData: Omit<AvailableSlot, 'id' | 'created_at' | 'is_available'>) => Promise<{ success: boolean; error?: string }>;
   deleteAvailableSlot: (slotId: string) => Promise<{ success: boolean; error?: string }>;
+  deleteAvailableSession: (serviceType: string, date: string, startTime: string) => Promise<{ success: boolean; error?: string }>;
   fetchAvailableSlots: (serviceType?: string, date?: string) => Promise<void>;
 }
 
@@ -869,6 +870,43 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, [user?.isAdmin]);
 
+  const deleteAvailableSession = useCallback(async (serviceType: string, date: string, startTime: string): Promise<{ success: boolean; error?: string }> => {
+    if (!user?.isAdmin) {
+      return { success: false, error: 'Admin access required' };
+    }
+
+    try {
+      // Calculate all time slots covered by this session
+      const service = serviceDetails[serviceType as ServiceType];
+      const serviceDuration = service?.durationMinutes || 60;
+      const bufferMinutes = service?.bufferMinutes || 0;
+      const coveredTimes = getCoveredTimes(startTime, serviceDuration, bufferMinutes);
+      
+      console.log(`Deleting session: ${serviceType} on ${date} at ${startTime}, covering times:`, coveredTimes);
+      
+      // Delete all covered time slots
+      for (const time of coveredTimes) {
+        const { error } = await supabase
+          .from('available_slots')
+          .delete()
+          .eq('service_type', serviceType)
+          .eq('date', date)
+          .eq('time', time);
+
+        if (error) {
+          console.error(`Error deleting slot ${time}:`, error);
+          // Continue with other slots even if one fails
+        }
+      }
+
+      // Refresh available slots to reflect changes
+      await fetchAvailableSlots();
+      return { success: true };
+    } catch (error) {
+      console.error('Error deleting available session:', error);
+      return { success: false, error: 'Failed to delete session. Please try again.' };
+    }
+  }, [user?.isAdmin, fetchAvailableSlots]);
   const value: UserContextType = {
     user,
     bookings,
@@ -887,6 +925,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     cancelBooking,
     addAvailableSlot,
     deleteAvailableSlot,
+    deleteAvailableSession,
     fetchAvailableSlots
   };
 
