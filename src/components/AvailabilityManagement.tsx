@@ -152,6 +152,15 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
   };
 
   const handleDeleteSession = async (serviceType: string, date: string, startTime: string) => {
+    console.log(`[DEBUG] handleDeleteSession called with raw parameters:`, { serviceType, date, startTime });
+    
+    // Validate date format
+    if (!date || date.length < 10 || !date.includes('-')) {
+      console.error(`[DEBUG] Invalid date format received: "${date}"`);
+      setMessage({ type: 'error', text: `Invalid date format: "${date}". Expected YYYY-MM-DD format.` });
+      return;
+    }
+    
     console.log(`handleDeleteSession called with: ${serviceType}, ${date}, ${startTime}`);
     
     if (!confirm(`Are you sure you want to delete the ${serviceType} session on ${date} at ${startTime}?`)) {

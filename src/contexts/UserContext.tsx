@@ -877,6 +877,22 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     try {
+      console.log(`[DEBUG] deleteAvailableSession called with:`, { serviceType, date, startTime });
+      console.log(`[DEBUG] Date type:`, typeof date, `Date length:`, date?.length);
+      
+      // Validate inputs
+      if (!serviceType || !date || !startTime) {
+        console.error(`[DEBUG] Missing required parameters:`, { serviceType, date, startTime });
+        return { success: false, error: 'Missing required parameters for deletion' };
+      }
+      
+      // Validate date format (should be YYYY-MM-DD)
+      const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+      if (!dateRegex.test(date)) {
+        console.error(`[DEBUG] Invalid date format: "${date}". Expected YYYY-MM-DD`);
+        return { success: false, error: `Invalid date format: "${date}". Expected YYYY-MM-DD format.` };
+      }
+      
       // Calculate all time slots covered by this session
       const service = serviceDetails[serviceType as ServiceType];
       const serviceDuration = service?.durationMinutes || 60;
