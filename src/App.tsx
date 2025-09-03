@@ -284,9 +284,6 @@ function App() {
         </div>
       </nav>
 
-      {/* Mobile Menu - Full Screen Overlay */}
-      </nav>
-
       {/* Mobile Menu - Separate from nav */}
       {isMobileMenuOpen && (
         <div className="fixed inset-0 top-16 bg-white z-50 md:hidden">
