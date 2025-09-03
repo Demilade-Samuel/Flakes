@@ -52,6 +52,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
     });
 
     return validStartTimes;
+  }, [booking?.serviceType, newDate, availableSlots]);
 
   const filteredTimeSlots = getFilteredTimeSlots();
 
