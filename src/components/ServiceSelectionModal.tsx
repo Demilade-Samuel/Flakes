@@ -132,7 +132,7 @@ const ServiceSelectionModal: React.FC<ServiceSelectionModalProps> = ({ isOpen, o
                     onClick={() => onSelectService(service.type)}
                     className={`w-full ${colors.bg} text-white font-bold py-3 px-6 rounded-lg ${colors.hover} transition-all duration-300 transform hover:scale-105`}
                   >
-                    Book This Service
+                    {service.type === 'corporate' ? 'Tell Us Your Needs' : 'Schedule a Session'}
                   </button>
                 </div>
               );

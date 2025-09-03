@@ -524,7 +524,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMode = 's
                   onClick={handleContinueToBook}
                   className="w-full bg-lime-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105"
                 >
-                  Continue to Book a Class
+                  Continue to Schedule a Class
                 </button>
               )}
               
