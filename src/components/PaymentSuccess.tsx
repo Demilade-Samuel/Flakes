@@ -32,7 +32,7 @@ const PaymentSuccess: React.FC = () => {
         <div className="mb-6">
           <CheckCircle className="h-20 w-20 text-green-500 mx-auto mb-4" />
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Payment Successful!</h1>
-          <p className="text-gray-600">Your French class has been booked successfully.</p>
+          <p className="text-gray-600">Your French class has been scheduled successfully.</p>
         </div>
 
         {/* Session Info */}
@@ -65,7 +65,7 @@ const PaymentSuccess: React.FC = () => {
             onClick={handleViewBookings}
             className="w-full bg-lime-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105"
           >
-            View My Bookings
+            View My Sessions
           </button>
           
           <button
