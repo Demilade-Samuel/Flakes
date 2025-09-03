@@ -50,9 +50,45 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
   // Fetch available slots when date changes
   React.useEffect(() => {
     if (bookingData.date && serviceType !== 'corporate') {
-      fetchAvailableSlots(serviceType, bookingData.date);
+      fetchAvailableSlots(); // Fetch all slots, filter locally
     }
   }, [bookingData.date, serviceType, fetchAvailableSlots]);
+
+  // Get filtered time slots for the current service type and date
+  const getFilteredTimeSlots = () => {
+    if (!bookingData.date || serviceType === 'corporate') return [];
+
+    // Filter raw slots by service type and date
+    const relevantSlots = availableSlots.filter(slot => 
+      slot.service_type === serviceType && 
+      slot.date === bookingData.date && 
+      slot.is_available
+    );
+
+    if (relevantSlots.length === 0) return [];
+
+    // Get service details
+    const service = serviceDetails[serviceType];
+    const serviceDuration = service.durationMinutes;
+    const bufferMinutes = service.bufferMinutes;
+
+    // Get all possible start times for this service type
+    const possibleStartTimes = generateSelectableStartTimes(serviceType);
+
+    // Filter to only include start times where the full session can be accommodated
+    const validStartTimes: string[] = [];
+    
+    possibleStartTimes.forEach(startTime => {
+      // Check if this start time can accommodate a full session
+      if (canAccommodateSession(startTime, serviceDuration, bufferMinutes, relevantSlots)) {
+        validStartTimes.push(startTime);
+      }
+    });
+
+    return validStartTimes;
+  };
+
+  const filteredTimeSlots = getFilteredTimeSlots();
 
   // Initialize Stripe checkout operation
   const stripeCheckoutOperation = useAsyncOperation(async () => {
@@ -362,26 +398,28 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-3">Select Time</label>
-                {availableSlots.length === 0 ? (
+                {filteredTimeSlots.length === 0 ? (
                   <div className="text-center py-8 bg-gray-50 rounded-lg">
                     <Clock className="h-12 w-12 text-gray-300 mx-auto mb-4" />
                     <p className="text-gray-500 font-medium">No time slots available</p>
-                    <p className="text-gray-400 text-sm">Admin hasn't made any slots available for this date</p>
+                    <p className="text-gray-400 text-sm">
+                      {bookingData.date ? 'No sessions available for this date' : 'Please select a date first'}
+                    </p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-60 overflow-y-auto">
-                    {availableSlots.map((slot) => (
+                    {filteredTimeSlots.map((timeSlot) => (
                       <button
-                        key={slot.id}
+                        key={timeSlot}
                         type="button"
-                        onClick={() => setBookingData({...bookingData, time: slot.time})}
+                        onClick={() => setBookingData({...bookingData, time: timeSlot})}
                         className={`p-3 rounded-lg border-2 transition-all duration-200 ${
-                          bookingData.time === slot.time
+                          bookingData.time === timeSlot
                             ? 'border-lime-500 bg-lime-50 text-lime-700'
                             : 'border-green-300 bg-green-50 text-green-700 hover:border-lime-300 hover:bg-lime-50'
                         }`}
                       >
-                        {slot.time}
+                        {timeSlot}
                       </button>
                     ))}
                   </div>

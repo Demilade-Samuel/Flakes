@@ -325,27 +325,18 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       try {
         console.log('[DEBUG] fetchAvailableSlots called with:', { serviceType, date });
         
-        let query = supabase
+        // Always fetch ALL available slots without filtering
+        const { data, error } = await supabase
           .from('available_slots')
           .select('*')
           .order('date', { ascending: true })
           .order('time', { ascending: true });
 
-        if (serviceType) {
-          query = query.eq('service_type', serviceType);
-        }
-
-        if (date) {
-          query = query.eq('date', date);
-        }
-
-        const { data, error } = await query;
-
         console.log('[DEBUG] Raw data from database:', data);
         console.log('[DEBUG] Database error:', error);
 
         if (!error && data) {
-          let formattedSlots: AvailableSlot[] = data.map(slot => ({
+          const formattedSlots: AvailableSlot[] = data.map(slot => ({
             id: slot.id,
             service_type: slot.service_type,
             date: slot.date,
@@ -356,42 +347,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
           console.log('[DEBUG] Formatted slots:', formattedSlots);
 
-          // If serviceType and date are provided (student booking), filter to only show bookable times
-          if (serviceType && date) {
-            const service = serviceDetails[serviceType as ServiceType];
-            const serviceDuration = service?.durationMinutes || 60;
-            const bufferMinutes = service?.bufferMinutes || 0;
-            
-            // Create a map of all 30-minute slots for efficient lookup
-            const slotsByTime = new Map();
-            formattedSlots.forEach(slot => {
-              slotsByTime.set(slot.time, slot);
-            });
-            
-            // Get all possible start times for this service type
-            const possibleStartTimes = generateSelectableStartTimes(serviceType as ServiceType);
-            
-            // Filter to only include start times where the full session can be accommodated
-            const validStartTimes: AvailableSlot[] = [];
-            
-            possibleStartTimes.forEach(startTime => {
-              // Check if this start time can accommodate a full session
-              if (canAccommodateSession(startTime, serviceDuration, bufferMinutes, Array.from(slotsByTime.values()))) {
-                // Create a slot object for this valid start time
-                validStartTimes.push({
-                  id: `${serviceType}-${date}-${startTime}`,
-                  service_type: serviceType as ServiceType,
-                  date: date,
-                  time: startTime,
-                  is_available: true,
-                  created_at: new Date().toISOString()
-                });
-              }
-            });
-            
-            formattedSlots = validStartTimes;
-          }
-
+          // Store all raw slots - components will filter locally
           setAvailableSlots(formattedSlots);
         }
       } catch (error) {

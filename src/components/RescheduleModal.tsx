@@ -19,29 +19,32 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
   // Fetch available slots when date changes
   React.useEffect(() => {
     if (newDate && booking) {
-      fetchAvailableSlots();
+      fetchAvailableSlots(); // Fetch all slots
     }
   }, [newDate, booking, fetchAvailableSlots]);
 
-  // Filter available slots to show only valid session start times for the current service and date
+  // Get filtered time slots for the current service type and date
   const getFilteredTimeSlots = useCallback(() => {
-    if (!booking.serviceType || !newDate) return [];
+    if (!booking?.serviceType || !newDate) return [];
 
-    // Create a map of all available 30-minute slots for efficient lookup
-    const slotMap = new Map<string, boolean>();
-    availableSlots.forEach(slot => {
-      if (slot.service_type === booking.serviceType && 
-          slot.date === newDate && 
-          slot.is_available) {
-        const key = `${slot.date}_${slot.time_slot}`;
-        slotMap.set(key, true);
-      }
-    });
+    // Filter raw slots by service type and date
+    const relevantSlots = availableSlots.filter(slot => 
+      slot.service_type === booking.serviceType && 
+      slot.date === newDate && 
+      slot.is_available
+    );
 
-    // Generate all possible start times for this service type
+    if (relevantSlots.length === 0) return [];
+
+    // Get service details
+    const service = serviceDetails[booking.serviceType];
+    const serviceDuration = service.durationMinutes;
+    const bufferMinutes = service.bufferMinutes;
+
+    // Get all possible start times for this service type
     const possibleStartTimes = generateSelectableStartTimes(booking.serviceType);
-    
-    // Filter to only include start times that can accommodate a full session
+
+    // Filter to only include start times where the full session can be accommodated
     const validStartTimes: string[] = [];
     possibleStartTimes.forEach(startTime => {
       if (canAccommodateSession(startTime, slotMap, booking.serviceType, newDate)) {
@@ -50,7 +53,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
     });
 
     return validStartTimes;
-  }, [availableSlots, booking.serviceType, newDate]);
+  }, [availableSlots, booking?.serviceType, newDate]);
 
   const filteredTimeSlots = getFilteredTimeSlots();
 
@@ -83,17 +86,9 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
     }
     
     if (!booking || !newDate || !newTime) return;
-
-    const result = await updateBookingOperation.run(booking.id, {
-      date: newDate,
-      time: newTime
-    });
-
-
-    if (result) {
-      setIsSuccess(true);
-    }
-  };
+      // Check if this start time can accommodate a full session
+      if (canAccommodateSession(startTime, serviceDuration, bufferMinutes, relevantSlots)) {
+        validStartTimes.push(startTime);
 
   const handleClose = () => {
     setNewDate('');
