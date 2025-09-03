@@ -949,6 +949,9 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.error('Error deleting available session:', error);
       return { success: false, error: 'Failed to delete session. Please try again.' };
     }
+  }, [user?.isAdmin]);
+  */
+
   const value: UserContextType = {
     user,
     bookings,
