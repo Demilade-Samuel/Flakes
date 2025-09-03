@@ -146,8 +146,6 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
       const result = await deleteSessionOperation.run(serviceType, date, startTime);
       if (result) {
         setMessage({ type: 'success', text: 'Session deleted successfully!' });
-        // Refresh the slots list
-        await refreshSlotsOperation.run();
       }
     } catch (error) {
       setMessage({ type: 'error', text: error instanceof Error ? error.message : 'Failed to delete session' });
