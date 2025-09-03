@@ -85,7 +85,7 @@ const PaymentSuccess: React.FC = () => {
               href="mailto:flakehubservices@gmail.com" 
               className="text-lime-600 hover:text-lime-700 underline"
             >
-              flakehubservices@gmail.com
+               reachout@flakeservices.com
             </a>
           </p>
         </div>
