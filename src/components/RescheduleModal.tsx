@@ -89,6 +89,8 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
       // Check if this start time can accommodate a full session
       if (canAccommodateSession(startTime, serviceDuration, bufferMinutes, relevantSlots)) {
         validStartTimes.push(startTime);
+      }
+    };
 
   const handleClose = () => {
     setNewDate('');
