@@ -362,26 +362,34 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             const serviceDuration = service?.durationMinutes || 60;
             const bufferMinutes = service?.bufferMinutes || 0;
             
-            // Group slots by time for easier checking
+            // Create a map of all 30-minute slots for efficient lookup
             const slotsByTime = new Map();
             formattedSlots.forEach(slot => {
               slotsByTime.set(slot.time, slot);
             });
             
-            // Filter to only include times where the full session duration is available
-            formattedSlots = formattedSlots.filter(slot => {
-              return canAccommodateSession(slot.time, serviceDuration, bufferMinutes, Array.from(slotsByTime.values()));
+            // Get all possible start times for this service type
+            const possibleStartTimes = generateSelectableStartTimes(serviceType as ServiceType);
+            
+            // Filter to only include start times where the full session can be accommodated
+            const validStartTimes: AvailableSlot[] = [];
+            
+            possibleStartTimes.forEach(startTime => {
+              // Check if this start time can accommodate a full session
+              if (canAccommodateSession(startTime, serviceDuration, bufferMinutes, Array.from(slotsByTime.values()))) {
+                // Create a slot object for this valid start time
+                validStartTimes.push({
+                  id: `${serviceType}-${date}-${startTime}`,
+                  service_type: serviceType as ServiceType,
+                  date: date,
+                  time: startTime,
+                  is_available: true,
+                  created_at: new Date().toISOString()
+                });
+              }
             });
             
-            // Remove duplicates and only show available slots
-            const uniqueAvailableTimes = new Set();
-            formattedSlots = formattedSlots.filter(slot => {
-              if (slot.is_available && !uniqueAvailableTimes.has(slot.time)) {
-                uniqueAvailableTimes.add(slot.time);
-                return true;
-              }
-              return false;
-            });
+            formattedSlots = validStartTimes;
           }
 
           setAvailableSlots(formattedSlots);

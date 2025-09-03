@@ -123,7 +123,7 @@ export function generateSelectableStartTimes(serviceType: ServiceType): string[]
   
   for (let startMinutes = 420; startMinutes <= dayEndMinutes; startMinutes += totalBlockMinutes) {
     // Check if this session (duration + buffer) would end before or at 9:30 PM
-    if (startMinutes + service.durationMinutes <= dayEndMinutes) {
+    if (startMinutes + totalBlockMinutes <= dayEndMinutes) {
       times.push(formatTime(startMinutes));
     }
   }
