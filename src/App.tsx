@@ -406,10 +406,10 @@ function App() {
             <div className="flex flex-col items-center justify-center min-h-[80vh] space-y-16">
               {/* First Section - Workforce */}
               <div className="text-center">
-                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-6 whitespace-nowrap">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-4 sm:mb-6 px-4 leading-tight">
                   Motivate & Engage Your <span className="text-blue-400">Workforce</span>
                 </h1>
-                <p className="text-lg sm:text-xl md:text-2xl mb-8 max-w-4xl mx-auto leading-relaxed px-4 text-gray-200">
+                <p className="text-base sm:text-lg md:text-xl lg:text-2xl mb-6 sm:mb-8 max-w-4xl mx-auto leading-relaxed px-4 text-gray-200">
                   with business-oriented and simplified Total Rewards (TR) strategy
                 </p>
                 <button
@@ -419,7 +419,7 @@ function App() {
                       trSection.scrollIntoView({ behavior: 'smooth' });
                     }
                   }}
-                  className="bg-blue-500 text-white font-bold px-8 py-4 rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105 shadow-lg text-lg flex items-center mx-auto"
+                  className="bg-blue-500 text-white font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105 shadow-lg text-base sm:text-lg flex items-center mx-auto"
                 >
                   <BookOpen className="h-5 w-5 mr-2" />
                   Explore TR Services
@@ -428,21 +428,21 @@ function App() {
 
               {/* Second Section - French Language */}
               <div className="text-center">
-                <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-6 whitespace-nowrap">
+                <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold mb-4 sm:mb-6 px-4 leading-tight">
                   Unlock Your <span className="text-lime-400">French Language</span> Skills
                 </h1>
-                <div className="mb-8 max-w-4xl mx-auto px-4">
-                  <p className="text-base sm:text-lg md:text-xl text-gray-200">
+                <div className="mb-6 sm:mb-8 max-w-4xl mx-auto px-4 space-y-2 sm:space-y-3">
+                  <p className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-200 leading-relaxed">
                     Have you just migrated to a French-speaking city, province or country?
                   </p>
-                  <p className="text-base sm:text-lg md:text-xl text-gray-200">
+                  <p className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-200 leading-relaxed">
                     Are you looking to grow your career in a French-speaking work environment?
                   </p>
-                  <p className="text-base sm:text-lg md:text-xl text-lime-300 font-medium">
+                  <p className="text-sm sm:text-base md:text-lg lg:text-xl text-lime-300 font-medium leading-relaxed">
                     At Flake Services, learn French language at your pace, convenience, ability and affordability.
                   </p>
                 </div>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center px-4">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center px-4 max-w-md sm:max-w-none mx-auto">
                   {!user && (
                     <>
                       <button
@@ -450,7 +450,7 @@ function App() {
                           setAuthModalMode('signin');
                           setIsAuthModalOpen(true);
                         }}
-                        className="bg-white text-gray-800 font-bold px-8 py-4 rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg text-lg border border-gray-300"
+                        className="bg-white text-gray-800 font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg text-base sm:text-lg border border-gray-300"
                       >
                         Sign In
                       </button>
@@ -459,7 +459,7 @@ function App() {
                           setAuthModalMode('signup');
                           setIsAuthModalOpen(true);
                         }}
-                        className="bg-lime-500 text-white font-bold px-8 py-4 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 shadow-lg text-lg"
+                        className="bg-lime-500 text-white font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 shadow-lg text-base sm:text-lg"
                       >
                         Sign Up Free
                       </button>
@@ -468,7 +468,7 @@ function App() {
                   {user && (
                     <button
                       onClick={() => handleOpenUserDashboard('profile')}
-                      className="bg-lime-500 text-white font-bold px-8 py-4 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 shadow-lg text-lg flex items-center justify-center"
+                      className="bg-lime-500 text-white font-bold px-6 sm:px-8 py-3 sm:py-4 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 shadow-lg text-base sm:text-lg flex items-center justify-center"
                     >
                       <User className="h-5 w-5 mr-2" />
                       My Account
