@@ -323,6 +323,8 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const fetchAvailableSlots = useCallback(async (serviceType?: string, date?: string): Promise<void> => {
     return withOperationLock(`fetchSlots-${serviceType || 'all'}-${date || 'all'}`, async () => {
       try {
+        console.log('[DEBUG] fetchAvailableSlots called with:', { serviceType, date });
+        
         let query = supabase
           .from('available_slots')
           .select('*')
@@ -339,6 +341,9 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
         const { data, error } = await query;
 
+        console.log('[DEBUG] Raw data from database:', data);
+        console.log('[DEBUG] Database error:', error);
+
         if (!error && data) {
           let formattedSlots: AvailableSlot[] = data.map(slot => ({
             id: slot.id,
@@ -348,6 +353,8 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             is_available: slot.is_available,
             created_at: slot.created_at
           }));
+
+          console.log('[DEBUG] Formatted slots:', formattedSlots);
 
           // If serviceType and date are provided (student booking), filter to only show bookable times
           if (serviceType && date) {
