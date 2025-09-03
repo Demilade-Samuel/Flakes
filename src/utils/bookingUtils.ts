@@ -98,11 +98,6 @@ export function generateUniversalStartTimes(): string[] {
   return ['07:00 AM', '08:30 AM', '10:00 AM', '01:00 PM', '02:30 PM', '04:00 PM', '05:30 PM', '07:00 PM', '08:30 PM'];
 }
 
-// Generate universal start times (fixed schedule)
-export function generateUniversalStartTimes(): string[] {
-  return ['07:00 AM', '08:30 AM', '10:00 AM', '01:00 PM', '02:30 PM', '04:00 PM', '05:30 PM', '07:00 PM', '08:30 PM'];
-}
-
 // Generate available time slots from 7:00 AM to 9:30 PM EST (30-minute intervals)
 export function generateAvailableTimes(): string[] {
   const times: string[] = [];
