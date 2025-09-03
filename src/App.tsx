@@ -286,7 +286,7 @@ function App() {
 
       {/* Mobile Menu - Separate from nav */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 top-16 bg-white z-50 md:hidden">
+        <div className="fixed left-0 right-0 top-16 bottom-0 bg-white z-50 md:hidden">
           <div className="h-full overflow-y-auto">
             <div className="px-4 py-6 space-y-4">
               <button
