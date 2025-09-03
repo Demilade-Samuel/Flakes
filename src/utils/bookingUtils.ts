@@ -93,6 +93,11 @@ export function getCoveredTimes(startTime: string, durationMinutes: number, buff
   return coveredTimes;
 }
 
+// Generate universal start times (fixed schedule)
+export function generateUniversalStartTimes(): string[] {
+  return ['07:00 AM', '08:30 AM', '10:00 AM', '01:00 PM', '02:30 PM', '04:00 PM', '05:30 PM', '07:00 PM', '08:30 PM'];
+}
+
 // Generate available time slots from 7:00 AM to 9:30 PM EST (30-minute intervals)
 export function generateAvailableTimes(): string[] {
   const times: string[] = [];
@@ -107,28 +112,13 @@ export function generateAvailableTimes(): string[] {
 
 // Generate selectable start times for admin based on service type
 export function generateSelectableStartTimes(serviceType: ServiceType): string[] {
-  const times: string[] = [];
-  const service = serviceDetails[serviceType];
-  
   // For corporate, return empty array as they don't use fixed time slots
-  if (serviceType === 'corporate' || service.totalBlockMinutes === 0) {
+  if (serviceType === 'corporate') {
     return [];
   }
-  
-  const totalBlockMinutes = service.totalBlockMinutes;
-  
-  // Start at 7:00 AM (420 minutes) and calculate valid start times
-  // End time is 9:30 PM (1410 minutes), so last valid start time depends on service duration
-  const dayEndMinutes = 1410; // 9:30 PM
-  
-  for (let startMinutes = 420; startMinutes <= dayEndMinutes; startMinutes += totalBlockMinutes) {
-    // Check if this session (duration + buffer) would end before or at 9:30 PM
-    if (startMinutes + totalBlockMinutes <= dayEndMinutes) {
-      times.push(formatTime(startMinutes));
-    }
-  }
-  
-  return times;
+
+  // Return universal start times for all non-corporate services
+  return generateUniversalStartTimes();
 }
 
 // Check if a time slot can accommodate a full session duration

@@ -322,14 +322,21 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const fetchAvailableSlots = useCallback(async (serviceType?: string, date?: string): Promise<void> => {
     return withOperationLock(`fetchSlots-${serviceType || 'all'}-${date || 'all'}`, async () => {
       try {
-        console.log('[DEBUG] fetchAvailableSlots called with:', { serviceType, date });
+        console.log('[DEBUG] fetchAvailableSlots called with:', { date });
         
-        // Always fetch ALL available slots without filtering
-        const { data, error } = await supabase
+        // Fetch universal slots (no service_type filtering needed)
+        let query = supabase
           .from('available_slots')
           .select('*')
           .order('date', { ascending: true })
           .order('time', { ascending: true });
+
+        // Optionally filter by date if provided
+        if (date) {
+          query = query.eq('date', date);
+        }
+
+        const { data, error } = await query;
 
         console.log('[DEBUG] Raw data from database:', data);
         console.log('[DEBUG] Database error:', error);
@@ -337,7 +344,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (!error && data) {
           const formattedSlots: AvailableSlot[] = data.map(slot => ({
             id: slot.id,
-            service_type: slot.service_type,
             date: slot.date,
             time: slot.time,
             is_available: slot.is_available,
@@ -643,7 +649,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           await supabase
             .from('available_slots')
             .update({ is_available: false })
-            .eq('service_type', bookingData.serviceType)
             .eq('date', bookingData.date)
             .eq('time', time);
         }
@@ -750,7 +755,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         await supabase
           .from('available_slots')
           .update({ is_available: true })
-          .eq('service_type', bookingData.service_type)
           .eq('date', bookingData.date)
           .eq('time', time);
       }
@@ -773,7 +777,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, [user]);
 
-  const addAvailableSlot = useCallback(async (slotData: Omit<AvailableSlot, 'id' | 'created_at' | 'is_available'>): Promise<{ success: boolean; error?: string }> => {
+  const addAvailableSlot = useCallback(async (slotData: { date: string; time: string }): Promise<{ success: boolean; error?: string }> => {
     if (!user?.isAdmin) {
       return { success: false, error: 'Admin access required' };
     }
@@ -782,7 +786,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const { data, error } = await supabase
         .from('available_slots')
         .insert({
-          service_type: slotData.service_type,
           date: slotData.date,
           time: slotData.time,
           is_available: true
@@ -792,7 +795,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       if (error) {
         if (error.code === '23505') {
-          return { success: false, error: 'A slot for this service, date, and time already exists' };
+          return { success: false, error: 'A slot for this date and time already exists' };
         }
         return { success: false, error: error.message };
       }
@@ -800,7 +803,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (data) {
         const newSlot: AvailableSlot = {
           id: data.id,
-          service_type: data.service_type,
           date: data.date,
           time: data.time,
           is_available: data.is_available,
@@ -841,19 +843,19 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, [user?.isAdmin]);
 
-  const deleteAvailableSession = useCallback(async (serviceType: string, date: string, startTime: string): Promise<{ success: boolean; error?: string }> => {
+  const deleteAvailableSession = useCallback(async (date: string, startTime: string): Promise<{ success: boolean; error?: string }> => {
     if (!user?.isAdmin) {
       return { success: false, error: 'Admin access required' };
     }
 
     try {
-      console.log(`[DEBUG] deleteAvailableSession called with:`, { serviceType, date, startTime });
+      console.log(`[DEBUG] deleteAvailableSession called with:`, { date, startTime });
       console.log(`[DEBUG] Date type:`, typeof date, `Date length:`, date?.length);
       console.log(`[DEBUG] Date value:`, JSON.stringify(date));
       
       // Validate inputs
-      if (!serviceType || !date || !startTime) {
-        console.error(`[DEBUG] Missing required parameters:`, { serviceType, date, startTime });
+      if (!date || !startTime) {
+        console.error(`[DEBUG] Missing required parameters:`, { date, startTime });
         return { success: false, error: 'Missing required parameters for deletion' };
       }
       
@@ -877,24 +879,18 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return { success: false, error: `Invalid date format: "${cleanDate}". Expected YYYY-MM-DD format.` };
       }
       
-      // Calculate all time slots covered by this session
-      const service = serviceDetails[serviceType as ServiceType];
-      const serviceDuration = service?.durationMinutes || 60;
-      const bufferMinutes = service?.bufferMinutes || 0;
-      const coveredTimes = getCoveredTimes(startTime, serviceDuration, bufferMinutes);
+      // For universal slots, we just delete the specific time slot
+      // No need to calculate covered times since each slot is independent
       
-      console.log(`[DEBUG] Deleting session: ${serviceType} on ${cleanDate} at ${startTime}`);
-      console.log(`[DEBUG] Service duration: ${serviceDuration}min, buffer: ${bufferMinutes}min`);
-      console.log(`[DEBUG] Covered times:`, coveredTimes);
+      console.log(`[DEBUG] Deleting universal slot: ${cleanDate} at ${startTime}`);
       
-      // First, let's see what slots exist for this service/date combination
+      // First, let's see what slots exist for this date
       const { data: existingSlots, error: fetchError } = await supabase
         .from('available_slots')
         .select('*')
-        .eq('service_type', serviceType)
         .eq('date', cleanDate);
       
-      console.log(`[DEBUG] Existing slots for ${serviceType} on ${cleanDate}:`, existingSlots);
+      console.log(`[DEBUG] Existing slots on ${cleanDate}:`, existingSlots);
       
       if (fetchError) {
         console.error('[DEBUG] Error fetching existing slots:', fetchError);
@@ -902,12 +898,12 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
       
       if (!existingSlots || existingSlots.length === 0) {
-        console.log('[DEBUG] No existing slots found for this service/date combination');
-        return { success: false, error: 'No slots found for this service and date' };
+        console.log('[DEBUG] No existing slots found for this date');
+        return { success: false, error: 'No slots found for this date' };
       }
       
-      // Check which of our covered times actually exist in the database
-      const slotsToDelete = existingSlots.filter(slot => coveredTimes.includes(slot.time));
+      // Check if the specific time slot exists
+      const slotsToDelete = existingSlots.filter(slot => slot.time === startTime);
       console.log(`[DEBUG] Slots that will be deleted:`, slotsToDelete);
       
       if (slotsToDelete.length === 0) {
@@ -915,13 +911,12 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return { success: false, error: 'No matching time slots found to delete' };
       }
       
-      // Delete all covered time slots in a single batch operation
+      // Delete the specific time slot
       const { error, count } = await supabase
         .from('available_slots')
         .delete({ count: 'exact' })
-        .eq('service_type', serviceType)
         .eq('date', cleanDate)
-        .in('time', coveredTimes);
+        .eq('time', startTime);
 
       console.log(`[DEBUG] Delete operation result - Error:`, error, `Count:`, count);
 
@@ -934,10 +929,8 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           code: error.code
         });
         console.error('[DEBUG] Delete operation parameters:', {
-          serviceType,
           date: cleanDate,
-          startTime,
-          coveredTimes
+          startTime
         });
         return { success: false, error: error.message };
       }
@@ -947,14 +940,12 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return { success: false, error: 'No slots were found to delete. They may have already been removed.' };
       }
 
-      console.log(`[DEBUG] Successfully deleted ${count} slots for session: ${serviceType} ${cleanDate} ${startTime}`);
+      console.log(`[DEBUG] Successfully deleted ${count} slot: ${cleanDate} ${startTime}`);
 
       // Update local state immediately to remove deleted slots
       setAvailableSlots(prev => {
         const filtered = prev.filter(slot => 
-          !(slot.service_type === serviceType && 
-            slot.date === cleanDate && 
-            coveredTimes.includes(slot.time))
+          !(slot.date === cleanDate && slot.time === startTime)
         );
         console.log(`[DEBUG] Local state updated: removed ${prev.length - filtered.length} slots`);
         return filtered;

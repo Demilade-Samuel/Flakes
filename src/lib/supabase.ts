@@ -55,7 +55,6 @@ export interface CorporateRequest {
 
 export interface AvailableSlot {
   id: string;
-  service_type: ServiceType; // Use ServiceType from bookingUtils
   date: string;
   time: string;
   is_available: boolean;

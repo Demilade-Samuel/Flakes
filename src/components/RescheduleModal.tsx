@@ -27,9 +27,8 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
   const getFilteredTimeSlots = useCallback(() => {
     if (!booking?.serviceType || !newDate) return [];
 
-    // Filter raw slots by service type and date
+    // Filter universal slots by date only
     const relevantSlots = availableSlots.filter(slot => 
-      slot.service_type === booking.serviceType && 
       slot.date === newDate && 
       slot.is_available
     );
@@ -41,7 +40,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
     const serviceDuration = service.durationMinutes;
     const bufferMinutes = service.bufferMinutes;
 
-    // Get all possible start times for this service type
+    // Get all universal start times
     const possibleStartTimes = generateSelectableStartTimes(booking.serviceType);
 
     // Filter to only include start times where the full session can be accommodated
@@ -53,7 +52,6 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
     });
 
     return validStartTimes;
-  }, [availableSlots, booking?.serviceType, newDate]);
 
   const filteredTimeSlots = getFilteredTimeSlots();
 
