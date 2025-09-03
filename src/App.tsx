@@ -428,17 +428,17 @@ function App() {
 
               {/* Second Section - French Language */}
               <div className="text-center">
-                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-6 whitespace-nowrap">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-6 whitespace-nowrap">
                   Unlock Your <span className="text-lime-400">French Language</span> Skills
                 </h1>
-                <div className="space-y-4 mb-8 max-w-4xl mx-auto px-4">
-                  <p className="text-lg sm:text-xl md:text-2xl text-gray-200">
+                <div className="mb-8 max-w-4xl mx-auto px-4">
+                  <p className="text-base sm:text-lg md:text-xl text-gray-200">
                     Have you just migrated to a French-speaking city, province or country?
                   </p>
-                  <p className="text-lg sm:text-xl md:text-2xl text-gray-200">
+                  <p className="text-base sm:text-lg md:text-xl text-gray-200">
                     Are you looking to grow your career in a French-speaking work environment?
                   </p>
-                  <p className="text-lg sm:text-xl md:text-2xl text-lime-300 font-medium">
+                  <p className="text-base sm:text-lg md:text-xl text-lime-300 font-medium">
                     At Flake Services, learn French language at your pace, convenience, ability and affordability.
                   </p>
                 </div>
