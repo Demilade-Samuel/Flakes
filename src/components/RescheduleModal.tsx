@@ -47,7 +47,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
     // Filter to only include start times where the full session can be accommodated
     const validStartTimes: string[] = [];
     possibleStartTimes.forEach(startTime => {
-      if (canAccommodateSession(startTime, slotMap, booking.serviceType, newDate)) {
+      if (canAccommodateSession(startTime, serviceDuration, bufferMinutes, relevantSlots)) {
         validStartTimes.push(startTime);
       }
     });
@@ -62,11 +62,6 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
     console.log('updateBookingOperation: Starting reschedule');
     const result = await updateBooking(bookingId, updateData);
     if (!result.success) {
-      throw new Error(result.error || 'Reschedule failed');
-    }
-    console.log('updateBookingOperation: Reschedule completed');
-    return result;
-  }, { timeout: 10000 });
 
   const getServiceTitle = (serviceType: string) => {
     switch (serviceType) {

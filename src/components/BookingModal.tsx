@@ -4,7 +4,7 @@ import { useUser } from '../contexts/UserContext';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
 import { supabase } from '../lib/supabase';
 import { createCheckoutSession } from '../lib/stripe';
-import { serviceDetails, ServiceType } from '../utils/bookingUtils';
+import { serviceDetails, ServiceType, generateSelectableStartTimes, canAccommodateSession } from '../utils/bookingUtils';
 
 interface BookingModalProps {
   isOpen: boolean;
