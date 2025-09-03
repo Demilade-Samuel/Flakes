@@ -737,7 +737,7 @@ function App() {
                 Ready to optimize/simplify/transform your Total Rewards?
               </h3>
               <p className="text-lg text-gray-600">
-                Contact us for a TR Audit/Analysis/Enquiry: reachout@flakeservices.com
+                Contact us for a TR Audit/Analysis/Enquiry: <a href="mailto:reachout@flakeservices.com" className="text-blue-600 hover:text-blue-800 underline">reachout@flakeservices.com</a>
               </p>
             </div>
           </div>
