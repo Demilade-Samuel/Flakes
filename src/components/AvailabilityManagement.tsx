@@ -158,6 +158,8 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
       if (result) {
         setMessage({ type: 'success', text: 'Session deleted successfully!' });
         console.log('Delete operation completed successfully');
+        // Refresh the slots list to update the display
+        await refreshSlotsOperation.run();
       } else {
         console.log('Delete operation returned false');
         setMessage({ type: 'error', text: 'Failed to delete session' });
@@ -435,23 +437,7 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
             {Object.keys(groupedSessions).sort().map((date) => (
               <div key={date} className="bg-gray-50 rounded-lg p-4">
                 <h5 className="font-semibold text-gray-900 mb-3">
-                  {(() => {
-                    // Parse date string (YYYY-MM-DD) in local timezone
-                    const [year, month, day] = date.split('-').map(Number);
-                    const dateObj = new Date(year, month - 1, day); // month is 0-indexed
-                    
-                    // Check if date is valid
-                    if (isNaN(dateObj.getTime())) {
-                      return 'Invalid Date';
-                    }
-                    
-                    return dateObj.toLocaleDateString('en-US', {
-                      weekday: 'long',
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric'
-                    });
-                  })()}
+                  {date}
                 </h5>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
