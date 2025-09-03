@@ -32,30 +32,9 @@ html, body {
     padding-bottom: env(safe-area-inset-bottom);
   }
   
-  /* Ensure mobile menu content is visible */
+  /* Ensure mobile menu is properly displayed */
   .mobile-menu-content {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-  
-  /* Force mobile menu to be visible */
-  nav .md\\:hidden {
     display: block !important;
-  }
-  
-  /* Ensure mobile menu appears above content */
-  nav {
-    position: relative;
-  }
-  
-  /* Mobile menu positioning */
-  .mobile-menu {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    z-index: 1000;
   }
 }
 

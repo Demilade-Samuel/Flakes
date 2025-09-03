@@ -282,116 +282,115 @@ function App() {
             </button>
           </div>
         </div>
-
-        {/* Mobile Menu */}
-        {isMobileMenuOpen && (
-          <div className="md:hidden bg-white shadow-lg border-t border-gray-200 z-50">
-            <div className="px-4 py-6 space-y-3">
-              <button
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  setIsAboutPageOpen(true);
-                }}
-                className="block w-full text-left text-gray-700 hover:text-lime-600 font-medium py-2 transition-colors"
-              >
-                About
-              </button>
-              
-              <div className="border-t border-gray-200 pt-3 space-y-2">
-                <p className="text-sm font-medium text-gray-500 mb-2">Services</p>
-                <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    const frenchSection = document.getElementById('french-services-section');
-                    if (frenchSection) {
-                      frenchSection.scrollIntoView({ behavior: 'smooth' });
-                    }
-                  }}
-                  className="block w-full text-left text-gray-700 hover:text-lime-600 py-2 pl-4 transition-colors"
-                >
-                  French Language Classes
-                </button>
-                <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    const trSection = document.getElementById('tr-services-section');
-                    if (trSection) {
-                      trSection.scrollIntoView({ behavior: 'smooth' });
-                    }
-                  }}
-                  className="block w-full text-left text-gray-700 hover:text-lime-600 py-2 pl-4 transition-colors"
-                >
-                  Total Rewards Consulting
-                </button>
-              </div>
-
-              <button
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  const contactSection = document.querySelector('.bg-cover.bg-center.bg-no-repeat');
-                  if (contactSection) {
-                    contactSection.scrollIntoView({ behavior: 'smooth' });
-                  }
-                }}
-                className="block w-full text-left text-gray-700 hover:text-lime-600 font-medium py-2 transition-colors"
-              >
-                Contact
-              </button>
-
-              {user ? (
-                <div className="border-t border-gray-200 pt-3 space-y-3">
-                  {isAdmin && (
-                    <button
-                      onClick={() => {
-                        setIsMobileMenuOpen(false);
-                        setIsAdminDashboardOpen(true);
-                      }}
-                      className="flex items-center justify-center w-full bg-red-500 text-white px-4 py-3 rounded-lg hover:bg-red-600 transition-colors font-medium"
-                    >
-                      <Shield className="h-4 w-4 mr-2" />
-                      Admin Dashboard
-                    </button>
-                  )}
-                  <button
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      handleOpenUserDashboard('profile');
-                    }}
-                    className="flex items-center justify-center w-full bg-lime-500 text-white px-4 py-3 rounded-lg hover:bg-lime-600 transition-colors font-medium"
-                  >
-                    <User className="h-4 w-4 mr-2" />
-                    My Account
-                  </button>
-                </div>
-              ) : (
-                <div className="border-t border-gray-200 pt-3 space-y-3">
-                  <button
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      setAuthModalMode('signin');
-                      setIsAuthModalOpen(true);
-                    }}
-                    className="w-full bg-gray-100 text-gray-700 hover:text-lime-600 font-medium py-3 px-4 rounded-lg hover:bg-lime-50 transition-colors text-center"
-                  >
-                    Sign In
-                  </button>
-                  <button
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      setAuthModalMode('signup');
-                      setIsAuthModalOpen(true);
-                    }}
-                    className="w-full bg-lime-500 text-white px-4 py-3 rounded-lg hover:bg-lime-600 transition-colors font-medium text-center"
-                  >
-                    Sign Up
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
       </nav>
 
+      {/* Mobile Menu - Full Screen Overlay */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 top-16 bg-white shadow-lg z-50 overflow-y-auto mobile-menu-content md:hidden">
+          <div className="px-6 py-8 space-y-6">
+            <button
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                setIsAboutPageOpen(true);
+              }}
+              className="w-full text-left text-gray-700 hover:text-lime-600 font-medium py-3 px-4 rounded-lg hover:bg-lime-50 transition-colors"
+            >
+              About
+            </button>
+            
+            <div className="border-t border-gray-200 pt-6 space-y-4">
+              <p className="text-sm font-bold text-gray-900 mb-4 px-4">Services</p>
+              <button
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  const frenchSection = document.getElementById('french-services-section');
+                  if (frenchSection) {
+                    frenchSection.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
+                className="w-full text-left text-gray-700 hover:text-lime-600 py-3 px-8 rounded-lg hover:bg-lime-50 transition-colors"
+              >
+                French Language Classes
+              </button>
+              <button
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  const trSection = document.getElementById('tr-services-section');
+                  if (trSection) {
+                    trSection.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
+                className="w-full text-left text-gray-700 hover:text-lime-600 py-3 px-8 rounded-lg hover:bg-lime-50 transition-colors"
+              >
+                Total Rewards Consulting
+              </button>
+            </div>
+
+            <button
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                const contactSection = document.querySelector('.bg-cover.bg-center.bg-no-repeat');
+                if (contactSection) {
+                  contactSection.scrollIntoView({ behavior: 'smooth' });
+                }
+              }}
+              className="w-full text-left text-gray-700 hover:text-lime-600 font-medium py-3 px-4 rounded-lg hover:bg-lime-50 transition-colors"
+            >
+              Contact
+            </button>
+
+            {user ? (
+              <div className="border-t border-gray-200 pt-6 space-y-4">
+                {isAdmin && (
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      setIsAdminDashboardOpen(true);
+                    }}
+                    className="w-full bg-red-500 text-white px-6 py-4 rounded-lg hover:bg-red-600 transition-colors font-medium text-center flex items-center justify-center"
+                  >
+                    <Shield className="h-5 w-5 mr-2" />
+                    Admin Dashboard
+                  </button>
+                )}
+                <button
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    handleOpenUserDashboard('profile');
+                  }}
+                  className="w-full bg-lime-500 text-white px-6 py-4 rounded-lg hover:bg-lime-600 transition-colors font-medium text-center flex items-center justify-center"
+                >
+                  <User className="h-5 w-5 mr-2" />
+                  My Account
+                </button>
+              </div>
+            ) : (
+              <div className="border-t border-gray-200 pt-6 space-y-4">
+                <button
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    setAuthModalMode('signin');
+                    setIsAuthModalOpen(true);
+                  }}
+                  className="w-full bg-gray-100 text-gray-700 hover:text-lime-600 font-medium py-4 px-6 rounded-lg hover:bg-lime-50 transition-colors text-center"
+                >
+                  Sign In
+                </button>
+                <button
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    setAuthModalMode('signup');
+                    setIsAuthModalOpen(true);
+                  }}
+                  className="w-full bg-lime-500 text-white px-6 py-4 rounded-lg hover:bg-lime-600 transition-colors font-medium text-center"
+                >
+                  Sign Up
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Main Content */}
       <>
