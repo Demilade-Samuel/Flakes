@@ -142,12 +142,18 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
   };
 
   const handleDeleteSession = async (serviceType: string, date: string, startTime: string) => {
+    console.log(`handleDeleteSession called with: ${serviceType}, ${date}, ${startTime}`);
     try {
       const result = await deleteSessionOperation.run(serviceType, date, startTime);
       if (result) {
         setMessage({ type: 'success', text: 'Session deleted successfully!' });
+        console.log('Delete operation completed successfully');
+      } else {
+        console.log('Delete operation returned false');
+        setMessage({ type: 'error', text: 'Failed to delete session' });
       }
     } catch (error) {
+      console.error('Delete operation failed:', error);
       setMessage({ type: 'error', text: error instanceof Error ? error.message : 'Failed to delete session' });
     }
   };

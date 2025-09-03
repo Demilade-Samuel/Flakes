@@ -884,6 +884,59 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       
       console.log(`Deleting session: ${serviceType} on ${date} at ${startTime}, covering times:`, coveredTimes);
       
+      // Delete all covered time slots one by one to ensure proper deletion
+      let deletedCount = 0;
+      for (const time of coveredTimes) {
+        const { error } = await supabase
+          .from('available_slots')
+          .delete()
+          .eq('service_type', serviceType)
+          .eq('date', date)
+          .eq('time', time);
+
+        if (error) {
+          console.error(`Error deleting slot ${time}:`, error);
+        } else {
+          deletedCount++;
+          console.log(`Successfully deleted slot: ${serviceType} ${date} ${time}`);
+        }
+      }
+
+      console.log(`Deleted ${deletedCount} out of ${coveredTimes.length} slots`);
+
+      // Refresh the available slots from database to ensure UI is in sync
+      await fetchAvailableSlots();
+
+      // Also update local state to remove the deleted slots immediately
+      setAvailableSlots(prev => prev.filter(slot => 
+        !(slot.service_type === serviceType && 
+          slot.date === date && 
+          coveredTimes.includes(slot.time))
+      ));
+
+      return { success: true };
+    } catch (error) {
+      console.error('Error deleting available session:', error);
+      return { success: false, error: 'Failed to delete session. Please try again.' };
+    }
+  }, [user?.isAdmin, fetchAvailableSlots]);
+
+  // Remove the old deleteAvailableSession implementation
+  /*
+  const deleteAvailableSession = useCallback(async (serviceType: string, date: string, startTime: string): Promise<{ success: boolean; error?: string }> => {
+    if (!user?.isAdmin) {
+      return { success: false, error: 'Admin access required' };
+    }
+
+    try {
+      // Calculate all time slots covered by this session
+      const service = serviceDetails[serviceType as ServiceType];
+      const serviceDuration = service?.durationMinutes || 60;
+      const bufferMinutes = service?.bufferMinutes || 0;
+      const coveredTimes = getCoveredTimes(startTime, serviceDuration, bufferMinutes);
+      
+      console.log(`Deleting session: ${serviceType} on ${date} at ${startTime}, covering times:`, coveredTimes);
+      
       // Delete all covered time slots in a single operation
       const { error } = await supabase
         .from('available_slots')
