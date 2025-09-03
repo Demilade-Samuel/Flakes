@@ -71,6 +71,7 @@ const ContactUsSection: React.FC = () => {
 
   return (
     <div 
+      id="contact-us-section"
       className="relative py-20 bg-cover bg-center bg-no-repeat"
       style={{
         backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2')`

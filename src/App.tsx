@@ -217,10 +217,10 @@ function App() {
               </div>
 
               <a
-                href="#contact"
+                href="#contact-us-section"
                 onClick={(e) => {
                   e.preventDefault();
-                  const contactSection = document.querySelector('.bg-cover.bg-center.bg-no-repeat');
+                  const contactSection = document.getElementById('contact-us-section');
                   if (contactSection) {
                     contactSection.scrollIntoView({ behavior: 'smooth' });
                   }
@@ -331,7 +331,7 @@ function App() {
                 <button
                   onClick={() => {
                     setIsNewMobileMenuOpen(false);
-                    const contactSection = document.querySelector('.bg-cover.bg-center.bg-no-repeat');
+                    const contactSection = document.getElementById('contact-us-section');
                     if (contactSection) {
                       contactSection.scrollIntoView({ behavior: 'smooth' });
                     }
