@@ -54,7 +54,6 @@ export interface CorporateRequest {
 }
 
 export interface AvailableSlot {
-  id: string;
   date: string;
   time: string;
   is_available: boolean;

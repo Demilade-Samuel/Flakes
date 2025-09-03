@@ -58,7 +58,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
   const getFilteredTimeSlots = () => {
     if (!bookingData.date || serviceType === 'corporate') return [];
 
-    // Filter universal slots by date only
+    // Filter slots by date and availability
     const relevantSlots = availableSlots.filter(slot => 
       slot.date === bookingData.date && 
       slot.is_available
@@ -71,7 +71,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
     const serviceDuration = service.durationMinutes;
     const bufferMinutes = service.bufferMinutes;
 
-    // Get all universal start times
+    // Get all possible start times
     const possibleStartTimes = generateSelectableStartTimes(serviceType);
 
     // Filter to only include start times where the full session can be accommodated

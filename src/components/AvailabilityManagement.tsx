@@ -228,7 +228,7 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               <Clock className="inline h-4 w-4 mr-1" />
-              Universal Time Slots (EST)
+              Available Time Slots (EST)
             </label>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
               {availableTimes.map((time) => (
@@ -261,7 +261,7 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
             ) : (
               <>
                 <Plus className="inline h-4 w-4 mr-2" />
-                Add Universal Time Slot
+                Add Time Slot (All Classes)
               </>
             )}
           </button>
@@ -271,7 +271,7 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
       {/* Existing Slots Display */}
       <div>
         <h4 className="text-lg font-semibold text-gray-900 mb-4">
-          Universal Available Time Slots
+          Available Time Slots (All Classes)
           {selectedDate && (
             <span className="text-sm font-normal text-gray-600">
               {' '}for {selectedDate}

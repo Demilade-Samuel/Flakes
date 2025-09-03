@@ -320,7 +320,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, [withOperationLock]);
 
   const fetchAvailableSlots = useCallback(async (serviceType?: string, date?: string): Promise<void> => {
-    return withOperationLock(`fetchSlots-${serviceType || 'all'}-${date || 'all'}`, async () => {
+    return withOperationLock(`fetchSlots-${date || 'all'}`, async () => {
       try {
         console.log('[DEBUG] fetchAvailableSlots called with:', { date });
         
@@ -850,12 +850,9 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     try {
       console.log(`[DEBUG] deleteAvailableSession called with:`, { date, startTime });
-      console.log(`[DEBUG] Date type:`, typeof date, `Date length:`, date?.length);
-      console.log(`[DEBUG] Date value:`, JSON.stringify(date));
       
       // Validate inputs
       if (!date || !startTime) {
-        console.error(`[DEBUG] Missing required parameters:`, { date, startTime });
         return { success: false, error: 'Missing required parameters for deletion' };
       }
       
@@ -867,7 +864,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         
         // If date is just a year, this indicates a data corruption issue
         if (/^\d{4}$/.test(cleanDate)) {
-          console.error(`[DEBUG] Date appears to be corrupted (year only): "${cleanDate}"`);
           return { success: false, error: `Date appears corrupted: "${cleanDate}". Expected format: YYYY-MM-DD` };
         }
       }
@@ -875,43 +871,12 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // Validate date format (should be YYYY-MM-DD)
       const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
       if (!dateRegex.test(cleanDate)) {
-        console.error(`[DEBUG] Invalid date format: "${cleanDate}". Expected YYYY-MM-DD`);
         return { success: false, error: `Invalid date format: "${cleanDate}". Expected YYYY-MM-DD format.` };
       }
       
-      // For universal slots, we just delete the specific time slot
-      // No need to calculate covered times since each slot is independent
-      
+      // Delete the specific universal time slot
       console.log(`[DEBUG] Deleting universal slot: ${cleanDate} at ${startTime}`);
       
-      // First, let's see what slots exist for this date
-      const { data: existingSlots, error: fetchError } = await supabase
-        .from('available_slots')
-        .select('*')
-        .eq('date', cleanDate);
-      
-      console.log(`[DEBUG] Existing slots on ${cleanDate}:`, existingSlots);
-      
-      if (fetchError) {
-        console.error('[DEBUG] Error fetching existing slots:', fetchError);
-        return { success: false, error: `Failed to fetch existing slots: ${fetchError.message}` };
-      }
-      
-      if (!existingSlots || existingSlots.length === 0) {
-        console.log('[DEBUG] No existing slots found for this date');
-        return { success: false, error: 'No slots found for this date' };
-      }
-      
-      // Check if the specific time slot exists
-      const slotsToDelete = existingSlots.filter(slot => slot.time === startTime);
-      console.log(`[DEBUG] Slots that will be deleted:`, slotsToDelete);
-      
-      if (slotsToDelete.length === 0) {
-        console.log('[DEBUG] No matching slots found to delete');
-        return { success: false, error: 'No matching time slots found to delete' };
-      }
-      
-      // Delete the specific time slot
       const { error, count } = await supabase
         .from('available_slots')
         .delete({ count: 'exact' })
@@ -922,38 +887,26 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       if (error) {
         console.error('[DEBUG] Supabase delete error:', error);
-        console.error('[DEBUG] Full error details:', {
-          message: error.message,
-          details: error.details,
-          hint: error.hint,
-          code: error.code
-        });
-        console.error('[DEBUG] Delete operation parameters:', {
-          date: cleanDate,
-          startTime
-        });
         return { success: false, error: error.message };
       }
 
       if (count === 0) {
-        console.log('[DEBUG] No slots were deleted (count = 0)');
         return { success: false, error: 'No slots were found to delete. They may have already been removed.' };
       }
 
-      console.log(`[DEBUG] Successfully deleted ${count} slot: ${cleanDate} ${startTime}`);
+      console.log(`[DEBUG] Successfully deleted ${count} slot(s): ${cleanDate} ${startTime}`);
 
       // Update local state immediately to remove deleted slots
       setAvailableSlots(prev => {
         const filtered = prev.filter(slot => 
           !(slot.date === cleanDate && slot.time === startTime)
         );
-        console.log(`[DEBUG] Local state updated: removed ${prev.length - filtered.length} slots`);
         return filtered;
       });
 
       return { success: true };
     } catch (error) {
-      console.error('[DEBUG] Unexpected error deleting available session:', error);
+      console.error('Unexpected error deleting available session:', error);
       return { success: false, error: 'Failed to delete session. Please try again.' };
     }
   }, [user?.isAdmin]);
