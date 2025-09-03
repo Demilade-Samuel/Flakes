@@ -104,12 +104,6 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
       console.error('Failed to reschedule:', error);
     }
   };
-      });
-      setIsSuccess(true);
-    } catch (error) {
-      console.error('Failed to reschedule:', error);
-    }
-  };
 
   const handleClose = () => {
     setNewDate('');
