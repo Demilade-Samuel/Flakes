@@ -57,6 +57,7 @@ interface UserContextType {
   deleteAvailableSlot: (slotId: string) => Promise<{ success: boolean; error?: string }>;
   deleteAvailableSession: (serviceType: string, date: string, startTime: string) => Promise<{ success: boolean; error?: string }>;
   fetchAvailableSlots: (serviceType?: string, date?: string) => Promise<void>;
+  clearAllAvailableSlots: () => Promise<{ success: boolean; error?: string }>;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -918,6 +919,36 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, [user?.isAdmin]);
 
 
+  const clearAllAvailableSlots = useCallback(async (): Promise<{ success: boolean; error?: string }> => {
+    if (!user?.isAdmin) {
+      return { success: false, error: 'Admin access required' };
+    }
+
+    try {
+      console.log('clearAllAvailableSlots: Starting to clear all slots');
+      
+      const { error, count } = await supabase
+        .from('available_slots')
+        .delete({ count: 'exact' })
+        .neq('id', '00000000-0000-0000-0000-000000000000'); // Delete all records
+
+      if (error) {
+        console.error('Error clearing all slots:', error);
+        return { success: false, error: error.message };
+      }
+
+      console.log(`Successfully cleared ${count} available slots`);
+
+      // Update local state to empty array
+      setAvailableSlots([]);
+
+      return { success: true };
+    } catch (error) {
+      console.error('Error clearing all available slots:', error);
+      return { success: false, error: 'Failed to clear slots. Please try again.' };
+    }
+  }, [user?.isAdmin]);
+
   const value: UserContextType = {
     user,
     bookings,
@@ -937,7 +968,8 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     addAvailableSlot,
     deleteAvailableSlot,
     deleteAvailableSession,
-    fetchAvailableSlots
+    fetchAvailableSlots,
+    clearAllAvailableSlots
   };
 
   return (

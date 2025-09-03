@@ -10,7 +10,7 @@ interface AvailabilityManagementProps {
 }
 
 const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose }) => {
-  const { availableSlots, addAvailableSlot, deleteAvailableSession, fetchAvailableSlots } = useUser();
+  const { availableSlots, addAvailableSlot, deleteAvailableSession, fetchAvailableSlots, clearAllAvailableSlots } = useUser();
   const [selectedServiceType, setSelectedServiceType] = useState<ServiceType>('individual');
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
@@ -52,6 +52,16 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
     console.log('refreshSlotsOperation: Slots refreshed successfully');
     return true;
   }, { timeout: 10000 });
+
+  const clearAllSlotsOperation = useAsyncOperation(async () => {
+    console.log('clearAllSlotsOperation: Clearing all slots');
+    const result = await clearAllAvailableSlots();
+    if (!result.success) {
+      throw new Error(result.error || 'Failed to clear all slots');
+    }
+    console.log('clearAllSlotsOperation: All slots cleared successfully');
+    return result;
+  }, { timeout: 15000 });
 
   // Load slots on component mount
   useEffect(() => {
@@ -155,6 +165,23 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
     } catch (error) {
       console.error('Delete operation failed:', error);
       setMessage({ type: 'error', text: error instanceof Error ? error.message : 'Failed to delete session' });
+    }
+  };
+
+  const handleClearAllSlots = async () => {
+    if (!confirm('Are you sure you want to delete ALL available time slots? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      const result = await clearAllSlotsOperation.run();
+      if (result) {
+        setMessage({ type: 'success', text: 'All available slots have been cleared successfully!' });
+        setSelectedDate('');
+        setSelectedTime('');
+      }
+    } catch (error) {
+      setMessage({ type: 'error', text: error instanceof Error ? error.message : 'Failed to clear all slots' });
     }
   };
 
@@ -270,6 +297,14 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
         >
           <RefreshCw className={`h-4 w-4 mr-2 ${refreshSlotsOperation.loading ? 'animate-spin' : ''}`} />
           Refresh
+        </button>
+        <button
+          onClick={handleClearAllSlots}
+          disabled={clearAllSlotsOperation.loading}
+          className="flex items-center bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+        >
+          <Trash2 className={`h-4 w-4 mr-2 ${clearAllSlotsOperation.loading ? 'animate-spin' : ''}`} />
+          {clearAllSlotsOperation.loading ? 'Clearing...' : 'Clear All Slots'}
         </button>
       </div>
 
