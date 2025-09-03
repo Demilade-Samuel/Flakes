@@ -84,7 +84,7 @@ const ContactUsSection: React.FC = () => {
           </h2>
           <div className="w-24 h-1 bg-lime-400 mx-auto mb-6"></div>
           <p className="text-base sm:text-lg md:text-xl text-gray-200 px-4">
-            Have questions about our French language services? We'd love to hear from you!
+            Have questions about our services/solutions? We'd love to hear from you!
           </p>
         </div>
 
