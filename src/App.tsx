@@ -479,6 +479,15 @@ function App() {
                       </button>
                     </>
                   )}
+                  {user && (
+                    <button
+                      onClick={() => handleOpenUserDashboard('profile')}
+                      className="bg-lime-500 text-white font-bold px-8 py-4 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 shadow-lg text-lg flex items-center justify-center"
+                    >
+                      <User className="h-5 w-5 mr-2" />
+                      My Account
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

@@ -3,6 +3,7 @@ import { Calendar, Clock, Plus, Trash2, AlertCircle, CheckCircle, RefreshCw } fr
 import { useUser } from '../contexts/UserContext';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
 import { AvailableSlot } from '../lib/supabase';
+import { generateAvailableTimes, serviceDetails, ServiceType } from '../utils/bookingUtils';
 
 interface AvailabilityManagementProps {
   onClose: () => void;
@@ -10,21 +11,19 @@ interface AvailabilityManagementProps {
 
 const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose }) => {
   const { availableSlots, addAvailableSlot, deleteAvailableSlot, fetchAvailableSlots } = useUser();
-  const [selectedServiceType, setSelectedServiceType] = useState<'individual' | 'group' | 'exam' | 'corporate'>('individual');
+  const [selectedServiceType, setSelectedServiceType] = useState<ServiceType>('individual');
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Available time options
-  const availableTimes = [
-    '09:00 AM', '10:30 AM', '12:00 PM', '01:30 PM', '03:00 PM', '04:30 PM', '06:00 PM', '07:30 PM'
-  ];
+  const availableTimes = generateAvailableTimes();
 
   const serviceTypes = [
-    { value: 'individual', label: 'Individual French Class', color: 'lime' },
-    { value: 'group', label: 'Group French Class', color: 'blue' },
-    { value: 'exam', label: 'French Exam Preparation', color: 'yellow' },
-    { value: 'corporate', label: 'Corporate Training', color: 'gray' }
+    { value: 'individual' as ServiceType, label: serviceDetails.individual.title, color: 'lime' },
+    { value: 'group' as ServiceType, label: serviceDetails.group.title, color: 'blue' },
+    { value: 'exam' as ServiceType, label: serviceDetails.exam.title, color: 'yellow' },
+    { value: 'corporate' as ServiceType, label: serviceDetails.corporate.title, color: 'gray' }
   ];
 
   // Initialize async operations
@@ -195,15 +194,15 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               <Clock className="inline h-4 w-4 mr-1" />
-              Time
+              Time (EST) - Duration: {serviceDetails[selectedServiceType].duration}
             </label>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-60 overflow-y-auto">
               {availableTimes.map((time) => (
                 <button
                   key={time}
                   type="button"
                   onClick={() => setSelectedTime(time)}
-                  className={`p-3 rounded-lg border-2 transition-all duration-200 ${
+                  className={`p-2 text-sm rounded-lg border-2 transition-all duration-200 ${
                     selectedTime === time
                       ? 'border-red-500 bg-red-50 text-red-700'
                       : 'border-gray-300 hover:border-red-300 hover:bg-red-50'
@@ -271,14 +270,22 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
                     .map((slot) => (
                       <div
                         key={slot.id}
-                        className={`p-4 rounded-lg border-2 ${getServiceColor(slot.service_type)}`}
+                        className={`p-4 rounded-lg border-2 ${
+                          slot.is_available 
+                            ? 'bg-green-100 border-green-300 text-green-800' 
+                            : 'bg-gray-100 border-gray-300 text-gray-600'
+                        }`}
                       >
                         <div className="flex items-center justify-between mb-2">
                           <span className="font-medium">{slot.time}</span>
                           <button
                             onClick={() => handleDeleteSlot(slot.id)}
                             disabled={deleteSlotOperation.loading}
-                            className="text-red-500 hover:text-red-700 transition-colors disabled:opacity-50"
+                            className={`transition-colors disabled:opacity-50 ${
+                              slot.is_available 
+                                ? 'text-red-500 hover:text-red-700' 
+                                : 'text-gray-400 hover:text-gray-600'
+                            }`}
                             title="Delete slot"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -286,7 +293,11 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
                         </div>
                         <p className="text-sm">{getServiceLabel(slot.service_type)}</p>
                         <p className="text-xs mt-1">
-                          Status: {slot.is_available ? 'Available' : 'Booked'}
+                          <span className={`font-medium ${
+                            slot.is_available ? 'text-green-700' : 'text-gray-500'
+                          }`}>
+                            {slot.is_available ? '✓ Available' : '✗ Booked'}
+                          </span>
                         </p>
                       </div>
                     ))}

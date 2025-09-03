@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback, useRef } from 'react';
 import { supabase, CorporateRequest, AvailableSlot } from '../lib/supabase';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
+import { serviceDetails, getCoveredTimes, ServiceType, canAccommodateSession } from '../utils/bookingUtils';
 
 export interface User {
   id: string;
@@ -337,7 +338,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         const { data, error } = await query;
 
         if (!error && data) {
-          const formattedSlots: AvailableSlot[] = data.map(slot => ({
+          let formattedSlots: AvailableSlot[] = data.map(slot => ({
             id: slot.id,
             service_type: slot.service_type,
             date: slot.date,
@@ -345,6 +346,32 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             is_available: slot.is_available,
             created_at: slot.created_at
           }));
+
+          // If serviceType and date are provided (student booking), filter to only show bookable times
+          if (serviceType && date) {
+            const serviceDuration = serviceDetails[serviceType as ServiceType]?.durationMinutes || 60;
+            
+            // Group slots by time for easier checking
+            const slotsByTime = new Map();
+            formattedSlots.forEach(slot => {
+              slotsByTime.set(slot.time, slot);
+            });
+            
+            // Filter to only include times where the full session duration is available
+            formattedSlots = formattedSlots.filter(slot => {
+              return canAccommodateSession(slot.time, serviceDuration, Array.from(slotsByTime.values()));
+            });
+            
+            // Remove duplicates and only show available slots
+            const uniqueAvailableTimes = new Set();
+            formattedSlots = formattedSlots.filter(slot => {
+              if (slot.is_available && !uniqueAvailableTimes.has(slot.time)) {
+                uniqueAvailableTimes.add(slot.time);
+                return true;
+              }
+              return false;
+            });
+          }
 
           setAvailableSlots(formattedSlots);
         }
@@ -631,6 +658,20 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
 
       if (data) {
+        // Mark the covered time slots as unavailable
+        const serviceDuration = serviceDetails[bookingData.serviceType as ServiceType]?.durationMinutes || 60;
+        const coveredTimes = getCoveredTimes(bookingData.time, serviceDuration);
+        
+        // Update all covered time slots to unavailable
+        for (const time of coveredTimes) {
+          await supabase
+            .from('available_slots')
+            .update({ is_available: false })
+            .eq('service_type', bookingData.serviceType)
+            .eq('date', bookingData.date)
+            .eq('time', time);
+        }
+
         const newBooking: Booking = {
           id: data.id,
           userId: data.user_id,
@@ -646,6 +687,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         
         if (user.isAdmin) {
           await loadAllBookings();
+          await fetchAvailableSlots(); // Refresh admin view
         }
         
         return { success: true };
@@ -699,6 +741,18 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     try {
+      // First, get the booking details before cancelling
+      const { data: bookingData, error: fetchError } = await supabase
+        .from('bookings')
+        .select('service_type, date, time')
+        .eq('id', bookingId)
+        .eq('user_id', user.id)
+        .single();
+
+      if (fetchError || !bookingData) {
+        return { success: false, error: 'Booking not found' };
+      }
+
       const { error } = await supabase
         .from('bookings')
         .update({ status: 'cancelled' })
@@ -709,11 +763,30 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return { success: false, error: error.message };
       }
 
+      // Mark the covered time slots as available again
+      const serviceDuration = serviceDetails[bookingData.service_type as ServiceType]?.durationMinutes || 60;
+      const coveredTimes = getCoveredTimes(bookingData.time, serviceDuration);
+      
+      // Update all covered time slots back to available
+      for (const time of coveredTimes) {
+        await supabase
+          .from('available_slots')
+          .update({ is_available: true })
+          .eq('service_type', bookingData.service_type)
+          .eq('date', bookingData.date)
+          .eq('time', time);
+      }
+
       setBookings(prev => prev.map(booking => 
         booking.id === bookingId 
           ? { ...booking, status: 'cancelled' }
           : booking
       ));
+
+      // Refresh available slots if admin
+      if (user.isAdmin) {
+        await fetchAvailableSlots();
+      }
 
       return { success: true };
     } catch (error) {

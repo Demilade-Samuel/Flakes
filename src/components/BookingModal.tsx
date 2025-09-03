@@ -4,6 +4,7 @@ import { useUser } from '../contexts/UserContext';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
 import { supabase } from '../lib/supabase';
 import { createCheckoutSession } from '../lib/stripe';
+import { serviceDetails, ServiceType } from '../utils/bookingUtils';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -29,7 +30,7 @@ interface CorporateFormData {
 
 const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceType }) => {
   const [currentStep, setCurrentStep] = useState<'calendar' | 'payment' | 'confirmation' | 'corporate'>('calendar');
-  const { user } = useUser();
+  const { user, availableSlots, fetchAvailableSlots } = useUser();
   const [toastError, setToastError] = useState<string | null>(null);
   const [bookingData, setBookingData] = useState<BookingData>({
     date: '',
@@ -45,6 +46,13 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
     contactPhone: '',
     requestDetails: ''
   });
+
+  // Fetch available slots when date changes
+  React.useEffect(() => {
+    if (bookingData.date && serviceType !== 'corporate') {
+      fetchAvailableSlots(serviceType, bookingData.date);
+    }
+  }, [bookingData.date, serviceType, fetchAvailableSlots]);
 
   // Initialize Stripe checkout operation
   const stripeCheckoutOperation = useAsyncOperation(async () => {
@@ -115,17 +123,6 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
       return () => clearTimeout(timer);
     }
   }, [toastError]);
-
-  const serviceDetails = {
-    individual: { title: 'Individual French Class Session', duration: '1 hr', price: 'C$1' },
-    group: { title: 'Group French Class Session', duration: '1 hr 30 min', price: 'C$200', note: 'Requires a minimum of 3 persons and a maximum of 5 persons. Only one person can register on behalf of the group.' },
-    exam: { title: 'French Exam Preparation', duration: '1 hr', price: 'C$100' },
-    corporate: { title: 'Corporate Team Training Request', duration: 'Varies', price: 'Price varies' }
-  };
-
-  const availableTimes = [
-    '09:00 AM', '10:30 AM', '12:00 PM', '01:30 PM', '03:00 PM', '04:30 PM', '06:00 PM', '07:30 PM'
-  ];
 
   const handleDateTimeSelection = () => {
     if (bookingData.date && bookingData.time) {
@@ -365,8 +362,115 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-3">Select Time</label>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  {availableTimes.map((time) => (
+                {availableSlots.length === 0 ? (
+                  <div className="text-center py-8 bg-gray-50 rounded-lg">
+                    <Clock className="h-12 w-12 text-gray-300 mx-auto mb-4" />
+                    <p className="text-gray-500 font-medium">No time slots available</p>
+                    <p className="text-gray-400 text-sm">Please select a different date or contact us</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-60 overflow-y-auto">
+                    {availableSlots.map((slot) => (
+                      <button
+                        key={slot.id}
+                        type="button"
+                        onClick={() => setBookingData({...bookingData, time: slot.time})}
+                        className={`p-3 rounded-lg border-2 transition-all duration-200 ${
+                          bookingData.time === slot.time
+                            ? 'border-lime-500 bg-lime-50 text-lime-700'
+                            : 'border-green-300 bg-green-50 text-green-700 hover:border-lime-300 hover:bg-lime-50'
+                        }`}
+                      >
+                        {slot.time}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Service Duration Info */}
+              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                <h4 className="font-medium text-blue-800 mb-2">Session Information</h4>
+                <div className="space-y-1 text-blue-700 text-sm">
+                  <p><strong>Duration:</strong> {serviceDetails[serviceType].duration}</p>
+                  <p><strong>Time Zone:</strong> Eastern Standard Time (EST)</p>
+                  {serviceDetails[serviceType].note && (
+                    <p><strong>Note:</strong> {serviceDetails[serviceType].note}</p>
+                  )}
+                </div>
+              </div>
+
+              <button
+                onClick={handleDateTimeSelection}
+                disabled={!bookingData.date || !bookingData.time}
+                className="w-full bg-lime-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+              >
+                Continue to Payment
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Payment Form */}
+        {currentStep === 'payment' && (
+          <div className="p-6">
+            <div className="text-center mb-6">
+              <CreditCard className="h-12 w-12 text-lime-500 mx-auto mb-4" />
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Secure Payment</h3>
+              <div className="bg-lime-50 p-4 rounded-lg">
+                <p className="text-lime-800 font-medium">
+                  {serviceDetails[serviceType].title} - {bookingData.date} at {bookingData.time}
+                </p>
+                <p className="text-2xl font-bold text-lime-600 mt-2">{serviceDetails[serviceType].price}</p>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              {/* Stripe Payment Info */}
+              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                <h4 className="font-medium text-blue-800 mb-2">Secure Payment with Stripe</h4>
+                <p className="text-blue-700 text-sm">
+                  You'll be redirected to Stripe's secure checkout page to complete your payment. 
+                  Stripe is trusted by millions of businesses worldwide for secure payment processing.
+                </p>
+              </div>
+
+              {/* Cancellation Policy */}
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h4 className="font-medium text-gray-900 mb-2">Cancellation Policy</h4>
+                <p className="text-sm text-gray-600">
+                  You can cancel and receive a full refund if done 2+ hours before the scheduled time. Cancellation within 2 hours is not advised because there will be no refund; please reschedule instead.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handlePayment}
+                disabled={stripeCheckoutOperation.loading}
+                className="w-full bg-lime-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-lime-600 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+              >
+                {stripeCheckoutOperation.loading ? (
+                  <div className="flex items-center justify-center">
+                    <Loader className="animate-spin h-5 w-5 mr-2" />
+                    Redirecting to Stripe...
+                  </div>
+                ) : (
+                  <>
+                    <CreditCard className="inline h-4 w-4 mr-2" />
+                    Pay {serviceDetails[serviceType].price} with Stripe
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+};
+
+export default BookingModal;
                     <button
                       key={time}
                       type="button"
