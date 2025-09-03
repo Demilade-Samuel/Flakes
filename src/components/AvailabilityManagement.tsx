@@ -242,7 +242,9 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
 
     // For each service type and date combination, find valid session start times
     Object.entries(groupedSlots).forEach(([key, slots]) => {
-      const [serviceType, date] = key.split('-');
+      const parts = key.split('-');
+      const serviceType = parts[0];
+      const date = parts.slice(1).join('-');
       const service = serviceDetails[serviceType as ServiceType];
       
       if (!service || serviceType === 'corporate') return;
