@@ -884,6 +884,51 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       
       console.log(`Deleting session: ${serviceType} on ${date} at ${startTime}, covering times:`, coveredTimes);
       
+      // Delete all covered time slots in a single operation
+      const { error } = await supabase
+        .from('available_slots')
+        .delete()
+        .eq('service_type', serviceType)
+        .eq('date', date)
+        .in('time', coveredTimes);
+
+      if (error) {
+        console.error('Error deleting session slots:', error);
+        return { success: false, error: error.message };
+      }
+
+      console.log('Successfully deleted all session slots');
+
+      // Update local state immediately
+      setAvailableSlots(prev => prev.filter(slot => 
+        !(slot.service_type === serviceType && 
+          slot.date === date && 
+          coveredTimes.includes(slot.time))
+      ));
+
+      return { success: true };
+    } catch (error) {
+      console.error('Error deleting available session:', error);
+      return { success: false, error: 'Failed to delete session. Please try again.' };
+    }
+  }, [user?.isAdmin]);
+
+  // Remove the old deleteAvailableSession implementation
+  /*
+  const deleteAvailableSession = useCallback(async (serviceType: string, date: string, startTime: string): Promise<{ success: boolean; error?: string }> => {
+    if (!user?.isAdmin) {
+      return { success: false, error: 'Admin access required' };
+    }
+
+    try {
+      // Calculate all time slots covered by this session
+      const service = serviceDetails[serviceType as ServiceType];
+      const serviceDuration = service?.durationMinutes || 60;
+      const bufferMinutes = service?.bufferMinutes || 0;
+      const coveredTimes = getCoveredTimes(startTime, serviceDuration, bufferMinutes);
+      
+      console.log(`Deleting session: ${serviceType} on ${date} at ${startTime}, covering times:`, coveredTimes);
+      
       // Delete all covered time slots
       for (const time of coveredTimes) {
         const { error } = await supabase
@@ -899,14 +944,11 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
       }
 
-      // Refresh available slots to reflect changes
-      await fetchAvailableSlots();
       return { success: true };
     } catch (error) {
       console.error('Error deleting available session:', error);
       return { success: false, error: 'Failed to delete session. Please try again.' };
     }
-  }, [user?.isAdmin, fetchAvailableSlots]);
   const value: UserContextType = {
     user,
     bookings,
