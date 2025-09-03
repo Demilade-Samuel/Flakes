@@ -15,7 +15,9 @@ const Footer: React.FC = () => {
             <div className="flex space-x-4">
               {/* Facebook Icon */}
               <a
-                href="#"
+                href="https://web.facebook.com/profile.php?id=61578703360695"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center hover:bg-blue-700 transition-colors"
                 aria-label="Follow us on Facebook"
               >
@@ -26,7 +28,9 @@ const Footer: React.FC = () => {
               
               {/* Instagram Icon */}
               <a
-                href="#"
+                href="https://www.instagram.com/flake_services/"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-12 h-12 bg-pink-600 rounded-full flex items-center justify-center hover:bg-pink-700 transition-colors"
                 aria-label="Follow us on Instagram"
               >
