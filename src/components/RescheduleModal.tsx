@@ -130,7 +130,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
                   <div className="text-center py-8 bg-gray-50 rounded-lg">
                     <Clock className="h-12 w-12 text-gray-300 mx-auto mb-4" />
                     <p className="text-gray-500 font-medium">No time slots available</p>
-                    <p className="text-gray-400 text-sm">Please select a different date</p>
+                    <p className="text-gray-400 text-sm">Admin hasn't made any slots available for this date</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-60 overflow-y-auto">
@@ -158,6 +158,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
                   <h4 className="font-medium text-blue-800 mb-2">Session Information</h4>
                   <div className="space-y-1 text-blue-700 text-sm">
                     <p><strong>Duration:</strong> {serviceDetails[booking.serviceType as ServiceType].duration}</p>
+                    <p><strong>Buffer Time:</strong> 30 minutes after session</p>
                     <p><strong>Time Zone:</strong> Eastern Standard Time (EST)</p>
                     {serviceDetails[booking.serviceType as ServiceType].note && (
                       <p><strong>Note:</strong> {serviceDetails[booking.serviceType as ServiceType].note}</p>

@@ -3,7 +3,7 @@ import { Calendar, Clock, Plus, Trash2, AlertCircle, CheckCircle, RefreshCw } fr
 import { useUser } from '../contexts/UserContext';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
 import { AvailableSlot } from '../lib/supabase';
-import { generateAvailableTimes, serviceDetails, ServiceType } from '../utils/bookingUtils';
+import { generateSelectableStartTimes, serviceDetails, ServiceType } from '../utils/bookingUtils';
 
 interface AvailabilityManagementProps {
   onClose: () => void;
@@ -16,14 +16,13 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
   const [selectedTime, setSelectedTime] = useState('');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  // Available time options
-  const availableTimes = generateAvailableTimes();
+  // Available time options based on selected service type
+  const availableTimes = generateSelectableStartTimes(selectedServiceType);
 
   const serviceTypes = [
     { value: 'individual' as ServiceType, label: serviceDetails.individual.title, color: 'lime' },
     { value: 'group' as ServiceType, label: serviceDetails.group.title, color: 'blue' },
-    { value: 'exam' as ServiceType, label: serviceDetails.exam.title, color: 'yellow' },
-    { value: 'corporate' as ServiceType, label: serviceDetails.corporate.title, color: 'gray' }
+    { value: 'exam' as ServiceType, label: serviceDetails.exam.title, color: 'yellow' }
   ];
 
   // Initialize async operations
@@ -58,6 +57,13 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
   useEffect(() => {
     refreshSlotsOperation.run();
   }, []);
+
+  // Fetch slots when service type or date changes for filtered display
+  useEffect(() => {
+    if (selectedServiceType && selectedDate) {
+      refreshSlotsOperation.run();
+    }
+  }, [selectedServiceType, selectedDate]);
 
   const handleAddSlot = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,8 +121,14 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
     return serviceTypes.find(s => s.value === serviceType)?.label || serviceType;
   };
 
-  // Group slots by date for better organization
-  const groupedSlots = availableSlots.reduce((groups: { [key: string]: AvailableSlot[] }, slot) => {
+  // Filter and group slots by the selected service type and date
+  const filteredSlots = availableSlots.filter(slot => {
+    const matchesServiceType = !selectedServiceType || slot.service_type === selectedServiceType;
+    const matchesDate = !selectedDate || slot.date === selectedDate;
+    return matchesServiceType && matchesDate;
+  });
+
+  const groupedSlots = filteredSlots.reduce((groups: { [key: string]: AvailableSlot[] }, slot) => {
     const date = slot.date;
     if (!groups[date]) {
       groups[date] = [];
@@ -194,29 +206,37 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               <Clock className="inline h-4 w-4 mr-1" />
-              Time (EST) - Duration: {serviceDetails[selectedServiceType].duration}
+              Time (EST) - Duration: {serviceDetails[selectedServiceType].duration} + 30min buffer
             </label>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-60 overflow-y-auto">
-              {availableTimes.map((time) => (
-                <button
-                  key={time}
-                  type="button"
-                  onClick={() => setSelectedTime(time)}
-                  className={`p-2 text-sm rounded-lg border-2 transition-all duration-200 ${
-                    selectedTime === time
-                      ? 'border-red-500 bg-red-50 text-red-700'
-                      : 'border-gray-300 hover:border-red-300 hover:bg-red-50'
-                  }`}
-                >
-                  {time}
-                </button>
-              ))}
-            </div>
+            {selectedServiceType === 'corporate' ? (
+              <div className="text-center py-8 bg-gray-50 rounded-lg">
+                <Clock className="h-12 w-12 text-gray-300 mx-auto mb-4" />
+                <p className="text-gray-500 font-medium">Corporate requests don't use fixed time slots</p>
+                <p className="text-gray-400 text-sm">Corporate training is handled through custom requests</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-60 overflow-y-auto">
+                {availableTimes.map((time) => (
+                  <button
+                    key={time}
+                    type="button"
+                    onClick={() => setSelectedTime(time)}
+                    className={`p-2 text-sm rounded-lg border-2 transition-all duration-200 ${
+                      selectedTime === time
+                        ? 'border-red-500 bg-red-50 text-red-700'
+                        : 'border-gray-300 hover:border-red-300 hover:bg-red-50'
+                    }`}
+                  >
+                    {time}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <button
             type="submit"
-            disabled={addSlotOperation.loading || !selectedDate || !selectedTime}
+            disabled={addSlotOperation.loading || !selectedDate || (!selectedTime && selectedServiceType !== 'corporate')}
             className="w-full bg-red-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {addSlotOperation.loading ? (
@@ -237,7 +257,13 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
       {/* Existing Slots Display */}
       <div>
         <h4 className="text-lg font-semibold text-gray-900 mb-4">
-          Current Available Slots ({availableSlots.length})
+          Current Available Slots 
+          {selectedServiceType && selectedDate && (
+            <span className="text-sm font-normal text-gray-600">
+              {' '}for {serviceDetails[selectedServiceType].title} on {selectedDate}
+            </span>
+          )}
+          {' '}({filteredSlots.length})
         </h4>
         
         {refreshSlotsOperation.loading ? (
@@ -248,8 +274,18 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
         ) : sortedDates.length === 0 ? (
           <div className="text-center py-8">
             <Calendar className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-            <h5 className="text-lg font-medium text-gray-900 mb-2">No available slots</h5>
-            <p className="text-gray-500">Add your first available slot above to get started.</p>
+            <h5 className="text-lg font-medium text-gray-900 mb-2">
+              {selectedServiceType && selectedDate 
+                ? `No slots for ${serviceDetails[selectedServiceType].title} on ${selectedDate}`
+                : 'No available slots'
+              }
+            </h5>
+            <p className="text-gray-500">
+              {selectedServiceType && selectedDate
+                ? 'Select a different service type or date, or add slots above.'
+                : 'Add your first available slot above to get started.'
+              }
+            </p>
           </div>
         ) : (
           <div className="space-y-6">

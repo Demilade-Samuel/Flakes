@@ -22,7 +22,7 @@ function App() {
   const [isAdminDashboardOpen, setIsAdminDashboardOpen] = useState(false);
   const [isServiceSelectionOpen, setIsServiceSelectionOpen] = useState(false);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
-  const [selectedServiceType, setSelectedServiceType] = useState<'individual' | 'group' | 'exam' | 'corporate'>('individual');
+  const [selectedServiceType, setSelectedServiceType] = useState<'individual' | 'group' | 'exam'>('individual');
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup'>('signin');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isServicesDropdownOpen, setIsServicesDropdownOpen] = useState(false);
@@ -86,6 +86,10 @@ function App() {
   };
 
   const handleSelectService = (serviceType: 'individual' | 'group' | 'exam' | 'corporate') => {
+    if (serviceType === 'corporate') {
+      // Handle corporate requests differently - they don't use the booking modal
+      return;
+    }
     setSelectedServiceType(serviceType);
     setIsServiceSelectionOpen(false);
     setIsBookingModalOpen(true);
@@ -96,12 +100,6 @@ function App() {
     setTimeout(() => {
       setIsServiceSelectionOpen(true);
     }, 100);
-  };
-
-  const handleCorporateRequest = () => {
-    setSelectedServiceType('corporate');
-    setIsServiceSelectionOpen(false);
-    setIsBookingModalOpen(true);
   };
 
   // Close mobile menu when clicking outside
@@ -201,7 +199,7 @@ function App() {
                       className="w-full text-left px-4 py-3 hover:bg-lime-50 transition-colors"
                     >
                       <div className="font-medium text-gray-900">French Language Services</div>
-                      <div className="text-sm text-gray-500">individual, group exam prep and corporate classes </div>
+                      <div className="text-sm text-gray-500">Individual, group, and exam prep classes</div>
                     </button>
                     <button
                       onClick={() => {
@@ -315,15 +313,6 @@ function App() {
                   className="block w-full text-left text-gray-700 hover:text-lime-600 py-2 transition-colors"
                 >
                   French Language Classes
-                </button>
-                <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    handleCorporateRequest();
-                  }}
-                  className="block w-full text-left text-gray-700 hover:text-lime-600 py-2 transition-colors"
-                >
-                  Corporate Training
                 </button>
                 <button
                   onClick={() => {
@@ -572,27 +561,6 @@ function App() {
                     className="w-full bg-yellow-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-yellow-600 transition-all duration-300 transform hover:scale-105"
                   >
                     SCHEDULE A SESSION
-                  </button>
-                </div>
-              </div>
-
-              {/* Corporate Training */}
-              <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden">
-                <img 
-                  src="https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
-                  alt="Corporate French Language Services"
-                  className="rounded-t-xl object-cover h-48 w-full"
-                />
-                <div className="p-6 sm:p-8">
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">Corporate French Language Services</h3>
-                  <p className="text-gray-600 mb-6 leading-relaxed">
-                    Flake Services provides language services to corporate executives or team members who want to improve their French speaking competencies to support business operations.
-                  </p>
-                  <button
-                    onClick={() => handleSelectService('corporate')}
-                    className="w-full bg-gray-800 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-900 transition-all duration-300 transform hover:scale-105"
-                  >
-                    TELL US YOUR NEEDS
                   </button>
                 </div>
               </div>

@@ -35,14 +35,6 @@ const ServiceSelectionModal: React.FC<ServiceSelectionModalProps> = ({ isOpen, o
       color: 'yellow',
       price: 'C$100'
     },
-    {
-      type: 'corporate' as const,
-      title: 'Corporate Team Training',
-      description: 'Professional French language services for corporate executives and teams.',
-      icon: Building,
-      color: 'gray',
-      price: 'Custom'
-    }
   ];
 
   const getColorClasses = (color: string) => {

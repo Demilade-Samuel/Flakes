@@ -349,7 +349,9 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
           // If serviceType and date are provided (student booking), filter to only show bookable times
           if (serviceType && date) {
-            const serviceDuration = serviceDetails[serviceType as ServiceType]?.durationMinutes || 60;
+            const service = serviceDetails[serviceType as ServiceType];
+            const serviceDuration = service?.durationMinutes || 60;
+            const bufferMinutes = service?.bufferMinutes || 0;
             
             // Group slots by time for easier checking
             const slotsByTime = new Map();
@@ -359,7 +361,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             
             // Filter to only include times where the full session duration is available
             formattedSlots = formattedSlots.filter(slot => {
-              return canAccommodateSession(slot.time, serviceDuration, Array.from(slotsByTime.values()));
+              return canAccommodateSession(slot.time, serviceDuration, bufferMinutes, Array.from(slotsByTime.values()));
             });
             
             // Remove duplicates and only show available slots
@@ -659,8 +661,10 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       if (data) {
         // Mark the covered time slots as unavailable
-        const serviceDuration = serviceDetails[bookingData.serviceType as ServiceType]?.durationMinutes || 60;
-        const coveredTimes = getCoveredTimes(bookingData.time, serviceDuration);
+        const service = serviceDetails[bookingData.serviceType as ServiceType];
+        const serviceDuration = service?.durationMinutes || 60;
+        const bufferMinutes = service?.bufferMinutes || 0;
+        const coveredTimes = getCoveredTimes(bookingData.time, serviceDuration, bufferMinutes);
         
         // Update all covered time slots to unavailable
         for (const time of coveredTimes) {
@@ -764,8 +768,10 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
 
       // Mark the covered time slots as available again
-      const serviceDuration = serviceDetails[bookingData.service_type as ServiceType]?.durationMinutes || 60;
-      const coveredTimes = getCoveredTimes(bookingData.time, serviceDuration);
+      const service = serviceDetails[bookingData.service_type as ServiceType];
+      const serviceDuration = service?.durationMinutes || 60;
+      const bufferMinutes = service?.bufferMinutes || 0;
+      const coveredTimes = getCoveredTimes(bookingData.time, serviceDuration, bufferMinutes);
       
       // Update all covered time slots back to available
       for (const time of coveredTimes) {
