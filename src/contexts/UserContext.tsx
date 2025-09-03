@@ -133,8 +133,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (!profileError && profileData) {
           userProfileData = profileData;
           const dbAdminStatus = profileData.is_admin === true;
-          const isSpecificAdminEmail = authUser.email === 'demiladesamuel225@gmail.com';
-          isAdminUser = dbAdminStatus && isSpecificAdminEmail;
+          isAdminUser = dbAdminStatus;
         }
 
         const newUser: User = {
