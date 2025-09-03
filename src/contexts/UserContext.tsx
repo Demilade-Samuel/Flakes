@@ -56,7 +56,7 @@ interface UserContextType {
   addAvailableSlot: (slotData: Omit<AvailableSlot, 'id' | 'created_at' | 'is_available'>) => Promise<{ success: boolean; error?: string }>;
   deleteAvailableSlot: (slotId: string) => Promise<{ success: boolean; error?: string }>;
   deleteAvailableSession: (serviceType: string, date: string, startTime: string) => Promise<{ success: boolean; error?: string }>;
-  fetchAvailableSlots: (serviceType?: string, date?: string) => Promise<void>;
+  fetchAvailableSlots: () => Promise<void>;
   clearAllAvailableSlots: () => Promise<{ success: boolean; error?: string }>;
 }
 
@@ -319,22 +319,17 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     });
   }, [withOperationLock]);
 
-  const fetchAvailableSlots = useCallback(async (serviceType?: string, date?: string): Promise<void> => {
-    return withOperationLock(`fetchSlots-${date || 'all'}`, async () => {
+  const fetchAvailableSlots = useCallback(async (): Promise<void> => {
+    return withOperationLock('fetchSlots', async () => {
       try {
-        console.log('[DEBUG] fetchAvailableSlots called with:', { date });
+        console.log('[DEBUG] fetchAvailableSlots called');
         
-        // Fetch universal slots (no service_type filtering needed)
+        // Fetch all universal slots
         let query = supabase
           .from('available_slots')
           .select('*')
           .order('date', { ascending: true })
           .order('time', { ascending: true });
-
-        // Optionally filter by date if provided
-        if (date) {
-          query = query.eq('date', date);
-        }
 
         const { data, error } = await query;
 
@@ -658,9 +653,11 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
         setBookings(prev => [newBooking, ...prev]);
         
+        // Always refresh available slots after booking
+        await fetchAvailableSlots();
+        
         if (user.isAdmin) {
           await loadAllBookings();
-          await fetchAvailableSlots(); // Refresh admin view
         }
         
         return { success: true };
@@ -749,10 +746,8 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           : booking
       ));
 
-      // Refresh available slots if admin
-      if (user.isAdmin) {
-        await fetchAvailableSlots();
-      }
+      // Always refresh available slots after cancellation
+      await fetchAvailableSlots();
 
       return { success: true };
     } catch (error) {

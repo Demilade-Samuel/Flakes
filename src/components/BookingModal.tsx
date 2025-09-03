@@ -49,10 +49,17 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
 
   // Fetch available slots when date changes
   React.useEffect(() => {
-    if (bookingData.date && serviceType !== 'corporate') {
-      fetchAvailableSlots(); // Fetch all slots, filter locally
+    if (serviceType !== 'corporate') {
+      fetchAvailableSlots(); // Always fetch when date changes or modal opens
     }
-  }, [bookingData.date, serviceType, fetchAvailableSlots]);
+  }, [bookingData.date, serviceType, fetchAvailableSlots, isOpen]);
+
+  // Fetch available slots when modal opens
+  React.useEffect(() => {
+    if (isOpen && serviceType !== 'corporate') {
+      fetchAvailableSlots(); // Ensure fresh data when modal opens
+    }
+  }, [isOpen, serviceType, fetchAvailableSlots]);
 
   // Get filtered time slots for the current service type and date
   const getFilteredTimeSlots = () => {

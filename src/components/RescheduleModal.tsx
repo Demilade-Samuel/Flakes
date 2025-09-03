@@ -15,11 +15,12 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
   const [newTime, setNewTime] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
   const { updateBooking, availableSlots, fetchAvailableSlots } = useUser();
+  const { supabase } = require('../lib/supabase');
 
   // Fetch available slots when date changes
   React.useEffect(() => {
     if (newDate && booking) {
-      fetchAvailableSlots(); // Fetch all slots
+      fetchAvailableSlots(); // Fetch all slots when date changes
     }
   }, [newDate, booking, fetchAvailableSlots]);
 
@@ -74,9 +75,35 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
     if (!booking || !newDate || !newTime) return;
 
     try {
-      await updateBookingOperation.execute(booking.id, {
+      // First, make the original slot available again
+      await supabase
+        .from('available_slots')
+        .update({ is_available: true })
+        .eq('date', booking.date)
+        .eq('time', booking.time);
+
+      // Then, mark the new slot as unavailable
+      await supabase
+        .from('available_slots')
+        .update({ is_available: false })
+        .eq('date', newDate)
+        .eq('time', newTime);
+
+      // Update the booking record
+      const result = await updateBookingOperation.run(booking.id, {
         date: newDate,
         time: newTime
+      });
+
+      if (result) {
+        // Refresh available slots to update the UI
+        await fetchAvailableSlots();
+        setIsSuccess(true);
+      }
+    } catch (error) {
+      console.error('Failed to reschedule:', error);
+    }
+  };
       });
       setIsSuccess(true);
     } catch (error) {
