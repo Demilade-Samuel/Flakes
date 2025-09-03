@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback, useRef } from 'react';
 import { supabase, CorporateRequest, AvailableSlot } from '../lib/supabase';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
-import { serviceDetails, getCoveredTimes, ServiceType, canAccommodateSession } from '../utils/bookingUtils';
+import { serviceDetails, ServiceType } from '../utils/bookingUtils';
 
 export interface User {
   id: string;
@@ -638,20 +638,12 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
 
       if (data) {
-        // Mark the covered time slots as unavailable
-        const service = serviceDetails[bookingData.serviceType as ServiceType];
-        const serviceDuration = service?.durationMinutes || 60;
-        const bufferMinutes = service?.bufferMinutes || 0;
-        const coveredTimes = getCoveredTimes(bookingData.time, serviceDuration, bufferMinutes);
-        
-        // Update all covered time slots to unavailable
-        for (const time of coveredTimes) {
-          await supabase
-            .from('available_slots')
-            .update({ is_available: false })
-            .eq('date', bookingData.date)
-            .eq('time', time);
-        }
+        // Mark the booked time slot as unavailable
+        await supabase
+          .from('available_slots')
+          .update({ is_available: false })
+          .eq('date', bookingData.date)
+          .eq('time', bookingData.time);
 
         const newBooking: Booking = {
           id: data.id,
@@ -744,20 +736,12 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return { success: false, error: error.message };
       }
 
-      // Mark the covered time slots as available again
-      const service = serviceDetails[bookingData.service_type as ServiceType];
-      const serviceDuration = service?.durationMinutes || 60;
-      const bufferMinutes = service?.bufferMinutes || 0;
-      const coveredTimes = getCoveredTimes(bookingData.time, serviceDuration, bufferMinutes);
-      
-      // Update all covered time slots back to available
-      for (const time of coveredTimes) {
-        await supabase
-          .from('available_slots')
-          .update({ is_available: true })
-          .eq('date', bookingData.date)
-          .eq('time', time);
-      }
+      // Mark the cancelled time slot as available again
+      await supabase
+        .from('available_slots')
+        .update({ is_available: true })
+        .eq('date', bookingData.date)
+        .eq('time', bookingData.time);
 
       setBookings(prev => prev.map(booking => 
         booking.id === bookingId 
@@ -802,7 +786,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       if (data) {
         const newSlot: AvailableSlot = {
-          id: data.id,
           date: data.date,
           time: data.time,
           is_available: data.is_available,
@@ -817,29 +800,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } catch (error) {
       console.error('Error adding available slot:', error);
       return { success: false, error: 'Failed to create slot. Please try again.' };
-    }
-  }, [user?.isAdmin]);
-
-  const deleteAvailableSlot = useCallback(async (slotId: string): Promise<{ success: boolean; error?: string }> => {
-    if (!user?.isAdmin) {
-      return { success: false, error: 'Admin access required' };
-    }
-
-    try {
-      const { error } = await supabase
-        .from('available_slots')
-        .delete()
-        .eq('id', slotId);
-
-      if (error) {
-        return { success: false, error: error.message };
-      }
-
-      setAvailableSlots(prev => prev.filter(slot => slot.id !== slotId));
-      return { success: true };
-    } catch (error) {
-      console.error('Error deleting available slot:', error);
-      return { success: false, error: 'Failed to delete slot. Please try again.' };
     }
   }, [user?.isAdmin]);
 
@@ -959,7 +919,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     updateBooking,
     cancelBooking,
     addAvailableSlot,
-    deleteAvailableSlot,
     deleteAvailableSession,
     fetchAvailableSlots,
     clearAllAvailableSlots

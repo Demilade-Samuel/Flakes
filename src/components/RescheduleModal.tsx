@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { X, Calendar, Clock, CheckCircle } from 'lucide-react';
 import { useUser, Booking } from '../contexts/UserContext';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
-import { serviceDetails, ServiceType, generateSelectableStartTimes, canAccommodateSession } from '../utils/bookingUtils';
+import { serviceDetails, ServiceType, generateUniversalStartTimes } from '../utils/bookingUtils';
 
 interface RescheduleModalProps {
   isOpen: boolean;
@@ -27,31 +27,19 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
   const getFilteredTimeSlots = useCallback(() => {
     if (!booking?.serviceType || !newDate) return [];
 
-    // Filter slots by date and availability
+    // Get universal start times
+    const universalStartTimes = generateUniversalStartTimes();
+    
+    // Filter to only show available slots for the selected date
     const relevantSlots = availableSlots.filter(slot => 
       slot.date === newDate && 
       slot.is_available
     );
 
-    if (relevantSlots.length === 0) return [];
-
-    // Get service details
-    const service = serviceDetails[booking.serviceType];
-    const serviceDuration = service.durationMinutes;
-    const bufferMinutes = service.bufferMinutes;
-
-    // Get all possible start times
-    const possibleStartTimes = generateSelectableStartTimes(booking.serviceType);
-
-    // Filter to only include start times where the full session can be accommodated
-    const validStartTimes: string[] = [];
-    possibleStartTimes.forEach(startTime => {
-      if (canAccommodateSession(startTime, serviceDuration, bufferMinutes, relevantSlots)) {
-        validStartTimes.push(startTime);
-      }
-    });
-
-    return validStartTimes;
+    // Return only the universal start times that are available
+    return universalStartTimes.filter(time => 
+      relevantSlots.some(slot => slot.time === time)
+    );
   }, [booking?.serviceType, newDate, availableSlots]);
 
   const filteredTimeSlots = getFilteredTimeSlots();
@@ -190,11 +178,8 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
                   <h4 className="font-medium text-blue-800 mb-2">Session Information</h4>
                   <div className="space-y-1 text-blue-700 text-sm">
                     <p><strong>Duration:</strong> {serviceDetails[booking.serviceType as ServiceType].duration}</p>
-                    <p><strong>Buffer Time:</strong> 30 minutes after session</p>
                     <p><strong>Time Zone:</strong> Eastern Standard Time (EST)</p>
-                    {serviceDetails[booking.serviceType as ServiceType].note && (
-                      <p><strong>Note:</strong> {serviceDetails[booking.serviceType as ServiceType].note}</p>
-                    )}
+                    <p><strong>Note:</strong> Once rescheduled, this time slot becomes unavailable for all class types</p>
                   </div>
                 </div>
               )}

@@ -4,7 +4,7 @@ import { useUser } from '../contexts/UserContext';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
 import { supabase } from '../lib/supabase';
 import { createCheckoutSession } from '../lib/stripe';
-import { serviceDetails, ServiceType, generateSelectableStartTimes, canAccommodateSession } from '../utils/bookingUtils';
+import { serviceDetails, ServiceType, generateUniversalStartTimes } from '../utils/bookingUtils';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -58,33 +58,19 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
   const getFilteredTimeSlots = () => {
     if (!bookingData.date || serviceType === 'corporate') return [];
 
-    // Filter slots by date and availability
+    // Get universal start times
+    const universalStartTimes = generateUniversalStartTimes();
+    
+    // Filter to only show available slots for the selected date
     const relevantSlots = availableSlots.filter(slot => 
       slot.date === bookingData.date && 
       slot.is_available
     );
 
-    if (relevantSlots.length === 0) return [];
-
-    // Get service details
-    const service = serviceDetails[serviceType];
-    const serviceDuration = service.durationMinutes;
-    const bufferMinutes = service.bufferMinutes;
-
-    // Get all possible start times
-    const possibleStartTimes = generateSelectableStartTimes(serviceType);
-
-    // Filter to only include start times where the full session can be accommodated
-    const validStartTimes: string[] = [];
-    
-    possibleStartTimes.forEach(startTime => {
-      // Check if this start time can accommodate a full session
-      if (canAccommodateSession(startTime, serviceDuration, bufferMinutes, relevantSlots)) {
-        validStartTimes.push(startTime);
-      }
-    });
-
-    return validStartTimes;
+    // Return only the universal start times that are available
+    return universalStartTimes.filter(time => 
+      relevantSlots.some(slot => slot.time === time)
+    );
   };
 
   const filteredTimeSlots = getFilteredTimeSlots();
@@ -431,9 +417,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                 <div className="space-y-1 text-blue-700 text-sm">
                   <p><strong>Duration:</strong> {serviceDetails[serviceType].duration}</p>
                   <p><strong>Time Zone:</strong> Eastern Standard Time (EST)</p>
-                  {serviceDetails[serviceType].note && (
-                    <p><strong>Note:</strong> {serviceDetails[serviceType].note}</p>
-                  )}
+                  <p><strong>Note:</strong> Once booked, this time slot becomes unavailable for all class types</p>
                 </div>
               </div>
 

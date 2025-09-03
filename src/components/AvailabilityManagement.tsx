@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, Plus, Trash2, AlertCircle, CheckCircle, RefreshCw } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
-import { AvailableSlot } from '../lib/supabase';
 import { generateUniversalStartTimes } from '../utils/bookingUtils';
 
 interface AvailabilityManagementProps {
@@ -158,7 +157,7 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
   });
 
   // Group slots by date
-  const groupedSlots = filteredSlots.reduce((groups: { [key: string]: AvailableSlot[] }, slot) => {
+  const groupedSlots = filteredSlots.reduce((groups: { [key: string]: any[] }, slot) => {
     const date = slot.date;
     if (!groups[date]) {
       groups[date] = [];
@@ -338,7 +337,7 @@ const AvailabilityManagement: React.FC<AvailabilityManagementProps> = ({ onClose
                           </button>
                         </div>
                         <p className="text-xs mt-1 font-medium">
-                          {slot.is_available ? '✓ Available' : '✗ Booked'}
+                          {slot.is_available ? '✓ Available for All Classes' : '✗ Booked'}
                         </p>
                       </div>
                     ))}
