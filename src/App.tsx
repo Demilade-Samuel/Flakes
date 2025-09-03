@@ -22,7 +22,7 @@ function App() {
   const [isAdminDashboardOpen, setIsAdminDashboardOpen] = useState(false);
   const [isServiceSelectionOpen, setIsServiceSelectionOpen] = useState(false);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
-  const [selectedServiceType, setSelectedServiceType] = useState<'individual' | 'group' | 'exam'>('individual');
+  const [selectedServiceType, setSelectedServiceType] = useState<'individual' | 'group' | 'exam' | 'corporate'>('individual');
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup'>('signin');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isServicesDropdownOpen, setIsServicesDropdownOpen] = useState(false);
@@ -86,10 +86,7 @@ function App() {
   };
 
   const handleSelectService = (serviceType: 'individual' | 'group' | 'exam' | 'corporate') => {
-    if (serviceType === 'corporate') {
-      // Handle corporate requests differently - they don't use the booking modal
-      return;
-    }
+    // This function now directly sets the selected service type and opens the booking modal
     setSelectedServiceType(serviceType);
     setIsServiceSelectionOpen(false);
     setIsBookingModalOpen(true);
@@ -564,6 +561,29 @@ function App() {
                   </button>
                 </div>
               </div>
+
+              {/* Corporate French Language Services */}
+              <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden">
+                <img 
+                  src="https://images.pexels.com/photos/3184360/pexels-photo-3184360.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
+                  alt="Corporate French Language Services"
+                  className="rounded-t-xl object-cover h-48 w-full"
+                />
+                <div className="p-6 sm:p-8">
+                  <h3 className="text-xl font-bold text-gray-900 mb-4">Corporate French Language Services</h3>
+                  <p className="text-gray-600 mb-6 leading-relaxed">
+                    Flake Services provides language services to corporate executives who want to improve their French speaking competencies to support business operations.
+                  </p>
+                  <button
+                    onClick={() => handleSelectService('corporate')}
+                    className="w-full bg-gray-800 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-900 transition-all duration-300 transform hover:scale-105"
+                  >
+                    TELL US YOUR NEEDS
+                  </button>
+                </div>
+              </div>
+
+
             </div>
           </div>
         </div>

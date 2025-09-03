@@ -10,7 +10,7 @@ interface RescheduleModalProps {
   booking: Booking | null;
 }
 
-const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, booking }) => {
+const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, booking }) => { // Keep booking prop
   const [newDate, setNewDate] = useState('');
   const [newTime, setNewTime] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);

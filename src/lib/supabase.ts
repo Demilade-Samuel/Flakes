@@ -25,7 +25,7 @@ export interface Profile {
 export interface DatabaseBooking {
   id: string;
   user_id: string;
-  service_type: 'individual' | 'group' | 'exam' | 'corporate';
+  service_type: ServiceType; // Use ServiceType from bookingUtils
   date: string;
   time: string;
   price: string;
@@ -55,7 +55,7 @@ export interface CorporateRequest {
 
 export interface AvailableSlot {
   id: string;
-  service_type: 'individual' | 'group' | 'exam' | 'corporate';
+  service_type: ServiceType; // Use ServiceType from bookingUtils
   date: string;
   time: string;
   is_available: boolean;

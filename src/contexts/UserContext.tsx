@@ -23,7 +23,7 @@ export type SignUpResult =
 export interface Booking {
   id: string;
   userId: string;
-  serviceType: 'individual' | 'group' | 'exam' | 'corporate';
+  serviceType: ServiceType; // Use ServiceType from bookingUtils
   date: string;
   time: string;
   price: string;

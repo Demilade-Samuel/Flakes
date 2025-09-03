@@ -9,7 +9,7 @@ import { serviceDetails, ServiceType } from '../utils/bookingUtils';
 interface BookingModalProps {
   isOpen: boolean;
   onClose: () => void;
-  serviceType: 'individual' | 'group' | 'exam' | 'corporate';
+  serviceType: ServiceType;
 }
 
 interface BookingData {
@@ -38,7 +38,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
   });
   const [corporateData, setCorporateData] = useState<CorporateFormData>({
     companyName: '',
-    fullAddress: '',
+    fullAddress: '', // Initialize with empty string
     industry: '',
     website: '',
     contactName: '',
@@ -143,7 +143,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
     e.stopPropagation();
     
 
-    const result = await corporateRequestOperation.run(corporateData);
+    const result = await corporateRequestOperation.run(corporateData); // Pass corporateData directly
     
     if (result) {
       alert('Your corporate training request has been sent successfully! We will contact you within 24 hours.');
@@ -203,7 +203,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
         </div>
 
         {/* Corporate Form */}
-        {serviceType === 'corporate' && (
+        {serviceType === 'corporate' && ( // Ensure this condition is correct
           <form onSubmit={handleCorporateSubmit} className="p-6 space-y-4">
             <div className="text-center mb-6">
               <Building className="h-12 w-12 text-lime-500 mx-auto mb-4" />
@@ -218,7 +218,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                 <input
                   type="text"
                   value={corporateData.companyName}
-                  onChange={(e) => setCorporateData({...corporateData, companyName: e.target.value})}
+                  onChange={(e) => setCorporateData({ ...corporateData, companyName: e.target.value })}
                   required
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                 />
@@ -228,7 +228,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                 <input
                   type="text"
                   value={corporateData.industry}
-                  onChange={(e) => setCorporateData({...corporateData, industry: e.target.value})}
+                  onChange={(e) => setCorporateData({ ...corporateData, industry: e.target.value })}
                   required
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                 />
@@ -240,7 +240,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
               <input
                 type="text"
                 value={corporateData.fullAddress}
-                onChange={(e) => setCorporateData({...corporateData, fullAddress: e.target.value})}
+                onChange={(e) => setCorporateData({ ...corporateData, fullAddress: e.target.value })}
                 required
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
               />
@@ -251,7 +251,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
               <input
                 type="url"
                 value={corporateData.website}
-                onChange={(e) => setCorporateData({...corporateData, website: e.target.value})}
+                onChange={(e) => setCorporateData({ ...corporateData, website: e.target.value })}
                 required
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                 placeholder="https://www.example.com"
@@ -264,7 +264,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                 <input
                   type="text"
                   value={corporateData.contactName}
-                  onChange={(e) => setCorporateData({...corporateData, contactName: e.target.value})}
+                  onChange={(e) => setCorporateData({ ...corporateData, contactName: e.target.value })}
                   required
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                 />
@@ -274,7 +274,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                 <input
                   type="tel"
                   value={corporateData.contactPhone}
-                  onChange={(e) => setCorporateData({...corporateData, contactPhone: e.target.value})}
+                  onChange={(e) => setCorporateData({ ...corporateData, contactPhone: e.target.value })}
                   required
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                 />
@@ -286,7 +286,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
               <input
                 type="email"
                 value={corporateData.contactEmail}
-                onChange={(e) => setCorporateData({...corporateData, contactEmail: e.target.value})}
+                onChange={(e) => setCorporateData({ ...corporateData, contactEmail: e.target.value })}
                 required
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
               />
@@ -298,7 +298,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
               </label>
               <textarea
                 value={corporateData.requestDetails}
-                onChange={(e) => setCorporateData({...corporateData, requestDetails: e.target.value.slice(0, 250)})}
+                onChange={(e) => setCorporateData({ ...corporateData, requestDetails: e.target.value.slice(0, 250) })}
                 required
                 maxLength={250}
                 rows={4}

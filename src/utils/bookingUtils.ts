@@ -41,7 +41,7 @@ export const serviceDetails: Record<ServiceType, ServiceDetails> = {
     duration: 'Varies', 
     durationMinutes: 60, // Default duration for corporate
     bufferMinutes: 0,
-    totalBlockMinutes: 60,
+    totalBlockMinutes: 0, // Corporate doesn't use fixed time slots
     price: 'Price varies' 
   }
 };
@@ -111,7 +111,7 @@ export function generateSelectableStartTimes(serviceType: ServiceType): string[]
   const service = serviceDetails[serviceType];
   
   // For corporate, return empty array as they don't use fixed time slots
-  if (serviceType === 'corporate') {
+  if (serviceType === 'corporate' || service.totalBlockMinutes === 0) {
     return [];
   }
   

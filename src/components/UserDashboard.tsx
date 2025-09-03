@@ -459,7 +459,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
 
 const canCancelSession = (booking: any) => {
   const sessionDateTime = new Date(`${booking.date}T${convertTo24Hour(booking.time)}`);
-  const now = new Date();
+  const now = new Date(); // Use current date/time
   const diffInMs = sessionDateTime.getTime() - now.getTime();
   const diffInHours = diffInMs / (1000 * 60 * 60);
   
