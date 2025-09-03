@@ -62,6 +62,10 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
     console.log('updateBookingOperation: Starting reschedule');
     const result = await updateBooking(bookingId, updateData);
     if (!result.success) {
+      throw new Error(result.error || 'Failed to reschedule booking');
+    }
+    return result;
+  });
 
   const getServiceTitle = (serviceType: string) => {
     switch (serviceType) {
@@ -81,11 +85,17 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
     }
     
     if (!booking || !newDate || !newTime) return;
-      // Check if this start time can accommodate a full session
-      if (canAccommodateSession(startTime, serviceDuration, bufferMinutes, relevantSlots)) {
-        validStartTimes.push(startTime);
-      }
-    };
+
+    try {
+      await updateBookingOperation.execute(booking.id, {
+        date: newDate,
+        time: newTime
+      });
+      setIsSuccess(true);
+    } catch (error) {
+      console.error('Failed to reschedule:', error);
+    }
+  };
 
   const handleClose = () => {
     setNewDate('');
