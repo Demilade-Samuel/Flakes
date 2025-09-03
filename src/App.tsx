@@ -436,13 +436,13 @@ function App() {
                   Unlock Your <span className="text-lime-400">French Language</span> Skills
                 </h1>
                 <div className="mb-6 sm:mb-8 max-w-4xl mx-auto px-4 space-y-2 sm:space-y-3">
-                  <p className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-200 leading-relaxed text-center sm:text-left">
+                  <p className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-200 leading-relaxed text-center">
                     Have you just migrated to a French-speaking city, province or country?
                   </p>
-                  <p className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-200 leading-relaxed text-center sm:text-left">
+                  <p className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-200 leading-relaxed text-center">
                     Are you looking to grow your career in a French-speaking work environment?
                   </p>
-                  <p className="text-sm sm:text-base md:text-lg lg:text-xl text-lime-300 font-medium leading-relaxed text-center sm:text-left">
+                  <p className="text-sm sm:text-base md:text-lg lg:text-xl text-lime-300 font-medium leading-relaxed text-center">
                     At Flake Services, learn French language at your pace, convenience, ability and affordability.
                   </p>
                 </div>
