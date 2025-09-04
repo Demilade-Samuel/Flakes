@@ -10,6 +10,7 @@ interface State {
   hasError: boolean;
   error: Error | null;
   errorInfo: ErrorInfo | null;
+  errorDetails: string;
 }
 
 class ErrorBoundary extends Component<Props, State> {
@@ -18,7 +19,8 @@ class ErrorBoundary extends Component<Props, State> {
     this.state = {
       hasError: false,
       error: null,
-      errorInfo: null
+      errorInfo: null,
+      errorDetails: ''
     };
   }
 
@@ -26,15 +28,23 @@ class ErrorBoundary extends Component<Props, State> {
     return {
       hasError: true,
       error,
-      errorInfo: null
+      errorInfo: null,
+      errorDetails: error.stack || error.message || 'Unknown error'
     };
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('Error caught by boundary:', error, errorInfo);
+    console.error('=== ERROR BOUNDARY CAUGHT ERROR ===');
+    console.error('Error:', error);
+    console.error('Error Info:', errorInfo);
+    console.error('Component Stack:', errorInfo.componentStack);
+    console.error('Error Stack:', error.stack);
+    console.error('=== END ERROR DETAILS ===');
+    
     this.setState({
       error,
-      errorInfo
+      errorInfo,
+      errorDetails: `${error.message}\n\nComponent Stack:${errorInfo.componentStack}\n\nError Stack:\n${error.stack}`
     });
   }
 
@@ -42,7 +52,8 @@ class ErrorBoundary extends Component<Props, State> {
     this.setState({
       hasError: false,
       error: null,
-      errorInfo: null
+      errorInfo: null,
+      errorDetails: ''
     });
   };
 
@@ -69,12 +80,12 @@ class ErrorBoundary extends Component<Props, State> {
               </p>
             </div>
 
-            {process.env.NODE_ENV === 'development' && this.state.error && (
+            {this.state.error && (
               <div className="mb-6 p-4 bg-red-50 rounded-lg text-left">
                 <h3 className="font-semibold text-red-800 mb-2">Error Details:</h3>
-                <p className="text-sm text-red-700 font-mono">
-                  {this.state.error.message}
-                </p>
+                <pre className="text-xs text-red-700 font-mono whitespace-pre-wrap overflow-auto max-h-40">
+                  {this.state.errorDetails}
+                </pre>
               </div>
             )}
 
