@@ -103,7 +103,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
 
     window.addEventListener('forceAdminRefresh', handleForceAdminRefresh);
     return () => window.removeEventListener('forceAdminRefresh', handleForceAdminRefresh);
-  }, [refreshAdminData]); // Use refreshAdminData instead of handleRefresh
+  }, []);
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
