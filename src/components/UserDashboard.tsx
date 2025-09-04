@@ -155,30 +155,6 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
     }
   };
 
-  // Helper function to safely convert time
-  const convertTo24Hour = (time12h: string) => {
-    try {
-      if (!time12h || typeof time12h !== 'string') return '00:00:00';
-      
-      const [time, modifier] = time12h.split(' ');
-      if (!time || !modifier) return '00:00:00';
-      
-      let [hours, minutes] = time.split(':');
-      if (!hours || !minutes) return '00:00:00';
-      
-      if (hours === '12') {
-        hours = '00';
-      }
-      if (modifier === 'PM') {
-        hours = parseInt(hours, 10) + 12;
-      }
-      return `${hours}:${minutes}:00`;
-    } catch (error) {
-      console.error('Error converting time:', error);
-      return '00:00:00';
-    }
-  };
-
   if (!isOpen || !user) return null;
 
   return (
