@@ -24,7 +24,9 @@ export const createCheckoutSession = async (bookingData: {
     throw new Error('Supabase URL not configured');
   }
 
-  console.log('Creating checkout session with data:', bookingData);
+  console.log('=== CREATING STRIPE CHECKOUT SESSION ===');
+  console.log('Booking data:', JSON.stringify(bookingData, null, 2));
+  
   const response = await fetch(`${supabaseUrl}/functions/v1/stripe-checkout`, {
     method: 'POST',
     headers: {
@@ -34,13 +36,18 @@ export const createCheckoutSession = async (bookingData: {
     body: JSON.stringify(bookingData),
   });
 
+  console.log('Checkout API response status:', response.status);
+  
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    console.error('Checkout session creation failed:', errorData);
+    console.error('=== CHECKOUT SESSION CREATION FAILED ===');
+    console.error('Error data:', errorData);
+    console.error('Response status:', response.status);
     throw new Error(errorData.error || 'Failed to create checkout session');
   }
 
   const result = await response.json();
-  console.log('Checkout session created successfully:', result);
+  console.log('=== CHECKOUT SESSION CREATED SUCCESSFULLY ===');
+  console.log('Session result:', result);
   return result;
 };

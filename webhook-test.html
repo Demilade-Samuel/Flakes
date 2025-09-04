@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webhook Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .test-section { background: #f5f5f5; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        button { background: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #45a049; }
+        .error { color: red; }
+        .success { color: green; }
+        pre { background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Stripe Webhook Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Webhook Endpoint</h2>
+        <button onclick="testWebhook()">Test Webhook</button>
+        <div id="webhook-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Check Available Slots</h2>
+        <button onclick="checkSlots()">Check Available Slots</button>
+        <div id="slots-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Check Bookings</h2>
+        <button onclick="checkBookings()">Check All Bookings</button>
+        <div id="bookings-result"></div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'YOUR_SUPABASE_URL'; // Replace with actual URL
+        const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY'; // Replace with actual key
+
+        async function testWebhook() {
+            const resultDiv = document.getElementById('webhook-result');
+            resultDiv.innerHTML = 'Testing webhook...';
+
+            // Simulate a Stripe checkout.session.completed event
+            const testEvent = {
+                id: 'evt_test_' + Date.now(),
+                type: 'checkout.session.completed',
+                data: {
+                    object: {
+                        id: 'cs_test_' + Date.now(),
+                        payment_status: 'paid',
+                        metadata: {
+                            service_type: 'individual',
+                            date: '2025-01-15',
+                            time: '10:00 AM',
+                            user_id: 'test-user-id',
+                            original_price: 'C$1'
+                        }
+                    }
+                }
+            };
+
+            try {
+                const response = await fetch(`${SUPABASE_URL}/functions/v1/stripe-webhook`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Stripe-Signature': 'test-signature'
+                    },
+                    body: JSON.stringify(testEvent)
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `<div class="success">✅ Webhook test successful!</div><pre>${JSON.stringify(result, null, 2)}</pre>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Webhook test failed!</div><pre>${JSON.stringify(result, null, 2)}</pre>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        async function checkSlots() {
+            const resultDiv = document.getElementById('slots-result');
+            resultDiv.innerHTML = 'Checking slots...';
+
+            try {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/available_slots?select=*`, {
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                    }
+                });
+
+                const slots = await response.json();
+                resultDiv.innerHTML = `<pre>${JSON.stringify(slots, null, 2)}</pre>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        async function checkBookings() {
+            const resultDiv = document.getElementById('bookings-result');
+            resultDiv.innerHTML = 'Checking bookings...';
+
+            try {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/bookings?select=*`, {
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                    }
+                });
+
+                const bookings = await response.json();
+                resultDiv.innerHTML = `<pre>${JSON.stringify(bookings, null, 2)}</pre>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

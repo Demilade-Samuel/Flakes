@@ -162,7 +162,8 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
     e.preventDefault();
     e.stopPropagation();
     
-    console.log('Starting payment process with booking data:', {
+    console.log('=== STARTING PAYMENT PROCESS ===');
+    console.log('Booking data:', {
       serviceType,
       date: bookingData.date,
       time: bookingData.time,
@@ -170,6 +171,12 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
       userId: user?.id,
       userEmail: user?.email
     });
+    
+    // Validate all required data before proceeding
+    if (!user?.id || !user?.email || !bookingData.date || !bookingData.time) {
+      setToastError('Missing required booking information. Please try again.');
+      return;
+    }
     
     // Initiate Stripe checkout
     await stripeCheckoutOperation.run();

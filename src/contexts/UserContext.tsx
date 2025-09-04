@@ -212,6 +212,9 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const loadUserBookings = useCallback(async (userId: string) => {
     return withOperationLock(`loadUserBookings-${userId}`, async () => {
       try {
+        console.log('=== LOADING USER BOOKINGS ===');
+        console.log('User ID:', userId);
+        
         if (!userId) {
           console.error('No userId provided for loading bookings');
           setBookings([]);
@@ -223,6 +226,8 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           .select('*')
           .eq('user_id', userId)
           .order('created_at', { ascending: false });
+
+        console.log('Bookings query result:', { data: bookingsData, error });
 
         if (!error && bookingsData) {
           const formattedBookings: Booking[] = bookingsData
@@ -238,6 +243,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               createdAt: booking.created_at || new Date().toISOString()
             }));
 
+          console.log('Formatted bookings:', formattedBookings);
           setBookings(formattedBookings);
         } else if (error) {
           console.error('Error loading user bookings:', error);
