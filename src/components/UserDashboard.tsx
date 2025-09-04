@@ -197,6 +197,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
   };
 
   const getServiceTitle = (serviceType: string) => {
+    if (!serviceType || typeof serviceType !== 'string') return 'French Class';
     switch (serviceType) {
       case 'individual': return 'Individual French Class';
       case 'group': return 'Group French Class';
@@ -207,7 +208,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
   };
 
   const handleReschedule = (booking: any) => {
-    if (!booking || !booking.id) {
+    if (!booking?.id) {
       console.error('Invalid booking data for reschedule');
       return;
     }
@@ -216,7 +217,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
   };
 
   const handleCancel = (booking: any) => {
-    if (!booking || !booking.id) {
+    if (!booking?.id) {
       console.error('Invalid booking data for cancel');
       return;
     }
@@ -241,7 +242,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-bold text-white mb-2">
-                Welcome, {user.firstName}!
+                Welcome, {user?.firstName || 'User'}!
               </h2>
               <p className="text-lime-100">Manage your account and view your learning progress</p>
             </div>
@@ -285,7 +286,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
               }`}
             >
               <Calendar className="inline h-5 w-5 mr-2" />
-              My Sessions ({Array.isArray(bookings) ? bookings.length : 0})
+              My Sessions ({Array.isArray(bookings) ? bookings.filter(b => b?.id).length : 0})
             </button>
           </div>
         </div>
@@ -335,7 +336,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.firstName || 'Not provided'}</p>
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user?.firstName || 'Not provided'}</p>
                 )}
               </div>
 
@@ -350,7 +351,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.lastName || 'Not provided'}</p>
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user?.lastName || 'Not provided'}</p>
                 )}
               </div>
 
@@ -365,7 +366,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.email || 'Not provided'}</p>
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user?.email || 'Not provided'}</p>
                 )}
               </div>
 
@@ -380,7 +381,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.phoneNumber || 'Not provided'}</p>
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user?.phoneNumber || 'Not provided'}</p>
                 )}
               </div>
 
@@ -395,7 +396,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.city || 'Not provided'}</p>
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user?.city || 'Not provided'}</p>
                 )}
               </div>
 
@@ -410,7 +411,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.province || 'Not provided'}</p>
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user?.province || 'Not provided'}</p>
                 )}
               </div>
 
@@ -425,7 +426,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.country || 'Not provided'}</p>
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user?.country || 'Not provided'}</p>
                 )}
               </div>
             </div>
@@ -446,7 +447,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
               </button>
             </div>
             
-            {!Array.isArray(bookings) || bookings.length === 0 ? (
+            {!Array.isArray(bookings) || bookings.filter(b => b?.id).length === 0 ? (
               <div className="text-center py-12">
                 <Calendar className="h-16 w-16 text-gray-300 mx-auto mb-4" />
                 <h4 className="text-lg font-medium text-gray-900 mb-2">No sessions yet</h4>
@@ -461,9 +462,9 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
               </div>
             ) : (
               <div className="space-y-4">
-                {bookings.map((booking) => {
+                {bookings.filter(booking => booking?.id).map((booking) => {
                   // Enhanced validation for booking data
-                  if (!booking || !booking.id || typeof booking !== 'object') {
+                  if (!booking?.id || typeof booking !== 'object') {
                     console.warn('Invalid booking data:', booking);
                     return null;
                   }
@@ -492,7 +493,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                       </div>
                       
                       {/* Action Buttons - Only show for upcoming sessions */}
-                      {booking.status === 'upcoming' && (
+                      {(booking.status || 'upcoming') === 'upcoming' && (
                         <div className="flex flex-col sm:flex-row gap-3 mt-4">
                           <button
                             onClick={() => handleReschedule(booking)}
@@ -523,7 +524,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                       </div>
                     </div>
                   );
-                })}
+                }).filter(Boolean)}
               </div>
             )}
           </div>

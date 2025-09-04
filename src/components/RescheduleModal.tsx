@@ -72,15 +72,15 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
       event.stopPropagation();
     }
     
-    if (!booking || !newDate || !newTime) return;
+    if (!booking?.id || !newDate || !newTime) return;
 
     try {
       // First, make the original slot available again
       await supabase
         .from('available_slots')
         .update({ is_available: true })
-        .eq('date', booking.date)
-        .eq('time', booking.time);
+        .eq('date', booking.date || '')
+        .eq('time', booking.time || '');
 
       // Then, mark the new slot as unavailable
       await supabase
@@ -126,7 +126,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
             <X className="h-6 w-6" />
           </button>
           <h2 className="text-2xl font-bold text-white mb-2">Reschedule Session</h2>
-          <p className="text-blue-100">{getServiceTitle(booking.serviceType)}</p>
+          <p className="text-blue-100">{getServiceTitle(booking?.serviceType || 'individual')}</p>
         </div>
 
         {!isSuccess ? (
@@ -134,8 +134,8 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
             {/* Current Session Info */}
             <div className="bg-gray-50 p-4 rounded-lg mb-6">
               <h3 className="font-semibold text-gray-900 mb-2">Current Session</h3>
-              <p className="text-gray-600">Date: {booking.date}</p>
-              <p className="text-gray-600">Time: {booking.time}</p>
+              <p className="text-gray-600">Date: {booking?.date || 'Not available'}</p>
+              <p className="text-gray-600">Time: {booking?.time || 'Not available'}</p>
             </div>
 
             {/* Policy */}
@@ -165,7 +165,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-3">
                   <Clock className="inline h-4 w-4 mr-1" />
-                  Select New Time (EST) - Duration: {booking ? serviceDetails[booking.serviceType as ServiceType].duration : '1 hr'}
+                  Select New Time (EST) - Duration: {booking?.serviceType ? serviceDetails[booking.serviceType as ServiceType]?.duration || '1 hr' : '1 hr'}
                 </label>
                 {filteredTimeSlots.length === 0 ? (
                   <div className="text-center py-8 bg-gray-50 rounded-lg">
@@ -194,11 +194,11 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
               </div>
 
               {/* Service Duration Info */}
-              {booking && (
+              {booking?.serviceType && (
                 <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
                   <h4 className="font-medium text-blue-800 mb-2">Session Information</h4>
                   <div className="space-y-1 text-blue-700 text-sm">
-                    <p><strong>Duration:</strong> {serviceDetails[booking.serviceType as ServiceType].duration}</p>
+                    <p><strong>Duration:</strong> {serviceDetails[booking.serviceType as ServiceType]?.duration || '1 hr'}</p>
                     <p><strong>Time Zone:</strong> Eastern Standard Time (EST)</p>
                     <p><strong>Note:</strong> Once rescheduled, this time slot becomes unavailable for all class types</p>
                   </div>

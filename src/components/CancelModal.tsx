@@ -35,29 +35,50 @@ const CancelModal: React.FC<CancelModalProps> = ({ isOpen, onClose, booking }) =
   };
 
   const getTimeUntilSession = () => {
-    if (!booking) return { hours: 0, canRefund: false };
+    if (!booking?.date || !booking?.time) return { hours: 0, canCancel: false };
     
-    const sessionDateTime = new Date(`${booking.date}T${convertTo24Hour(booking.time)}`);
-    const now = new Date();
-    const diffInMs = sessionDateTime.getTime() - now.getTime();
-    const diffInHours = diffInMs / (1000 * 60 * 60);
-    
-    return {
-      hours: Math.max(0, diffInHours),
-      canCancel: diffInHours >= 2
-    };
+    try {
+      const sessionDateTime = new Date(`${booking.date}T${convertTo24Hour(booking.time)}`);
+      
+      if (isNaN(sessionDateTime.getTime())) {
+        return { hours: 0, canCancel: false };
+      }
+      
+      const now = new Date();
+      const diffInMs = sessionDateTime.getTime() - now.getTime();
+      const diffInHours = diffInMs / (1000 * 60 * 60);
+      
+      return {
+        hours: Math.max(0, diffInHours),
+        canCancel: diffInHours >= 2
+      };
+    } catch (error) {
+      console.error('Error calculating time until session:', error);
+      return { hours: 0, canCancel: false };
+    }
   };
 
   const convertTo24Hour = (time12h: string) => {
-    const [time, modifier] = time12h.split(' ');
-    let [hours, minutes] = time.split(':');
-    if (hours === '12') {
-      hours = '00';
+    if (!time12h || typeof time12h !== 'string') return '00:00:00';
+    
+    try {
+      const [time, modifier] = time12h.split(' ');
+      if (!time || !modifier) return '00:00:00';
+      
+      let [hours, minutes] = time.split(':');
+      if (!hours || !minutes) return '00:00:00';
+      
+      if (hours === '12') {
+        hours = '00';
+      }
+      if (modifier === 'PM') {
+        hours = (parseInt(hours, 10) + 12).toString();
+      }
+      return `${hours.padStart(2, '0')}:${minutes.padStart(2, '0')}:00`;
+    } catch (error) {
+      console.error('Error converting time:', error);
+      return '00:00:00';
     }
-    if (modifier === 'PM') {
-      hours = parseInt(hours, 10) + 12;
-    }
-    return `${hours}:${minutes}:00`;
   };
 
   const handleCancel = async () => {
@@ -67,7 +88,7 @@ const CancelModal: React.FC<CancelModalProps> = ({ isOpen, onClose, booking }) =
       event.stopPropagation();
     }
     
-    if (!booking) return;
+    if (!booking?.id) return;
 
     const result = await cancelBookingOperation.run(booking.id);
 
@@ -97,7 +118,7 @@ const CancelModal: React.FC<CancelModalProps> = ({ isOpen, onClose, booking }) =
             <X className="h-6 w-6" />
           </button>
           <h2 className="text-2xl font-bold text-white mb-2">Cancel Session</h2>
-          <p className="text-red-100">{getServiceTitle(booking.serviceType)}</p>
+          <p className="text-red-100">{getServiceTitle(booking?.serviceType || 'individual')}</p>
         </div>
 
         {!isSuccess ? (
@@ -105,9 +126,9 @@ const CancelModal: React.FC<CancelModalProps> = ({ isOpen, onClose, booking }) =
             {/* Session Info */}
             <div className="bg-gray-50 p-4 rounded-lg mb-6">
               <h3 className="font-semibold text-gray-900 mb-2">Session Details</h3>
-              <p className="text-gray-600">Date: {booking.date}</p>
-              <p className="text-gray-600">Time: {booking.time}</p>
-              <p className="text-gray-600">Price: {booking.price}</p>
+              <p className="text-gray-600">Date: {booking?.date || 'Not available'}</p>
+              <p className="text-gray-600">Time: {booking?.time || 'Not available'}</p>
+              <p className="text-gray-600">Price: {booking?.price || 'Not available'}</p>
             </div>
 
             {/* Time Until Session */}
@@ -194,9 +215,9 @@ const CancelModal: React.FC<CancelModalProps> = ({ isOpen, onClose, booking }) =
             <div className="bg-green-50 p-6 rounded-lg mb-6">
               <h4 className="font-bold text-green-800 mb-4">Cancellation Confirmed</h4>
               <div className="space-y-2 text-green-700">
-                <p><strong>Session:</strong> {getServiceTitle(booking.serviceType)}</p>
-                <p><strong>Original Date:</strong> {booking.date}</p>
-                <p><strong>Original Time:</strong> {booking.time}</p>
+                <p><strong>Session:</strong> {getServiceTitle(booking?.serviceType || 'individual')}</p>
+                <p><strong>Original Date:</strong> {booking?.date || 'Not available'}</p>
+                <p><strong>Original Time:</strong> {booking?.time || 'Not available'}</p>
                 <p><strong>Refund:</strong> Full refund will be processed within 3-5 business days</p>
               </div>
             </div>
