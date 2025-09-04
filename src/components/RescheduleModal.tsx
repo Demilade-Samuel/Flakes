@@ -3,6 +3,7 @@ import { X, Calendar, Clock, CheckCircle } from 'lucide-react';
 import { useUser, Booking } from '../contexts/UserContext';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
 import { serviceDetails, ServiceType, generateUniversalStartTimes } from '../utils/bookingUtils';
+import { supabase } from '../lib/supabase';
 
 interface RescheduleModalProps {
   isOpen: boolean;
@@ -15,7 +16,6 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
   const [newTime, setNewTime] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
   const { updateBooking, availableSlots, fetchAvailableSlots } = useUser();
-  const { supabase } = require('../lib/supabase');
 
   // Fetch available slots when date changes
   React.useEffect(() => {
