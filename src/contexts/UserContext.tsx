@@ -1033,7 +1033,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         .update({ 
           date: newDate, 
           time: newTime,
-          status: 'rescheduled'
+          status: 'upcoming'
         })
         .eq('id', bookingId)
         .eq('user_id', user.id)
@@ -1080,7 +1080,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // Step 4: Update local state
       setBookings(prev => prev.map(booking => 
         booking.id === bookingId 
-          ? { ...booking, date: newDate, time: newTime, status: 'rescheduled' }
+          ? { ...booking, date: newDate, time: newTime, status: 'upcoming' }
           : booking
       ));
 
