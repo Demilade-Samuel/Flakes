@@ -90,6 +90,20 @@ serve(async (req: Request) => {
 
       console.log('Booking created successfully:', data)
 
+      // Mark the booked time slot as unavailable
+      const { error: slotError } = await supabase
+        .from('available_slots')
+        .update({ is_available: false })
+        .eq('date', date)
+        .eq('time', time)
+
+      if (slotError) {
+        console.error('Error updating slot availability:', slotError)
+        // Don't fail the entire webhook for this, but log it
+      } else {
+        console.log('Time slot marked as unavailable:', date, time)
+      }
+
       // Here you could also send confirmation emails, update availability, etc.
       
       return new Response('Webhook processed successfully', { status: 200 })
