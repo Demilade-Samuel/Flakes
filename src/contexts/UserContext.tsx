@@ -933,12 +933,20 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       if (originalSlotError) {
         console.error('Error making original slot available:', originalSlotError);
-        throw new Error('Failed to free up original time slot');
+        console.warn('Could not make original slot available - it may not exist in the database');
+        // Don't fail the entire operation if original slot doesn't exist
       }
       
       if (!originalSlotData || originalSlotData.length === 0) {
-        console.warn('No original slot found to make available - it may have already been available');
-        // Continue anyway as this isn't critical for the reschedule
+        console.warn('No original slot found to make available - creating it as available');
+        // Create the original slot as available if it doesn't exist
+        await supabase
+          .from('available_slots')
+          .insert({
+            date: oldDate,
+            time: oldTime,
+            is_available: true
+          });
       }
       console.log('✅ Original slot made available');
 
@@ -985,6 +993,17 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       if (newSlotError) {
         console.error('Error marking new slot unavailable:', newSlotError);
+        // Rollback: make original slot unavailable again
+        await supabase
+          .from('available_slots')
+          .update({ is_available: false })
+          .eq('date', oldDate)
+          .eq('time', oldTime);
+        throw new Error('Failed to reserve new time slot');
+      }
+      
+      if (!newSlotData || newSlotData.length === 0) {
+        console.error('Failed to mark new slot as unavailable');
         // Rollback: make original slot unavailable again
         await supabase
           .from('available_slots')
