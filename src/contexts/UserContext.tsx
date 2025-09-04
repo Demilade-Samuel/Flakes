@@ -130,50 +130,39 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           throw new Error('Invalid auth user structure');
         }
 
-        // Initialize with safe defaults first
-        const newUser: User = {
-          id: authUser.id,
-          firstName: 'User',
-          lastName: '',
-          phoneNumber: '',
-          email: authUser.email || '',
-          city: '',
-          province: '',
-          country: '',
-          createdAt: authUser.created_at || new Date().toISOString(),
-          isAdmin: false
-        };
-        
-        // Set user immediately with safe defaults
-        setUserDebounced(newUser);
-        setLoadingDebounced(false);
-
-        // Try to load profile data separately
+        // First, try to load profile data from database
+        let profileData = null;
         try {
-          const { data: profileData, error: profileError } = await supabase
+          const { data, error: profileError } = await supabase
             .from('profiles')
             .select('*')
             .eq('id', authUser.id)
             .single();
 
-          if (profileData && !profileError) {
-            // Update user with profile data
-            const updatedUser: User = {
-              ...newUser,
-              firstName: profileData.first_name || authUser.user_metadata?.first_name || 'User',
-              lastName: profileData.last_name || authUser.user_metadata?.last_name || '',
-              phoneNumber: profileData.phone_number || authUser.user_metadata?.phone_number || '',
-              city: profileData.city || authUser.user_metadata?.city || '',
-              province: profileData.province || authUser.user_metadata?.province || '',
-              country: profileData.country || authUser.user_metadata?.country || '',
-              isAdmin: profileData.is_admin === true
-            };
-            setUserDebounced(updatedUser);
+          if (!profileError && data) {
+            profileData = data;
           }
         } catch (profileError) {
           console.error('Profile loading error (non-critical):', profileError);
-          // Continue with basic user data
         }
+
+        // Create user object with proper name from profile or metadata
+        const newUser: User = {
+          id: authUser.id,
+          firstName: profileData?.first_name || authUser.user_metadata?.first_name || authUser.email?.split('@')[0] || 'User',
+          lastName: profileData?.last_name || authUser.user_metadata?.last_name || '',
+          phoneNumber: profileData?.phone_number || authUser.user_metadata?.phone_number || '',
+          email: authUser.email || '',
+          city: profileData?.city || authUser.user_metadata?.city || '',
+          province: profileData?.province || authUser.user_metadata?.province || '',
+          country: profileData?.country || authUser.user_metadata?.country || '',
+          createdAt: authUser.created_at || new Date().toISOString(),
+          isAdmin: profileData?.is_admin === true
+        };
+        
+        // Set user with correct name
+        setUserDebounced(newUser);
+        setLoadingDebounced(false);
         
         // Load user's bookings in background (don't block UI)
         setTimeout(async () => {
@@ -204,7 +193,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         // Don't completely fail - create a basic user object
         const fallbackUser: User = {
           id: authUser.id,
-          firstName: authUser.user_metadata?.first_name || 'User',
+          firstName: authUser.user_metadata?.first_name || authUser.email?.split('@')[0] || 'User',
           lastName: authUser.user_metadata?.last_name || '',
           phoneNumber: authUser.user_metadata?.phone_number || '',
           email: authUser.email || '',
