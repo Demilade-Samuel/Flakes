@@ -16,6 +16,13 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
   const [isSuccess, setIsSuccess] = useState(false);
   const { rescheduleBooking, availableSlots, fetchAvailableSlots } = useUser();
 
+  // Refresh available slots when modal opens
+  React.useEffect(() => {
+    if (isOpen && booking) {
+      fetchAvailableSlots();
+    }
+  }, [isOpen, booking, fetchAvailableSlots]);
+
   // Fetch available slots when date changes
   React.useEffect(() => {
     if (newDate && booking) {
@@ -95,8 +102,10 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
       }
     } catch (error) {
       console.error('Failed to reschedule:', error);
-      // Show error to user
-      alert(`Reschedule failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      // Reset the selected time since it's no longer available
+      setNewTime('');
+      // Refresh available slots to show current state
+      fetchAvailableSlots();
     }
   };
 
