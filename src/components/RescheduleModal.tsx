@@ -26,7 +26,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
 
   // Get filtered time slots for the current service type and date
   const getFilteredTimeSlots = useCallback(() => {
-    if (!booking?.serviceType || !newDate) return [];
+    if (!booking || !newDate) return [];
 
     // Get universal start times
     const universalStartTimes = generateUniversalStartTimes();
@@ -41,7 +41,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
     return universalStartTimes.filter(time => 
       relevantSlots.some(slot => slot.time === time)
     );
-  }, [booking?.serviceType, newDate, availableSlots]);
+  }, [booking, newDate, availableSlots]);
 
   const filteredTimeSlots = getFilteredTimeSlots();
 
@@ -56,6 +56,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
   });
 
   const getServiceTitle = (serviceType: string) => {
+    if (!serviceType || typeof serviceType !== 'string') return 'French Class';
     switch (serviceType) {
       case 'individual': return 'Individual French Class';
       case 'group': return 'Group French Class';
@@ -165,7 +166,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-3">
                   <Clock className="inline h-4 w-4 mr-1" />
-                  Select New Time (EST) - Duration: {booking?.serviceType ? serviceDetails[booking.serviceType as ServiceType]?.duration || '1 hr' : '1 hr'}
+                  Select New Time (EST) - Duration: {booking?.serviceType && serviceDetails[booking.serviceType as ServiceType] ? serviceDetails[booking.serviceType as ServiceType].duration : '1 hr'}
                 </label>
                 {filteredTimeSlots.length === 0 ? (
                   <div className="text-center py-8 bg-gray-50 rounded-lg">
@@ -194,11 +195,11 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
               </div>
 
               {/* Service Duration Info */}
-              {booking?.serviceType && (
+              {booking?.serviceType && serviceDetails[booking.serviceType as ServiceType] && (
                 <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
                   <h4 className="font-medium text-blue-800 mb-2">Session Information</h4>
                   <div className="space-y-1 text-blue-700 text-sm">
-                    <p><strong>Duration:</strong> {serviceDetails[booking.serviceType as ServiceType]?.duration || '1 hr'}</p>
+                    <p><strong>Duration:</strong> {serviceDetails[booking.serviceType as ServiceType].duration}</p>
                     <p><strong>Time Zone:</strong> Eastern Standard Time (EST)</p>
                     <p><strong>Note:</strong> Once rescheduled, this time slot becomes unavailable for all class types</p>
                   </div>
@@ -230,8 +231,8 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
             <div className="bg-green-50 p-6 rounded-lg mb-6">
               <h4 className="font-bold text-green-800 mb-4">New Session Details</h4>
               <div className="space-y-2 text-green-700">
-                <p><strong>Date:</strong> {newDate}</p>
-                <p><strong>Time:</strong> {newTime}</p>
+                <p><strong>Date:</strong> {newDate || 'Not available'}</p>
+                <p><strong>Time:</strong> {newTime || 'Not available'}</p>
                 <p><strong>Zoom Link:</strong> Will be sent via email</p>
               </div>
             </div>

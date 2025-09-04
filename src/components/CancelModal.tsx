@@ -25,6 +25,7 @@ const CancelModal: React.FC<CancelModalProps> = ({ isOpen, onClose, booking }) =
   }, { timeout: 10000 });
 
   const getServiceTitle = (serviceType: string) => {
+    if (!serviceType || typeof serviceType !== 'string') return 'French Class';
     switch (serviceType) {
       case 'individual': return 'Individual French Class';
       case 'group': return 'Group French Class';
@@ -36,7 +37,10 @@ const CancelModal: React.FC<CancelModalProps> = ({ isOpen, onClose, booking }) =
 
   const getTimeUntilSession = () => {
     if (!booking?.date || !booking?.time) return { hours: 0, canCancel: false };
-    
+      if (!booking || !booking.date || !booking.time || typeof booking.date !== 'string' || typeof booking.time !== 'string') {
+        console.log('Invalid booking data for cancellation check:', booking);
+        return false;
+      }
     try {
       const sessionDateTime = new Date(`${booking.date}T${convertTo24Hour(booking.time)}`);
       
@@ -59,14 +63,23 @@ const CancelModal: React.FC<CancelModalProps> = ({ isOpen, onClose, booking }) =
   };
 
   const convertTo24Hour = (time12h: string) => {
-    if (!time12h || typeof time12h !== 'string') return '00:00:00';
+    if (!time12h || typeof time12h !== 'string') {
+      console.log('Invalid time format for conversion:', time12h);
+      return '00:00:00';
+    }
     
     try {
       const [time, modifier] = time12h.split(' ');
-      if (!time || !modifier) return '00:00:00';
+      if (!time || !modifier) {
+        console.log('Invalid time parts:', { time, modifier });
+        return '00:00:00';
+      }
       
       let [hours, minutes] = time.split(':');
-      if (!hours || !minutes) return '00:00:00';
+      if (!hours || !minutes) {
+        console.log('Invalid hours/minutes:', { hours, minutes });
+        return '00:00:00';
+      }
       
       if (hours === '12') {
         hours = '00';
@@ -76,7 +89,7 @@ const CancelModal: React.FC<CancelModalProps> = ({ isOpen, onClose, booking }) =
       }
       return `${hours.padStart(2, '0')}:${minutes.padStart(2, '0')}:00`;
     } catch (error) {
-      console.error('Error converting time:', error);
+      console.error('Error converting time:', error, 'Input:', time12h);
       return '00:00:00';
     }
   };

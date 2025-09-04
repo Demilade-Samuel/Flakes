@@ -129,63 +129,76 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (typeof authUser !== 'object' || !authUser.email) {
           throw new Error('Invalid auth user structure');
         }
-        const { data: profileData, error: profileError } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', authUser.id)
-          .single();
 
-        let isAdminUser = false;
-        let userProfileData = null;
-        
-        if (profileData && !profileError) {
-          userProfileData = profileData;
-          const dbAdminStatus = profileData.is_admin === true;
-          isAdminUser = dbAdminStatus;
-        } else if (profileError && profileError.code !== 'PGRST116') {
-          // PGRST116 is "not found" error, which is expected for new users
-          console.error('Profile loading error:', profileError);
-        }
-
+        // Initialize with safe defaults first
         const newUser: User = {
           id: authUser.id,
-          firstName: userProfileData?.first_name || authUser.user_metadata?.first_name || 'User',
-          lastName: userProfileData?.last_name || authUser.user_metadata?.last_name || '',
-          phoneNumber: userProfileData?.phone_number || authUser.user_metadata?.phone_number || '',
+          firstName: 'User',
+          lastName: '',
+          phoneNumber: '',
           email: authUser.email || '',
-          city: userProfileData?.city || authUser.user_metadata?.city || '',
-          province: userProfileData?.province || authUser.user_metadata?.province || '',
-          country: userProfileData?.country || authUser.user_metadata?.country || '',
+          city: '',
+          province: '',
+          country: '',
           createdAt: authUser.created_at || new Date().toISOString(),
-          isAdmin: isAdminUser
+          isAdmin: false
         };
         
+        // Set user immediately with safe defaults
         setUserDebounced(newUser);
-        
-        // Load user's bookings
-        try {
-          await loadUserBookings(authUser.id);
-        } catch (bookingError) {
-          console.error('Error loading user bookings:', bookingError);
-          // Don't fail the entire profile load for booking errors
-          setBookings([]);
-        }
-        
-        // If admin, load admin data
-        if (isAdminUser) {
-          try {
-            await Promise.all([
-              loadAllBookings(),
-              loadCorporateRequests(),
-              fetchAvailableSlots()
-            ]);
-          } catch (adminDataError) {
-            console.error('Error loading admin data:', adminDataError);
-            // Don't fail profile load for admin data errors
-          }
-        }
-        
         setLoadingDebounced(false);
+
+        // Try to load profile data separately
+        try {
+          const { data: profileData, error: profileError } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', authUser.id)
+            .single();
+
+          if (profileData && !profileError) {
+            // Update user with profile data
+            const updatedUser: User = {
+              ...newUser,
+              firstName: profileData.first_name || authUser.user_metadata?.first_name || 'User',
+              lastName: profileData.last_name || authUser.user_metadata?.last_name || '',
+              phoneNumber: profileData.phone_number || authUser.user_metadata?.phone_number || '',
+              city: profileData.city || authUser.user_metadata?.city || '',
+              province: profileData.province || authUser.user_metadata?.province || '',
+              country: profileData.country || authUser.user_metadata?.country || '',
+              isAdmin: profileData.is_admin === true
+            };
+            setUserDebounced(updatedUser);
+          }
+        } catch (profileError) {
+          console.error('Profile loading error (non-critical):', profileError);
+          // Continue with basic user data
+        }
+        
+        // Load user's bookings in background (don't block UI)
+        setTimeout(async () => {
+          try {
+            await loadUserBookings(authUser.id);
+          } catch (bookingError) {
+            console.error('Error loading user bookings (non-critical):', bookingError);
+            setBookings([]);
+          }
+        }, 100);
+        
+        // If admin, load admin data in background
+        if (newUser.isAdmin) {
+          setTimeout(async () => {
+            try {
+              await Promise.all([
+                loadAllBookings(),
+                loadCorporateRequests(),
+                fetchAvailableSlots()
+              ]);
+            } catch (adminDataError) {
+              console.error('Error loading admin data (non-critical):', adminDataError);
+            }
+          }, 200);
+        }
       } catch (error) {
         console.error('Error loading user profile:', error);
         // Don't completely fail - create a basic user object
@@ -212,6 +225,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       try {
         if (!userId) {
           console.error('No userId provided for loading bookings');
+          setBookings([]);
           return;
         }
 
@@ -222,16 +236,18 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           .order('created_at', { ascending: false });
 
         if (!error && bookingsData) {
-          const formattedBookings: Booking[] = bookingsData.map(booking => ({
-            id: booking.id,
-            userId: booking.user_id,
-            serviceType: booking.service_type,
-            date: booking.date,
-            time: booking.time,
-            price: booking.price,
-            status: booking.status,
-            createdAt: booking.created_at
-          }));
+          const formattedBookings: Booking[] = bookingsData
+            .filter(booking => booking && booking.id) // Filter out invalid bookings
+            .map(booking => ({
+              id: booking.id || '',
+              userId: booking.user_id || '',
+              serviceType: booking.service_type || 'individual',
+              date: booking.date || '',
+              time: booking.time || '',
+              price: booking.price || '',
+              status: booking.status || 'upcoming',
+              createdAt: booking.created_at || new Date().toISOString()
+            }));
 
           setBookings(formattedBookings);
         } else if (error) {
@@ -254,6 +270,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           .order('created_at', { ascending: false });
 
         if (bookingsError || !bookingsData) {
+          setAllBookings([]);
           return;
         }
 
@@ -310,14 +327,14 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           const email = emailsMap.get(booking.user_id);
           
           return {
-            id: booking.id,
-            userId: booking.user_id,
-            serviceType: booking.service_type,
-            date: booking.date,
-            time: booking.time,
-            price: booking.price,
-            status: booking.status,
-            createdAt: booking.created_at,
+            id: booking.id || '',
+            userId: booking.user_id || '',
+            serviceType: booking.service_type || 'individual',
+            date: booking.date || '',
+            time: booking.time || '',
+            price: booking.price || '',
+            status: booking.status || 'upcoming',
+            createdAt: booking.created_at || new Date().toISOString(),
             userInfo: {
               firstName: profile?.first_name || 'Unknown',
               lastName: profile?.last_name || 'User',
@@ -344,22 +361,25 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
         if (!error && corporateData) {
           const formattedCorporateRequests: CorporateRequest[] = corporateData.map(request => ({
-            id: request.id,
-            company_name: request.company_name,
-            full_address: request.full_address,
-            industry: request.industry,
-            website: request.website,
-            contact_name: request.contact_name,
-            contact_email: request.contact_email,
-            contact_phone: request.contact_phone,
-            request_details: request.request_details,
-            created_at: request.created_at
+            id: request.id || '',
+            company_name: request.company_name || '',
+            full_address: request.full_address || '',
+            industry: request.industry || '',
+            website: request.website || '',
+            contact_name: request.contact_name || '',
+            contact_email: request.contact_email || '',
+            contact_phone: request.contact_phone || '',
+            request_details: request.request_details || '',
+            created_at: request.created_at || new Date().toISOString()
           }));
 
           setCorporateRequests(formattedCorporateRequests);
+        } else {
+          setCorporateRequests([]);
         }
       } catch (error) {
         console.error('Error loading corporate requests:', error);
+        setCorporateRequests([]);
       }
     });
   }, [withOperationLock]);
@@ -383,20 +403,23 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
         if (!error && data) {
           const formattedSlots: AvailableSlot[] = data.map(slot => ({
-            id: slot.id,
-            date: slot.date,
-            time: slot.time,
-            is_available: slot.is_available,
-            created_at: slot.created_at
+            id: slot.id || '',
+            date: slot.date || '',
+            time: slot.time || '',
+            is_available: slot.is_available !== false, // Default to true if undefined
+            created_at: slot.created_at || new Date().toISOString()
           }));
 
           console.log('[DEBUG] Formatted slots:', formattedSlots);
 
           // Store all raw slots - components will filter locally
           setAvailableSlots(formattedSlots);
+        } else {
+          setAvailableSlots([]);
         }
       } catch (error) {
         console.error('Error fetching available slots:', error);
+        setAvailableSlots([]);
       }
     });
   }, [withOperationLock]);

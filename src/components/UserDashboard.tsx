@@ -32,13 +32,22 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
   // Helper function to safely convert time
   const convertTo24Hour = (time12h: string): string => {
     try {
-      if (!time12h || typeof time12h !== 'string') return '00:00:00';
+      if (!time12h || typeof time12h !== 'string') {
+        console.log('Invalid time input for conversion:', time12h);
+        return '00:00:00';
+      }
       
       const [time, modifier] = time12h.split(' ');
-      if (!time || !modifier) return '00:00:00';
+      if (!time || !modifier) {
+        console.log('Invalid time format parts:', { time, modifier, original: time12h });
+        return '00:00:00';
+      }
       
       let [hours, minutes] = time.split(':');
-      if (!hours || !minutes) return '00:00:00';
+      if (!hours || !minutes) {
+        console.log('Invalid hours/minutes:', { hours, minutes, original: time12h });
+        return '00:00:00';
+      }
       
       if (hours === '12') {
         hours = '00';
@@ -48,7 +57,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
       }
       return `${hours.padStart(2, '0')}:${minutes.padStart(2, '0')}:00`;
     } catch (error) {
-      console.error('Error converting time:', error);
+      console.error('Error converting time:', error, 'Input:', time12h);
       return '00:00:00';
     }
   };
@@ -56,7 +65,10 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
   // Helper function to safely check if cancellation is allowed
   const canCancelSession = (booking: any): boolean => {
     try {
-      if (!booking || !booking.date || !booking.time) return false;
+      if (!booking || !booking.date || !booking.time || typeof booking.date !== 'string' || typeof booking.time !== 'string') {
+        console.log('Invalid booking data for cancellation check:', booking);
+        return false;
+      }
       
       const sessionDateTime = new Date(`${booking.date}T${convertTo24Hour(booking.time)}`);
       
@@ -80,9 +92,13 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
   // Helper function to safely format booking dates
   const formatBookingDate = (dateString: string): string => {
     try {
-      if (!dateString) return 'Unknown';
+      if (!dateString || typeof dateString !== 'string') {
+        console.log('Invalid date string for formatting:', dateString);
+        return 'Unknown';
+      }
       const date = new Date(dateString);
       if (isNaN(date.getTime())) {
+        console.log('Invalid date object created from:', dateString);
         return 'Invalid Date';
       }
       return date.toLocaleDateString();
@@ -197,6 +213,10 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
   };
 
   const getServiceTitle = (serviceType: string) => {
+    if (!serviceType || typeof serviceType !== 'string') {
+      console.log('Invalid serviceType for title:', serviceType);
+      return 'French Class';
+    }
     if (!serviceType || typeof serviceType !== 'string') return 'French Class';
     switch (serviceType) {
       case 'individual': return 'Individual French Class';
@@ -208,8 +228,8 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
   };
 
   const handleReschedule = (booking: any) => {
-    if (!booking?.id) {
-      console.error('Invalid booking data for reschedule');
+    if (!booking || !booking.id || typeof booking.id !== 'string') {
+      console.error('Invalid booking data for reschedule:', booking);
       return;
     }
     setSelectedBooking(booking);
@@ -217,8 +237,8 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
   };
 
   const handleCancel = (booking: any) => {
-    if (!booking?.id) {
-      console.error('Invalid booking data for cancel');
+    if (!booking || !booking.id || typeof booking.id !== 'string') {
+      console.error('Invalid booking data for cancel:', booking);
       return;
     }
     setSelectedBooking(booking);
@@ -462,9 +482,11 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
               </div>
             ) : (
               <div className="space-y-4">
-                {bookings.filter(booking => booking?.id).map((booking) => {
+                {bookings
+                  .filter(booking => booking && booking.id && typeof booking.id === 'string')
+                  .map((booking) => {
                   // Enhanced validation for booking data
-                  if (!booking?.id || typeof booking !== 'object') {
+                  if (!booking || !booking.id || typeof booking !== 'object') {
                     console.warn('Invalid booking data:', booking);
                     return null;
                   }
@@ -473,27 +495,27 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     <div key={booking.id} className="bg-gray-50 rounded-lg p-6 border border-gray-200">
                       <div className="flex items-center justify-between mb-4">
                         <h4 className="text-lg font-semibold text-gray-900">
-                          {getServiceTitle(booking.serviceType || 'individual')}
+                          {getServiceTitle(booking?.serviceType || 'individual')}
                         </h4>
-                        <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(booking.status || 'upcoming')}`}>
-                          {(booking.status || 'upcoming').charAt(0).toUpperCase() + (booking.status || 'upcoming').slice(1)}
+                        <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(booking?.status || 'upcoming')}`}>
+                          {(booking?.status || 'upcoming').charAt(0).toUpperCase() + (booking?.status || 'upcoming').slice(1)}
                         </span>
                       </div>
                       
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
                         <div>
-                          <span className="font-medium">Date:</span> {booking.date || 'Not available'}
+                          <span className="font-medium">Date:</span> {booking?.date || 'Not available'}
                         </div>
                         <div>
-                          <span className="font-medium">Time:</span> {booking.time || 'Not available'}
+                          <span className="font-medium">Time:</span> {booking?.time || 'Not available'}
                         </div>
                         <div>
-                          <span className="font-medium">Price:</span> {booking.price || 'Not available'}
+                          <span className="font-medium">Price:</span> {booking?.price || 'Not available'}
                         </div>
                       </div>
                       
                       {/* Action Buttons - Only show for upcoming sessions */}
-                      {(booking.status || 'upcoming') === 'upcoming' && (
+                      {(booking?.status || 'upcoming') === 'upcoming' && (
                         <div className="flex flex-col sm:flex-row gap-3 mt-4">
                           <button
                             onClick={() => handleReschedule(booking)}
@@ -520,7 +542,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                       )}
                       
                       <div className="mt-4 text-xs text-gray-500">
-                        Session booked on: {formatBookingDate(booking.createdAt || '')}
+                        Session booked on: {formatBookingDate(booking?.createdAt || '')}
                       </div>
                     </div>
                   );
