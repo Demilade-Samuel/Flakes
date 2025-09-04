@@ -512,8 +512,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       window.removeEventListener('forceBookingsRefresh', handleForceRefresh);
       window.removeEventListener('forceAdminRefresh', handleForceAdminRefresh);
     };
-  }, [user, loadUserBookings, loadAllBookings, loadCorporateRequests, fetchAvailableSlots]);
-  
   // Auth state change listener with debouncing
   useEffect(() => {
     let timeoutId: NodeJS.Timeout;
