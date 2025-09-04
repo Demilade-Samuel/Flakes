@@ -138,6 +138,47 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
     setIsCancelModalOpen(true);
   };
 
+  // Helper function to safely check if cancellation is allowed
+  const canCancelSession = (booking: any) => {
+    try {
+      if (!booking || !booking.date || !booking.time) return false;
+      
+      const sessionDateTime = new Date(`${booking.date}T${convertTo24Hour(booking.time)}`);
+      const now = new Date();
+      const diffInMs = sessionDateTime.getTime() - now.getTime();
+      const diffInHours = diffInMs / (1000 * 60 * 60);
+      
+      return diffInHours >= 2;
+    } catch (error) {
+      console.error('Error checking cancellation eligibility:', error);
+      return false;
+    }
+  };
+
+  // Helper function to safely convert time
+  const convertTo24Hour = (time12h: string) => {
+    try {
+      if (!time12h || typeof time12h !== 'string') return '00:00:00';
+      
+      const [time, modifier] = time12h.split(' ');
+      if (!time || !modifier) return '00:00:00';
+      
+      let [hours, minutes] = time.split(':');
+      if (!hours || !minutes) return '00:00:00';
+      
+      if (hours === '12') {
+        hours = '00';
+      }
+      if (modifier === 'PM') {
+        hours = parseInt(hours, 10) + 12;
+      }
+      return `${hours}:${minutes}:00`;
+    } catch (error) {
+      console.error('Error converting time:', error);
+      return '00:00:00';
+    }
+  };
+
   if (!isOpen || !user) return null;
 
   return (
@@ -425,7 +466,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     )}
                     
                     <div className="mt-4 text-xs text-gray-500">
-                      Session booked on: {new Date(booking.createdAt).toLocaleDateString()}
+                      Session booked on: {booking.createdAt ? new Date(booking.createdAt).toLocaleDateString() : 'Unknown'}
                     </div>
                   </div>
                 ))}
@@ -455,46 +496,6 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
       </div>
     </div>
   );
-};
-
-const canCancelSession = (booking: any) => {
-  const sessionDateTime = new Date(`${booking.date}T${convertTo24Hour(booking.time)}`);
-  const now = new Date(); // Use current date/time
-  const diffInMs = sessionDateTime.getTime() - now.getTime();
-  const diffInHours = diffInMs / (1000 * 60 * 60);
-  
-  return diffInHours >= 2;
-};
-
-const getServiceTitle = (serviceType: string) => {
-  switch (serviceType) {
-    case 'individual': return 'Individual French Class';
-    case 'group': return 'Group French Class';
-    case 'exam': return 'French Exam Preparation';
-    case 'corporate': return 'Corporate Training';
-    default: return 'French Class';
-  }
-};
-
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case 'upcoming': return 'bg-blue-100 text-blue-800';
-    case 'completed': return 'bg-green-100 text-green-800';
-    case 'cancelled': return 'bg-red-100 text-red-800';
-    default: return 'bg-gray-100 text-gray-800';
-  }
-};
-
-const convertTo24Hour = (time12h: string) => {
-  const [time, modifier] = time12h.split(' ');
-  let [hours, minutes] = time.split(':');
-  if (hours === '12') {
-    hours = '00';
-  }
-  if (modifier === 'PM') {
-    hours = parseInt(hours, 10) + 12;
-  }
-  return `${hours}:${minutes}:00`;
 };
 
 export default UserDashboard;

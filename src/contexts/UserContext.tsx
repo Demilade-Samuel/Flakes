@@ -121,6 +121,11 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.log('Loading user profile for:', authUser.id);
       
       try {
+        // Add error handling for profile loading
+        if (!authUser || !authUser.id) {
+          throw new Error('Invalid user data');
+        }
+
         const { data: profileData, error: profileError } = await supabase
           .from('profiles')
           .select('*')
@@ -130,10 +135,13 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         let isAdminUser = false;
         let userProfileData = null;
         
-        if (!profileError && profileData) {
+        if (profileData && !profileError) {
           userProfileData = profileData;
           const dbAdminStatus = profileData.is_admin === true;
           isAdminUser = dbAdminStatus;
+        } else if (profileError && profileError.code !== 'PGRST116') {
+          // PGRST116 is "not found" error, which is expected for new users
+          console.error('Profile loading error:', profileError);
         }
 
         const newUser: User = {
@@ -166,6 +174,20 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setLoadingDebounced(false);
       } catch (error) {
         console.error('Error loading user profile:', error);
+        // Don't completely fail - create a basic user object
+        const fallbackUser: User = {
+          id: authUser.id,
+          firstName: authUser.user_metadata?.first_name || 'User',
+          lastName: authUser.user_metadata?.last_name || '',
+          phoneNumber: authUser.user_metadata?.phone_number || '',
+          email: authUser.email || '',
+          city: authUser.user_metadata?.city || '',
+          province: authUser.user_metadata?.province || '',
+          country: authUser.user_metadata?.country || '',
+          createdAt: authUser.created_at || new Date().toISOString(),
+          isAdmin: false
+        };
+        setUserDebounced(fallbackUser);
         setLoadingDebounced(false);
       }
     });
@@ -174,6 +196,11 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const loadUserBookings = useCallback(async (userId: string) => {
     return withOperationLock(`loadUserBookings-${userId}`, async () => {
       try {
+        if (!userId) {
+          console.error('No userId provided for loading bookings');
+          return;
+        }
+
         const { data: bookingsData, error } = await supabase
           .from('bookings')
           .select('*')
@@ -193,9 +220,13 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           }));
 
           setBookings(formattedBookings);
+        } else if (error) {
+          console.error('Error loading user bookings:', error);
+          setBookings([]); // Set empty array on error
         }
       } catch (error) {
         console.error('Error loading user bookings:', error);
+        setBookings([]); // Set empty array on error
       }
     });
   }, [withOperationLock]);
