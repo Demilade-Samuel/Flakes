@@ -222,11 +222,18 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           return;
         }
 
-        const { data: bookingsData, error } = await supabase
+        // Add timeout and better error handling for the database query
+        const queryPromise = supabase
           .from('bookings')
           .select('*')
           .eq('user_id', userId)
           .order('created_at', { ascending: false });
+
+        const timeoutPromise = new Promise<never>((_, reject) => {
+          setTimeout(() => reject(new Error('Database query timed out')), 10000);
+        });
+
+        const { data: bookingsData, error } = await Promise.race([queryPromise, timeoutPromise]);
 
         console.log('Bookings query result:', { data: bookingsData, error });
 
@@ -248,11 +255,24 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           setBookings(formattedBookings);
         } else if (error) {
           console.error('Error loading user bookings:', error);
+          
+          // Check if it's a connection error
+          if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+            console.error('Network/Connection error detected. Please check Supabase configuration.');
+            throw new Error('Unable to connect to the database. Please check your internet connection and try again.');
+          }
+          
           setBookings([]); // Set empty array on error
+          throw error; // Re-throw to be caught by the operation lock
         }
       } catch (error) {
         console.error('Error loading user bookings:', error);
         setBookings([]); // Set empty array on error
+        
+        // Don't throw here to prevent infinite loops, just log the error
+        if (error instanceof Error && error.message.includes('Database query timed out')) {
+          console.error('Database connection appears to be slow or unavailable');
+        }
       }
     });
   }, [withOperationLock]);
