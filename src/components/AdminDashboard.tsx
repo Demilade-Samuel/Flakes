@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import { X, Users, Calendar, Building, Clock, Mail, Phone, Globe, MapPin, User, AlertCircle, RefreshCw, Shield, Settings, CalendarDays } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
 import AdminManagement from './AdminManagement';
@@ -72,7 +72,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
   const filteredBookings = getFilteredBookings();
   const cancelledBookings = allBookings.filter(booking => booking.status === 'cancelled');
 
-  const handleRefresh = useCallback(async () => {
+  const handleRefresh = async () => {
     console.log('handleRefresh: Starting admin data refresh');
     setIsRefreshing(true);
     try {
@@ -86,18 +86,24 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
       console.log('handleRefresh: Setting isRefreshing to false');
       setIsRefreshing(false);
     }
-  }, [refreshAdminData]);
+  };
 
   // Listen for admin refresh events
   React.useEffect(() => {
-    const handleForceAdminRefresh = () => {
+    const handleForceAdminRefresh = async () => {
       console.log('AdminDashboard: Force admin refresh triggered');
-      handleRefresh();
+      setIsRefreshing(true);
+      try {
+        await refreshAdminData();
+      } catch (error) {
+        console.error('Error refreshing admin data:', error);
+      } finally {
+        setIsRefreshing(false);
+      }
     };
 
     window.addEventListener('forceAdminRefresh', handleForceAdminRefresh);
     return () => window.removeEventListener('forceAdminRefresh', handleForceAdminRefresh);
-  }, [handleRefresh]);
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
