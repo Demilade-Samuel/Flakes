@@ -85,8 +85,6 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
     switch (activeTab) {
       case 'cancelled':
         return allBookings.filter(booking => booking.status === 'cancelled');
-      case 'rescheduled': 
-        return []; // Return empty array since rescheduled status doesn't exist
       default:
         return allBookings;
     }
@@ -94,7 +92,6 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
 
   const filteredBookings = getFilteredBookings();
   const cancelledBookings = allBookings.filter(booking => booking.status === 'cancelled');
-  const rescheduledBookings = []; // Remove rescheduled filter since status doesn't exist
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -153,17 +150,6 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
             >
               <AlertCircle className="inline h-5 w-5 mr-2" />
               Cancelled ({cancelledBookings.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('rescheduled')}
-              className={`flex-shrink-0 py-4 px-6 text-center font-medium transition-colors ${
-                activeTab === 'rescheduled'
-                  ? 'text-red-600 border-b-2 border-red-600 bg-red-50'
-                  : 'text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              <Clock className="inline h-5 w-5 mr-2" />
-              Rescheduled ({rescheduledBookings.length})
             </button>
             <button
               onClick={() => setActiveTab('corporate')}
