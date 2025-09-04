@@ -424,7 +424,6 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
                 <div className="space-y-1 text-blue-700 text-sm">
                   <p><strong>Duration:</strong> {serviceDetails[serviceType].duration}</p>
                   <p><strong>Time Zone:</strong> Eastern Standard Time (EST)</p>
-                  <p><strong>Note:</strong> Once booked, this time slot becomes unavailable for all class types</p>
                 </div>
               </div>
 
