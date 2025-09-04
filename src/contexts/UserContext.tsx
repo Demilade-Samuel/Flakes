@@ -504,16 +504,16 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
       }
     };
-    
+
     window.addEventListener('forceBookingsRefresh', handleForceRefresh);
     window.addEventListener('forceAdminRefresh', handleForceAdminRefresh);
-    
+
     return () => {
       window.removeEventListener('forceBookingsRefresh', handleForceRefresh);
       window.removeEventListener('forceAdminRefresh', handleForceAdminRefresh);
     };
-  }
-  )
+  }, [user, loadUserBookings, loadAllBookings, loadCorporateRequests, fetchAvailableSlots]);
+
   // Auth state change listener with debouncing
   useEffect(() => {
     let timeoutId: NodeJS.Timeout;
@@ -927,13 +927,13 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, [user?.isAdmin]);
 
-  const deleteAvailableSession = useCallback(async (serviceType: string, date: string, startTime: string): Promise<{ success: boolean; error?: string }> => {
+  const deleteAvailableSession = useCallback(async (date: string, startTime: string): Promise<{ success: boolean; error?: string }> => {
     if (!user?.isAdmin) {
       return { success: false, error: 'Admin access required' };
     }
 
     try {
-      console.log(`[DEBUG] deleteAvailableSession called with:`, { serviceType, date, startTime });
+      console.log(`[DEBUG] deleteAvailableSession called with:`, { date, startTime });
       
       // Validate inputs
       if (!date || !startTime) {
