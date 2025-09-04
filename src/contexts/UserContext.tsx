@@ -944,6 +944,38 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       // Step 2: Mark the new slot as unavailable
       console.log('Step 2: Marking new slot unavailable...');
+      
+      // First check if the new slot exists and is available
+      const { data: existingSlotData, error: checkSlotError } = await supabase
+        .from('available_slots')
+        .select('*')
+        .eq('date', newDate)
+        .eq('time', newTime)
+        .single();
+
+      if (checkSlotError || !existingSlotData) {
+        console.error('New slot does not exist:', checkSlotError);
+        // Rollback: make original slot unavailable again
+        await supabase
+          .from('available_slots')
+          .update({ is_available: false })
+          .eq('date', oldDate)
+          .eq('time', oldTime);
+        throw new Error(`The selected time slot (${newDate} at ${newTime}) is no longer available. Please choose a different time.`);
+      }
+      
+      if (!existingSlotData.is_available) {
+        console.error('New slot is not available');
+        // Rollback: make original slot unavailable again
+        await supabase
+          .from('available_slots')
+          .update({ is_available: false })
+          .eq('date', oldDate)
+          .eq('time', oldTime);
+        throw new Error(`The selected time slot (${newDate} at ${newTime}) is no longer available. Please choose a different time.`);
+      }
+      
+      // Now mark the slot as unavailable
       const { data: newSlotData, error: newSlotError } = await supabase
         .from('available_slots')
         .update({ is_available: false })
@@ -962,16 +994,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         throw new Error('Failed to reserve new time slot');
       }
       
-      if (!newSlotData || newSlotData.length === 0) {
-        console.error('New slot not found or already unavailable');
-        // Rollback: make original slot unavailable again
-        await supabase
-          .from('available_slots')
-          .update({ is_available: false })
-          .eq('date', oldDate)
-          .eq('time', oldTime);
-        throw new Error(`The selected time slot (${newDate} at ${newTime}) is no longer available. Please choose a different time.`);
-      }
       console.log('✅ New slot marked unavailable');
 
       // Step 3: Update the booking record with rescheduled status
