@@ -998,19 +998,17 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       // Step 3: Update the booking record with rescheduled status
       console.log('Step 3: Updating booking record...');
-      const { data: bookingUpdateData, error: bookingError } = await supabase
+      
+      // First verify the booking exists and belongs to the user
+      const { data: existingBooking, error: fetchBookingError } = await supabase
         .from('bookings')
-        .update({ 
-          date: newDate, 
-          time: newTime,
-          status: 'rescheduled'
-        })
+        .select('*')
         .eq('id', bookingId)
         .eq('user_id', user.id)
-        .select();
+        .single();
 
-      if (bookingError) {
-        console.error('Error updating booking record:', bookingError);
+      if (fetchBookingError || !existingBooking) {
+        console.error('Booking not found or access denied:', fetchBookingError);
         // Rollback both slot changes
         await Promise.all([
           supabase
@@ -1024,7 +1022,40 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             .eq('date', newDate)
             .eq('time', newTime)
         ]);
-        throw new Error('Failed to update booking record');
+        throw new Error('Booking not found or you are not authorized to reschedule it');
+      }
+
+      console.log('Booking found, proceeding with update...');
+      
+      // Now update the booking
+      const { data: bookingUpdateData, error: bookingError } = await supabase
+        .from('bookings')
+        .update({ 
+          date: newDate, 
+          time: newTime,
+          status: 'rescheduled'
+        })
+        .eq('id', bookingId)
+        .eq('user_id', user.id)
+        .select()
+        .single();
+
+      if (bookingError) {
+        console.error('Error updating booking record:', bookingError.message, bookingError);
+        // Rollback both slot changes
+        await Promise.all([
+          supabase
+            .from('available_slots')
+            .update({ is_available: false })
+            .eq('date', oldDate)
+            .eq('time', oldTime),
+          supabase
+            .from('available_slots')
+            .update({ is_available: true })
+            .eq('date', newDate)
+            .eq('time', newTime)
+        ]);
+        throw new Error(`Failed to update booking record: ${bookingError.message}`);
       }
       
       if (!bookingUpdateData || bookingUpdateData.length === 0) {
