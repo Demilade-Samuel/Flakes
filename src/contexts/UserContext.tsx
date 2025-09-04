@@ -904,25 +904,32 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       // Step 1: Make the original slot available again
       console.log('Step 1: Making original slot available...');
-      const { error: originalSlotError } = await supabase
+      const { data: originalSlotData, error: originalSlotError } = await supabase
         .from('available_slots')
         .update({ is_available: true })
         .eq('date', oldDate)
-        .eq('time', oldTime);
+        .eq('time', oldTime)
+        .select();
 
       if (originalSlotError) {
         console.error('Error making original slot available:', originalSlotError);
         throw new Error('Failed to free up original time slot');
       }
+      
+      if (!originalSlotData || originalSlotData.length === 0) {
+        console.warn('No original slot found to make available - it may have already been available');
+        // Continue anyway as this isn't critical for the reschedule
+      }
       console.log('✅ Original slot made available');
 
       // Step 2: Mark the new slot as unavailable
       console.log('Step 2: Marking new slot unavailable...');
-      const { error: newSlotError } = await supabase
+      const { data: newSlotData, error: newSlotError } = await supabase
         .from('available_slots')
         .update({ is_available: false })
         .eq('date', newDate)
-        .eq('time', newTime);
+        .eq('time', newTime)
+        .select();
 
       if (newSlotError) {
         console.error('Error marking new slot unavailable:', newSlotError);
@@ -934,11 +941,22 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           .eq('time', oldTime);
         throw new Error('Failed to reserve new time slot');
       }
+      
+      if (!newSlotData || newSlotData.length === 0) {
+        console.error('New slot not found or already unavailable');
+        // Rollback: make original slot unavailable again
+        await supabase
+          .from('available_slots')
+          .update({ is_available: false })
+          .eq('date', oldDate)
+          .eq('time', oldTime);
+        throw new Error(`The selected time slot (${newDate} at ${newTime}) is no longer available. Please choose a different time.`);
+      }
       console.log('✅ New slot marked unavailable');
 
       // Step 3: Update the booking record with rescheduled status
       console.log('Step 3: Updating booking record...');
-      const { error: bookingError } = await supabase
+      const { data: bookingUpdateData, error: bookingError } = await supabase
         .from('bookings')
         .update({ 
           date: newDate, 
@@ -946,7 +964,8 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           status: 'rescheduled'
         })
         .eq('id', bookingId)
-        .eq('user_id', user.id);
+        .eq('user_id', user.id)
+        .select();
 
       if (bookingError) {
         console.error('Error updating booking record:', bookingError);
@@ -964,6 +983,24 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             .eq('time', newTime)
         ]);
         throw new Error('Failed to update booking record');
+      }
+      
+      if (!bookingUpdateData || bookingUpdateData.length === 0) {
+        console.error('Booking not found or user not authorized to update it');
+        // Rollback both slot changes
+        await Promise.all([
+          supabase
+            .from('available_slots')
+            .update({ is_available: false })
+            .eq('date', oldDate)
+            .eq('time', oldTime),
+          supabase
+            .from('available_slots')
+            .update({ is_available: true })
+            .eq('date', newDate)
+            .eq('time', newTime)
+        ]);
+        throw new Error('Booking not found or you are not authorized to reschedule it');
       }
       console.log('✅ Booking record updated with rescheduled status');
 
