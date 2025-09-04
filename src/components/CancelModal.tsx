@@ -107,6 +107,10 @@ const CancelModal: React.FC<CancelModalProps> = ({ isOpen, onClose, booking }) =
 
     if (result) {
       setIsSuccess(true);
+      
+      // Force refresh all data after cancellation
+      window.dispatchEvent(new CustomEvent('forceBookingsRefresh'));
+      window.dispatchEvent(new CustomEvent('forceAdminRefresh'));
     }
   };
 

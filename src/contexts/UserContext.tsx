@@ -489,7 +489,23 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
     };
 
+    const handleForceAdminRefresh = async () => {
+      console.log('UserContext: Force admin refresh triggered');
+      if (user?.isAdmin) {
+        try {
+          await Promise.all([
+            loadAllBookings(),
+            loadCorporateRequests(),
+            fetchAvailableSlots()
+          ]);
+          console.log('UserContext: Admin data refreshed');
+        } catch (error) {
+          console.error('UserContext: Error during admin refresh:', error);
+        }
+      }
+    };
     window.addEventListener('forceBookingsRefresh', handleForceRefresh);
+    window.addEventListener('forceAdminRefresh', handleForceAdminRefresh);
     return () => window.removeEventListener('forceBookingsRefresh', handleForceRefresh);
   }, [user, loadUserBookings, loadAllBookings, loadCorporateRequests, fetchAvailableSlots]);
   // Auth state change listener with debouncing
@@ -530,6 +546,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     return () => {
       if (timeoutId) {
+      window.removeEventListener('forceAdminRefresh', handleForceAdminRefresh);
         clearTimeout(timeoutId);
       }
       subscription.unsubscribe();

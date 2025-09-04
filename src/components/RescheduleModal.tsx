@@ -76,33 +76,73 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
     if (!booking?.id || !newDate || !newTime) return;
 
     try {
-      // First, make the original slot available again
-      await supabase
+      console.log('=== STARTING RESCHEDULE PROCESS ===');
+      console.log('Original booking:', { date: booking.date, time: booking.time });
+      console.log('New booking:', { date: newDate, time: newTime });
+      
+      // Step 1: Make the original slot available again
+      console.log('Step 1: Making original slot available...');
+      const { error: originalSlotError } = await supabase
         .from('available_slots')
         .update({ is_available: true })
         .eq('date', booking.date || '')
         .eq('time', booking.time || '');
 
-      // Then, mark the new slot as unavailable
-      await supabase
+      if (originalSlotError) {
+        console.error('Error making original slot available:', originalSlotError);
+        throw new Error('Failed to free up original time slot');
+      }
+      console.log('✅ Original slot made available');
+
+      // Step 2: Mark the new slot as unavailable
+      console.log('Step 2: Marking new slot unavailable...');
+      const { error: newSlotError } = await supabase
         .from('available_slots')
         .update({ is_available: false })
         .eq('date', newDate)
         .eq('time', newTime);
 
-      // Update the booking record
+      if (newSlotError) {
+        console.error('Error marking new slot unavailable:', newSlotError);
+        // Rollback: make original slot unavailable again
+        await supabase
+          .from('available_slots')
+          .update({ is_available: false })
+          .eq('date', booking.date || '')
+          .eq('time', booking.time || '');
+        throw new Error('Failed to reserve new time slot');
+      }
+      console.log('✅ New slot marked unavailable');
+
+      // Step 3: Update the booking record
+      console.log('Step 3: Updating booking record...');
       const result = await updateBookingOperation.run(booking.id, {
         date: newDate,
         time: newTime
       });
 
       if (result) {
-        // Refresh available slots to update the UI
+        console.log('✅ Booking record updated successfully');
+        
+        // Step 4: Refresh all data to update the UI
+        console.log('Step 4: Refreshing all data...');
         await fetchAvailableSlots();
+        
+        // Force refresh admin data if user is admin
+        window.dispatchEvent(new CustomEvent('forceAdminRefresh'));
+        
+        // Force refresh user bookings
+        window.dispatchEvent(new CustomEvent('forceBookingsRefresh'));
+        
+        console.log('=== RESCHEDULE PROCESS COMPLETED ===');
         setIsSuccess(true);
+      } else {
+        throw new Error('Failed to update booking record');
       }
     } catch (error) {
       console.error('Failed to reschedule:', error);
+      // Show error to user
+      alert(`Reschedule failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   };
 
