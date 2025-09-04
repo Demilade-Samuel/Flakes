@@ -460,6 +460,37 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     initializeAuth();
   }, [loadUserProfile, setUserDebounced, setLoadingDebounced]);
 
+  // Listen for forced refresh events (e.g., after payment)
+  useEffect(() => {
+    const handleForceRefresh = async () => {
+      console.log('UserContext: Force refresh triggered');
+      if (user) {
+        try {
+          // Reload user bookings
+          await loadUserBookings(user.id);
+          
+          // If admin, reload admin data
+          if (user.isAdmin) {
+            await Promise.all([
+              loadAllBookings(),
+              loadCorporateRequests(),
+              fetchAvailableSlots()
+            ]);
+          } else {
+            // For regular users, still refresh available slots
+            await fetchAvailableSlots();
+          }
+          
+          console.log('UserContext: Force refresh completed');
+        } catch (error) {
+          console.error('UserContext: Error during force refresh:', error);
+        }
+      }
+    };
+
+    window.addEventListener('forceBookingsRefresh', handleForceRefresh);
+    return () => window.removeEventListener('forceBookingsRefresh', handleForceRefresh);
+  }, [user, loadUserBookings, loadAllBookings, loadCorporateRequests, fetchAvailableSlots]);
   // Auth state change listener with debouncing
   useEffect(() => {
     let timeoutId: NodeJS.Timeout;

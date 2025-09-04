@@ -43,6 +43,21 @@ function App() {
     }
   }, [user, window.location.search]);
 
+  // Force refresh data when returning from payment
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden && user) {
+        // Page became visible again - might be returning from payment
+        console.log('App: Page became visible, checking for data refresh');
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('forceBookingsRefresh'));
+        }, 1000);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [user]);
   // Handle payment success/cancelled routes
   useEffect(() => {
     const path = window.location.pathname;

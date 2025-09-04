@@ -178,6 +178,17 @@ Deno.serve(async (req: Request) => {
 
         if (!slotData || slotData.length === 0) {
           console.error(`No slot found to update for date=${date}, time=${time}`)
+          console.log(`=== CHECKING ALL AVAILABLE SLOTS ===`)
+          
+          // Let's see what slots exist in the database
+          const { data: allSlots } = await supabase
+            .from('available_slots')
+            .select('*')
+            .order('date')
+            .order('time')
+          
+          console.log(`All slots in database:`, allSlots)
+          console.log(`Looking for exact match: date='${date}', time='${time}'`)
           
           // Rollback booking
           await supabase
@@ -187,7 +198,8 @@ Deno.serve(async (req: Request) => {
           
           return new Response(JSON.stringify({ 
             error: 'Time slot not found - booking rolled back',
-            searched_for: { date, time }
+            searched_for: { date, time },
+            available_slots: allSlots
           }), { 
             status: 500,
             headers: { ...corsHeaders, 'Content-Type': 'application/json' }

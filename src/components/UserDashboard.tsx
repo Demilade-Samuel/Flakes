@@ -157,6 +157,15 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
       }
     }, [initialTab]);
 
+    // Add refresh button functionality
+    const handleRefreshBookings = async () => {
+      try {
+        console.log('UserDashboard: Manual refresh triggered');
+        window.dispatchEvent(new CustomEvent('forceBookingsRefresh'));
+      } catch (error) {
+        console.error('UserDashboard: Error refreshing bookings:', error);
+      }
+    };
     // Initialize sign out operation
     const signOutOperation = useAsyncOperation(async () => {
       console.log('signOutOperation: Starting sign out');
@@ -574,13 +583,22 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-xl font-bold text-gray-900">My Sessions</h3>
-                <button
-                  onClick={handleBookClass}
-                  className="flex items-center bg-lime-500 text-white px-4 py-2 rounded-lg hover:bg-lime-600 transition-colors font-medium"
-                >
-                  <BookOpen className="h-4 w-4 mr-2" />
-                  Schedule a Class
-                </button>
+                <div className="flex space-x-3">
+                  <button
+                    onClick={handleRefreshBookings}
+                    className="flex items-center bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors font-medium"
+                  >
+                    <RotateCcw className="h-4 w-4 mr-2" />
+                    Refresh
+                  </button>
+                  <button
+                    onClick={handleBookClass}
+                    className="flex items-center bg-lime-500 text-white px-4 py-2 rounded-lg hover:bg-lime-600 transition-colors font-medium"
+                  >
+                    <BookOpen className="h-4 w-4 mr-2" />
+                    Schedule a Class
+                  </button>
+                </div>
               </div>
               
               {safeBookings.length === 0 ? (

@@ -3,7 +3,7 @@ import { CheckCircle, Calendar, Mail, ArrowLeft, Home } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
 
 const PaymentSuccess: React.FC = () => {
-  const { user } = useUser();
+  const { user, refreshAdminData, fetchAvailableSlots } = useUser();
   const [sessionId, setSessionId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -12,7 +12,33 @@ const PaymentSuccess: React.FC = () => {
     const sessionIdParam = urlParams.get('session_id');
     setSessionId(sessionIdParam);
 
-  }, []);
+    // Force refresh all data after successful payment
+    const refreshData = async () => {
+      try {
+        console.log('PaymentSuccess: Refreshing all data after payment');
+        
+        // Refresh available slots first
+        await fetchAvailableSlots();
+        
+        // If user is admin, refresh admin data
+        if (user?.isAdmin) {
+          await refreshAdminData();
+        }
+        
+        // Force reload user bookings by triggering a context refresh
+        window.dispatchEvent(new CustomEvent('forceBookingsRefresh'));
+        
+        console.log('PaymentSuccess: Data refresh completed');
+      } catch (error) {
+        console.error('PaymentSuccess: Error refreshing data:', error);
+      }
+    };
+
+    // Delay the refresh to ensure webhook has processed
+    const timeoutId = setTimeout(refreshData, 2000);
+    
+    return () => clearTimeout(timeoutId);
+  }, [user, refreshAdminData, fetchAvailableSlots]);
 
   const handleGoHome = () => {
     window.location.href = '/';
