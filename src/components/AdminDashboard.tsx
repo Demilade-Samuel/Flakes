@@ -16,9 +16,6 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
   const [showAdminManagement, setShowAdminManagement] = useState(false);
   const [showAvailabilityManagement, setShowAvailabilityManagement] = useState(false);
 
-  // Don't render if not admin or not open
-  if (!isOpen || !user || !isAdmin) return null;
-
   const handleRefresh = async () => {
     console.log('handleRefresh: Starting admin data refresh');
     setIsRefreshing(true);
@@ -50,6 +47,9 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
     window.addEventListener('forceAdminRefresh', handleForceAdminRefresh);
     return () => window.removeEventListener('forceAdminRefresh', handleForceAdminRefresh);
   }, [refreshAdminData]);
+
+  // Don't render if not admin or not open
+  if (!isOpen || !user || !isAdmin) return null;
 
   const getStatusColor = (status: string) => {
     switch (status) {
