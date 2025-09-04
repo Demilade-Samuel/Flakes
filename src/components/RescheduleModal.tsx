@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { X, Calendar, Clock, CheckCircle } from 'lucide-react';
+import { X, Calendar, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import { useUser, Booking } from '../contexts/UserContext';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
 import { serviceDetails, ServiceType, generateUniversalStartTimes } from '../utils/bookingUtils';
@@ -14,6 +14,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
   const [newDate, setNewDate] = useState('');
   const [newTime, setNewTime] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const { rescheduleBooking, availableSlots, fetchAvailableSlots } = useUser();
 
   // Refresh available slots when modal opens
@@ -68,6 +69,24 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
     return result;
   }, { timeout: 15000 });
 
+  // Monitor reschedule operation errors
+  React.useEffect(() => {
+    if (rescheduleOperation.error) {
+      setErrorMessage(rescheduleOperation.error.message);
+      // Clear the selected time since it's no longer available
+      setNewTime('');
+      // Refresh available slots to show current state
+      fetchAvailableSlots();
+    }
+  }, [rescheduleOperation.error, fetchAvailableSlots]);
+
+  // Clear error message when user selects a new time
+  React.useEffect(() => {
+    if (newTime) {
+      setErrorMessage('');
+    }
+  }, [newTime]);
+
   const getServiceTitle = (serviceType: string) => {
     if (!serviceType || typeof serviceType !== 'string') return 'French Class';
     switch (serviceType) {
@@ -102,10 +121,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
       }
     } catch (error) {
       console.error('Failed to reschedule:', error);
-      // Reset the selected time since it's no longer available
-      setNewTime('');
-      // Refresh available slots to show current state
-      fetchAvailableSlots();
+      // Error handling is now done in useEffect
     }
   };
 
@@ -113,6 +129,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
     setNewDate('');
     setNewTime('');
     setIsSuccess(false);
+    setErrorMessage('');
     onClose();
   };
 
@@ -149,6 +166,19 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
                 You can reschedule your session at any time. There are no restrictions on when you can reschedule.
               </p>
             </div>
+
+            {/* Error Message */}
+            {errorMessage && (
+              <div className="bg-red-50 p-4 rounded-lg mb-6 border border-red-200">
+                <div className="flex items-start">
+                  <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 mr-3 flex-shrink-0" />
+                  <div>
+                    <h4 className="font-medium text-red-800 mb-1">Unable to Reschedule</h4>
+                    <p className="text-red-700 text-sm">{errorMessage}</p>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* New Date Selection */}
             <div className="space-y-6">
