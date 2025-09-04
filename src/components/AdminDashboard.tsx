@@ -86,16 +86,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
       case 'cancelled':
         return allBookings.filter(booking => booking.status === 'cancelled');
       case 'rescheduled':
-        // For now, we'll show all bookings and indicate potential reschedules
-        // A more accurate approach would require a booking history table
-        return allBookings.filter(booking => {
-          const created = new Date(booking.createdAt);
-          const now = new Date();
-          // Simple heuristic: if booking was created more than 1 hour ago but is still upcoming
-          // and the date is in the future, it might have been rescheduled
-          return booking.status === 'upcoming' && 
-                 (now.getTime() - created.getTime()) > (60 * 60 * 1000);
-        });
+        return allBookings.filter(booking => booking.status === 'rescheduled');
       default:
         return allBookings;
     }
@@ -103,6 +94,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
 
   const filteredBookings = getFilteredBookings();
   const cancelledBookings = allBookings.filter(booking => booking.status === 'cancelled');
+  const rescheduledBookings = allBookings.filter(booking => booking.status === 'rescheduled');
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -171,7 +163,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
               }`}
             >
               <Clock className="inline h-5 w-5 mr-2" />
-              Potentially Rescheduled
+              Rescheduled ({rescheduledBookings.length})
             </button>
             <button
               onClick={() => setActiveTab('corporate')}

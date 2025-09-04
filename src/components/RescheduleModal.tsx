@@ -3,7 +3,6 @@ import { X, Calendar, Clock, CheckCircle } from 'lucide-react';
 import { useUser, Booking } from '../contexts/UserContext';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
 import { serviceDetails, ServiceType, generateUniversalStartTimes } from '../utils/bookingUtils';
-import { supabase } from '../lib/supabase';
 
 interface RescheduleModalProps {
   isOpen: boolean;
@@ -15,7 +14,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
   const [newDate, setNewDate] = useState('');
   const [newTime, setNewTime] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
-  const { updateBooking, availableSlots, fetchAvailableSlots } = useUser();
+  const { rescheduleBooking, availableSlots, fetchAvailableSlots } = useUser();
 
   // Fetch available slots when date changes
   React.useEffect(() => {
@@ -46,14 +45,21 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
   const filteredTimeSlots = getFilteredTimeSlots();
 
   // Initialize update booking operation
-  const updateBookingOperation = useAsyncOperation(async (bookingId: string, updateData: any) => {
-    console.log('updateBookingOperation: Starting reschedule');
-    const result = await updateBooking(bookingId, updateData);
+  const rescheduleOperation = useAsyncOperation(async (
+    bookingId: string, 
+    oldDate: string, 
+    oldTime: string, 
+    newDate: string, 
+    newTime: string
+  ) => {
+    console.log('rescheduleOperation: Starting reschedule');
+    const result = await rescheduleBooking(bookingId, oldDate, oldTime, newDate, newTime);
     if (!result.success) {
       throw new Error(result.error || 'Failed to reschedule booking');
     }
+    console.log('rescheduleOperation: Reschedule completed');
     return result;
-  });
+  }, { timeout: 15000 });
 
   const getServiceTitle = (serviceType: string) => {
     if (!serviceType || typeof serviceType !== 'string') return 'French Class';
@@ -76,68 +82,16 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
     if (!booking?.id || !newDate || !newTime) return;
 
     try {
-      console.log('=== STARTING RESCHEDULE PROCESS ===');
-      console.log('Original booking:', { date: booking.date, time: booking.time });
-      console.log('New booking:', { date: newDate, time: newTime });
-      
-      // Step 1: Make the original slot available again
-      console.log('Step 1: Making original slot available...');
-      const { error: originalSlotError } = await supabase
-        .from('available_slots')
-        .update({ is_available: true })
-        .eq('date', booking.date || '')
-        .eq('time', booking.time || '');
-
-      if (originalSlotError) {
-        console.error('Error making original slot available:', originalSlotError);
-        throw new Error('Failed to free up original time slot');
-      }
-      console.log('✅ Original slot made available');
-
-      // Step 2: Mark the new slot as unavailable
-      console.log('Step 2: Marking new slot unavailable...');
-      const { error: newSlotError } = await supabase
-        .from('available_slots')
-        .update({ is_available: false })
-        .eq('date', newDate)
-        .eq('time', newTime);
-
-      if (newSlotError) {
-        console.error('Error marking new slot unavailable:', newSlotError);
-        // Rollback: make original slot unavailable again
-        await supabase
-          .from('available_slots')
-          .update({ is_available: false })
-          .eq('date', booking.date || '')
-          .eq('time', booking.time || '');
-        throw new Error('Failed to reserve new time slot');
-      }
-      console.log('✅ New slot marked unavailable');
-
-      // Step 3: Update the booking record
-      console.log('Step 3: Updating booking record...');
-      const result = await updateBookingOperation.run(booking.id, {
-        date: newDate,
-        time: newTime
-      });
+      const result = await rescheduleOperation.run(
+        booking.id,
+        booking.date || '',
+        booking.time || '',
+        newDate,
+        newTime
+      );
 
       if (result) {
-        console.log('✅ Booking record updated successfully');
-        
-        // Step 4: Refresh all data to update the UI
-        console.log('Step 4: Refreshing all data...');
-        await fetchAvailableSlots();
-        
-        // Force refresh admin data if user is admin
-        window.dispatchEvent(new CustomEvent('forceAdminRefresh'));
-        
-        // Force refresh user bookings
-        window.dispatchEvent(new CustomEvent('forceBookingsRefresh'));
-        
-        console.log('=== RESCHEDULE PROCESS COMPLETED ===');
         setIsSuccess(true);
-      } else {
-        throw new Error('Failed to update booking record');
       }
     } catch (error) {
       console.error('Failed to reschedule:', error);
@@ -249,9 +203,10 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
               <button
                 onClick={handleReschedule}
                 disabled={!newDate || !newTime || updateBookingOperation.loading}
+                disabled={!newDate || !newTime || rescheduleOperation.loading}
                 className="w-full bg-blue-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
               >
-                {updateBookingOperation.loading ? (
+                {rescheduleOperation.loading ? (
                   <div className="flex items-center justify-center">
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
                     Rescheduling...

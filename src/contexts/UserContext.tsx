@@ -27,7 +27,7 @@ export interface Booking {
   date: string;
   time: string;
   price: string;
-  status: 'upcoming' | 'completed' | 'cancelled';
+  status: 'upcoming' | 'completed' | 'cancelled' | 'rescheduled';
   createdAt: string;
   userInfo?: {
     firstName: string;
@@ -53,6 +53,7 @@ interface UserContextType {
   addBooking: (booking: Omit<Booking, 'id' | 'userId' | 'createdAt'>) => Promise<{ success: boolean; error?: string }>;
   updateBooking: (bookingId: string, updateData: Partial<Booking>) => Promise<{ success: boolean; error?: string }>;
   cancelBooking: (bookingId: string) => Promise<{ success: boolean; error?: string }>;
+  rescheduleBooking: (bookingId: string, oldDate: string, oldTime: string, newDate: string, newTime: string) => Promise<{ success: boolean; error?: string }>;
   addAvailableSlot: (slotData: Omit<AvailableSlot, 'id' | 'created_at' | 'is_available'>) => Promise<{ success: boolean; error?: string }>;
   deleteAvailableSession: (serviceType: string, date: string, startTime: string) => Promise<{ success: boolean; error?: string }>;
   fetchAvailableSlots: () => Promise<void>;
@@ -884,6 +885,120 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, [user, fetchAvailableSlots]);
 
+  const rescheduleBooking = useCallback(async (
+    bookingId: string, 
+    oldDate: string, 
+    oldTime: string, 
+    newDate: string, 
+    newTime: string
+  ): Promise<{ success: boolean; error?: string }> => {
+    if (!user) {
+      return { success: false, error: 'No user logged in' };
+    }
+
+    try {
+      console.log('=== STARTING ATOMIC RESCHEDULE OPERATION ===');
+      console.log('Booking ID:', bookingId);
+      console.log('Old slot:', { date: oldDate, time: oldTime });
+      console.log('New slot:', { date: newDate, time: newTime });
+
+      // Step 1: Make the original slot available again
+      console.log('Step 1: Making original slot available...');
+      const { error: originalSlotError } = await supabase
+        .from('available_slots')
+        .update({ is_available: true })
+        .eq('date', oldDate)
+        .eq('time', oldTime);
+
+      if (originalSlotError) {
+        console.error('Error making original slot available:', originalSlotError);
+        throw new Error('Failed to free up original time slot');
+      }
+      console.log('✅ Original slot made available');
+
+      // Step 2: Mark the new slot as unavailable
+      console.log('Step 2: Marking new slot unavailable...');
+      const { error: newSlotError } = await supabase
+        .from('available_slots')
+        .update({ is_available: false })
+        .eq('date', newDate)
+        .eq('time', newTime);
+
+      if (newSlotError) {
+        console.error('Error marking new slot unavailable:', newSlotError);
+        // Rollback: make original slot unavailable again
+        await supabase
+          .from('available_slots')
+          .update({ is_available: false })
+          .eq('date', oldDate)
+          .eq('time', oldTime);
+        throw new Error('Failed to reserve new time slot');
+      }
+      console.log('✅ New slot marked unavailable');
+
+      // Step 3: Update the booking record with rescheduled status
+      console.log('Step 3: Updating booking record...');
+      const { error: bookingError } = await supabase
+        .from('bookings')
+        .update({ 
+          date: newDate, 
+          time: newTime,
+          status: 'rescheduled'
+        })
+        .eq('id', bookingId)
+        .eq('user_id', user.id);
+
+      if (bookingError) {
+        console.error('Error updating booking record:', bookingError);
+        // Rollback both slot changes
+        await Promise.all([
+          supabase
+            .from('available_slots')
+            .update({ is_available: false })
+            .eq('date', oldDate)
+            .eq('time', oldTime),
+          supabase
+            .from('available_slots')
+            .update({ is_available: true })
+            .eq('date', newDate)
+            .eq('time', newTime)
+        ]);
+        throw new Error('Failed to update booking record');
+      }
+      console.log('✅ Booking record updated with rescheduled status');
+
+      // Step 4: Update local state
+      setBookings(prev => prev.map(booking => 
+        booking.id === bookingId 
+          ? { ...booking, date: newDate, time: newTime, status: 'rescheduled' }
+          : booking
+      ));
+
+      // Step 5: Refresh all data to ensure UI consistency
+      console.log('Step 5: Refreshing all data...');
+      await fetchAvailableSlots();
+      
+      // Reload user bookings
+      await loadUserBookings(user.id);
+      
+      // If admin, reload admin data
+      if (user.isAdmin) {
+        await loadAllBookings();
+      }
+      
+      console.log('=== RESCHEDULE OPERATION COMPLETED SUCCESSFULLY ===');
+      return { success: true };
+
+    } catch (error) {
+      console.error('=== RESCHEDULE OPERATION FAILED ===');
+      console.error('Error details:', error);
+      return { 
+        success: false, 
+        error: error instanceof Error ? error.message : 'Failed to reschedule booking. Please try again.' 
+      };
+    }
+  }, [user, fetchAvailableSlots, loadUserBookings, loadAllBookings]);
+
   const addAvailableSlot = useCallback(async (slotData: { date: string; time: string }): Promise<{ success: boolean; error?: string }> => {
     if (!user?.isAdmin) {
       return { success: false, error: 'Admin access required' };
@@ -1042,6 +1157,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     addBooking,
     updateBooking,
     cancelBooking,
+    rescheduleBooking,
     addAvailableSlot,
     deleteAvailableSession,
     fetchAvailableSlots,
