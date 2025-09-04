@@ -502,13 +502,18 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         } catch (error) {
           console.error('UserContext: Error during admin refresh:', error);
         }
+      }
+    };
+    
+    window.addEventListener('forceBookingsRefresh', handleForceRefresh);
+    window.addEventListener('forceAdminRefresh', handleForceAdminRefresh);
+    
     return () => {
       window.removeEventListener('forceBookingsRefresh', handleForceRefresh);
       window.removeEventListener('forceAdminRefresh', handleForceAdminRefresh);
     };
   }, [user, loadUserBookings, loadAllBookings, loadCorporateRequests, fetchAvailableSlots]);
-
-  }, [user, loadUserBookings, loadAllBookings, loadCorporateRequests, fetchAvailableSlots]);
+  
   // Auth state change listener with debouncing
   useEffect(() => {
     let timeoutId: NodeJS.Timeout;
@@ -589,7 +594,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.error('Unexpected sign in error:', error);
       return { success: false, error: 'An unexpected error occurred. Please try again.' };
     }
-  }, [withOperationLock]);
+  }, []);
 
   const signUp = useCallback(async (userData: Omit<User, 'id' | 'createdAt'> & { password: string }): Promise<SignUpResult> => {
     console.log('Starting sign up process for:', userData.email);
@@ -664,7 +669,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.error('Unexpected sign up error:', error);
       return { success: false, error: 'An unexpected error occurred. Please try again.' };
     }
-  }, [withOperationLock]);
+  }, []);
 
   const signOut = useCallback(async (): Promise<void> => {
     console.log('Starting sign out process...');
@@ -687,7 +692,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setAvailableSlots([]);
       setLoadingDebounced(false);
     }
-  }, [withOperationLock, setUserDebounced, setLoadingDebounced]);
+  }, [setUserDebounced, setLoadingDebounced]);
 
   const updateProfile = useCallback(async (updatedData: Partial<User>): Promise<{ success: boolean; error?: string }> => {
     if (!user) {
@@ -791,7 +796,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.error('Error adding booking:', error);
       return { success: false, error: 'Failed to create booking. Please try again.' };
     }
-  }, [user, loadAllBookings]);
+  }, [user, loadAllBookings, fetchAvailableSlots]);
 
   const updateBooking = useCallback(async (bookingId: string, updateData: Partial<Booking>): Promise<{ success: boolean; error?: string }> => {
     if (!user) {
@@ -877,7 +882,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.error('Error cancelling booking:', error);
       return { success: false, error: 'Failed to cancel booking. Please try again.' };
     }
-  }, [user]);
+  }, [user, fetchAvailableSlots]);
 
   const addAvailableSlot = useCallback(async (slotData: { date: string; time: string }): Promise<{ success: boolean; error?: string }> => {
     if (!user?.isAdmin) {
@@ -904,6 +909,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       if (data) {
         const newSlot: AvailableSlot = {
+          id: data.id,
           date: data.date,
           time: data.time,
           is_available: data.is_available,
@@ -921,13 +927,13 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, [user?.isAdmin]);
 
-  const deleteAvailableSession = useCallback(async (date: string, startTime: string): Promise<{ success: boolean; error?: string }> => {
+  const deleteAvailableSession = useCallback(async (serviceType: string, date: string, startTime: string): Promise<{ success: boolean; error?: string }> => {
     if (!user?.isAdmin) {
       return { success: false, error: 'Admin access required' };
     }
 
     try {
-      console.log(`[DEBUG] deleteAvailableSession called with:`, { date, startTime });
+      console.log(`[DEBUG] deleteAvailableSession called with:`, { serviceType, date, startTime });
       
       // Validate inputs
       if (!date || !startTime) {
