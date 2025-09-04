@@ -96,14 +96,14 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
 
   // Listen for admin refresh events
   React.useEffect(() => {
-    const handleAdminRefresh = async () => {
+    const handleForceAdminRefresh = async () => {
       console.log('AdminDashboard: Force admin refresh triggered');
       await handleRefresh();
     };
 
-    window.addEventListener('forceAdminRefresh', handleAdminRefresh);
-    return () => window.removeEventListener('forceAdminRefresh', handleAdminRefresh);
-  }, []);
+    window.addEventListener('forceAdminRefresh', handleForceAdminRefresh);
+    return () => window.removeEventListener('forceAdminRefresh', handleForceAdminRefresh);
+  }, [handleRefresh]);
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
