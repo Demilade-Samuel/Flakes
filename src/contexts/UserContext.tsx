@@ -672,6 +672,8 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     try {
+      console.log('Adding booking to database:', bookingData);
+      
       const { data, error } = await supabase
         .from('bookings')
         .insert({
@@ -686,17 +688,26 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         .single();
 
       if (error) {
+        console.error('Database error creating booking:', error);
         return { success: false, error: error.message };
       }
 
       if (data) {
+        console.log('Booking created successfully, marking slot unavailable...');
+        
         // Mark the booked time slot as unavailable
-        await supabase
+        const { error: slotError } = await supabase
           .from('available_slots')
           .update({ is_available: false })
           .eq('date', bookingData.date)
           .eq('time', bookingData.time);
 
+        if (slotError) {
+          console.error('Error marking slot unavailable:', slotError);
+          // Don't fail the booking creation, but log the error
+        } else {
+          console.log('Time slot marked unavailable successfully');
+        }
         const newBooking: Booking = {
           id: data.id,
           userId: data.user_id,

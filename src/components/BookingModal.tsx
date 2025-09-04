@@ -162,6 +162,15 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
     e.preventDefault();
     e.stopPropagation();
     
+    console.log('Starting payment process with booking data:', {
+      serviceType,
+      date: bookingData.date,
+      time: bookingData.time,
+      price: service.price,
+      userId: user?.id,
+      userEmail: user?.email
+    });
+    
     // Initiate Stripe checkout
     await stripeCheckoutOperation.run();
   };
