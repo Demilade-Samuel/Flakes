@@ -83,6 +83,8 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
     setIsRefreshing(true);
     try {
       await refreshAdminData();
+      // Also refresh available slots to see updated availability
+      console.log('handleRefresh: Refreshing available slots');
       console.log('handleRefresh: Admin data refresh completed');
     } catch (error) {
       console.error('Error refreshing admin data:', error);

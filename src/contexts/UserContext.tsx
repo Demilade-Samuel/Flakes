@@ -476,6 +476,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               loadCorporateRequests(),
               fetchAvailableSlots()
             ]);
+            console.log('UserContext: Admin data refreshed after payment');
           } else {
             // For regular users, still refresh available slots
             await fetchAvailableSlots();
