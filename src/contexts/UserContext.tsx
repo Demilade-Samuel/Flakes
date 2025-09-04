@@ -54,10 +54,8 @@ interface UserContextType {
   updateBooking: (bookingId: string, updateData: Partial<Booking>) => Promise<{ success: boolean; error?: string }>;
   cancelBooking: (bookingId: string) => Promise<{ success: boolean; error?: string }>;
   addAvailableSlot: (slotData: Omit<AvailableSlot, 'id' | 'created_at' | 'is_available'>) => Promise<{ success: boolean; error?: string }>;
-  deleteAvailableSlot: (slotId: string) => Promise<{ success: boolean; error?: string }>;
   deleteAvailableSession: (serviceType: string, date: string, startTime: string) => Promise<{ success: boolean; error?: string }>;
   fetchAvailableSlots: () => Promise<void>;
-  deleteAvailableSlot: (slotId: string) => Promise<{ success: boolean; error?: string }>;
   clearAllAvailableSlots: () => Promise<{ success: boolean; error?: string }>;
 }
 
@@ -122,11 +120,15 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.log('Loading user profile for:', authUser.id);
       
       try {
-        // Add error handling for profile loading
+        // Enhanced error handling for profile loading
         if (!authUser || !authUser.id) {
           throw new Error('Invalid user data');
         }
 
+        // Validate authUser structure
+        if (typeof authUser !== 'object' || !authUser.email) {
+          throw new Error('Invalid auth user structure');
+        }
         const { data: profileData, error: profileError } = await supabase
           .from('profiles')
           .select('*')
@@ -161,15 +163,26 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setUserDebounced(newUser);
         
         // Load user's bookings
-        await loadUserBookings(authUser.id);
+        try {
+          await loadUserBookings(authUser.id);
+        } catch (bookingError) {
+          console.error('Error loading user bookings:', bookingError);
+          // Don't fail the entire profile load for booking errors
+          setBookings([]);
+        }
         
         // If admin, load admin data
         if (isAdminUser) {
-          await Promise.all([
-            loadAllBookings(),
-            loadCorporateRequests(),
-            fetchAvailableSlots()
-          ]);
+          try {
+            await Promise.all([
+              loadAllBookings(),
+              loadCorporateRequests(),
+              fetchAvailableSlots()
+            ]);
+          } catch (adminDataError) {
+            console.error('Error loading admin data:', adminDataError);
+            // Don't fail profile load for admin data errors
+          }
         }
         
         setLoadingDebounced(false);
@@ -946,7 +959,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     updateBooking,
     cancelBooking,
     addAvailableSlot,
-    deleteAvailableSlot: async () => ({ success: false, error: 'Not implemented' }),
     deleteAvailableSession,
     fetchAvailableSlots,
     clearAllAvailableSlots

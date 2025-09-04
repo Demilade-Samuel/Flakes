@@ -29,34 +29,6 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
     country: ''
   });
 
-  // Update edit data when user changes
-  useEffect(() => {
-    if (user) {
-      setEditData({
-        firstName: user.firstName || '',
-        lastName: user.lastName || '',
-        phoneNumber: user.phoneNumber || '',
-        email: user.email || '',
-        city: user.city || '',
-        province: user.province || '',
-        country: user.country || ''
-      });
-    }
-  }, [user]);
-
-  // Update active tab when initialTab prop changes
-  useEffect(() => {
-    setActiveTab(initialTab);
-  }, [initialTab]);
-
-  // Initialize sign out operation
-  const signOutOperation = useAsyncOperation(async () => {
-    console.log('signOutOperation: Starting sign out');
-    await signOut();
-    console.log('signOutOperation: Sign out completed');
-    return true;
-  }, { timeout: 10000 });
-
   // Helper function to safely convert time
   const convertTo24Hour = (time12h: string): string => {
     try {
@@ -87,6 +59,13 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
       if (!booking || !booking.date || !booking.time) return false;
       
       const sessionDateTime = new Date(`${booking.date}T${convertTo24Hour(booking.time)}`);
+      
+      // Check if the date is valid
+      if (isNaN(sessionDateTime.getTime())) {
+        console.error('Invalid date/time for booking:', booking);
+        return false;
+      }
+      
       const now = new Date();
       const diffInMs = sessionDateTime.getTime() - now.getTime();
       const diffInHours = diffInMs / (1000 * 60 * 60);
@@ -98,13 +77,62 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
     }
   };
 
+  // Helper function to safely format booking dates
+  const formatBookingDate = (dateString: string): string => {
+    try {
+      if (!dateString) return 'Unknown';
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) {
+        return 'Invalid Date';
+      }
+      return date.toLocaleDateString();
+    } catch (error) {
+      console.error('Error formatting date:', error);
+      return 'Unknown';
+    }
+  };
+
+  // Update edit data when user changes
+  useEffect(() => {
+    if (user) {
+      setEditData({
+        firstName: user.firstName || '',
+        lastName: user.lastName || '',
+        phoneNumber: user.phoneNumber || '',
+        email: user.email || '',
+        city: user.city || '',
+        province: user.province || '',
+        country: user.country || ''
+      });
+    }
+  }, [user]);
+
+  // Update active tab when initialTab prop changes
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
+
+  // Initialize sign out operation
+  const signOutOperation = useAsyncOperation(async () => {
+    console.log('signOutOperation: Starting sign out');
+    await signOut();
+    console.log('signOutOperation: Sign out completed');
+    return true;
+  }, { timeout: 10000 });
+
   const handleSaveProfile = async () => {
+    if (!user) {
+      console.error('No user available for profile update');
+      return;
+    }
+
     try {
       const result = await updateProfile(editData);
-      if (result.success) {
+      if (result && result.success) {
         setIsEditing(false);
       } else {
-        alert(`Profile update failed: ${result.error}`);
+        const errorMessage = result?.error || 'Unknown error occurred';
+        alert(`Profile update failed: ${errorMessage}`);
       }
     } catch (error) {
       console.error('Error saving profile:', error);
@@ -179,23 +207,21 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
   };
 
   const handleReschedule = (booking: any) => {
+    if (!booking || !booking.id) {
+      console.error('Invalid booking data for reschedule');
+      return;
+    }
     setSelectedBooking(booking);
     setIsRescheduleModalOpen(true);
   };
 
   const handleCancel = (booking: any) => {
+    if (!booking || !booking.id) {
+      console.error('Invalid booking data for cancel');
+      return;
+    }
     setSelectedBooking(booking);
     setIsCancelModalOpen(true);
-  };
-
-  const formatBookingDate = (dateString: string): string => {
-    try {
-      if (!dateString) return 'Unknown';
-      return new Date(dateString).toLocaleDateString();
-    } catch (error) {
-      console.error('Error formatting date:', error);
-      return 'Unknown';
-    }
   };
 
   // Early return if modal is not open or user is not available
@@ -436,7 +462,11 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
             ) : (
               <div className="space-y-4">
                 {bookings.map((booking) => {
-                  if (!booking || !booking.id) return null;
+                  // Enhanced validation for booking data
+                  if (!booking || !booking.id || typeof booking !== 'object') {
+                    console.warn('Invalid booking data:', booking);
+                    return null;
+                  }
                   
                   return (
                     <div key={booking.id} className="bg-gray-50 rounded-lg p-6 border border-gray-200">
@@ -451,13 +481,13 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                       
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
                         <div>
-                          <span className="font-medium">Date:</span> {booking.date || 'Not set'}
+                          <span className="font-medium">Date:</span> {booking.date || 'Not available'}
                         </div>
                         <div>
-                          <span className="font-medium">Time:</span> {booking.time || 'Not set'}
+                          <span className="font-medium">Time:</span> {booking.time || 'Not available'}
                         </div>
                         <div>
-                          <span className="font-medium">Price:</span> {booking.price || 'Not set'}
+                          <span className="font-medium">Price:</span> {booking.price || 'Not available'}
                         </div>
                       </div>
                       
@@ -489,7 +519,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                       )}
                       
                       <div className="mt-4 text-xs text-gray-500">
-                        Session booked on: {formatBookingDate(booking.createdAt)}
+                        Session booked on: {formatBookingDate(booking.createdAt || '')}
                       </div>
                     </div>
                   );
