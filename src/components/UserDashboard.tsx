@@ -20,14 +20,29 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [selectedBooking, setSelectedBooking] = useState<any>(null);
   const [editData, setEditData] = useState({
-    firstName: user?.firstName || '',
-    lastName: user?.lastName || '',
-    phoneNumber: user?.phoneNumber || '',
-    email: user?.email || '',
-    city: user?.city || '',
-    province: user?.province || '',
-    country: user?.country || ''
+    firstName: '',
+    lastName: '',
+    phoneNumber: '',
+    email: '',
+    city: '',
+    province: '',
+    country: ''
   });
+
+  // Update edit data when user changes
+  useEffect(() => {
+    if (user) {
+      setEditData({
+        firstName: user.firstName || '',
+        lastName: user.lastName || '',
+        phoneNumber: user.phoneNumber || '',
+        email: user.email || '',
+        city: user.city || '',
+        province: user.province || '',
+        country: user.country || ''
+      });
+    }
+  }, [user]);
 
   // Update active tab when initialTab prop changes
   useEffect(() => {
@@ -42,26 +57,73 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
     return true;
   }, { timeout: 10000 });
 
-  const handleSaveProfile = () => {
-    updateProfile(editData).then((result) => {
+  // Helper function to safely convert time
+  const convertTo24Hour = (time12h: string): string => {
+    try {
+      if (!time12h || typeof time12h !== 'string') return '00:00:00';
+      
+      const [time, modifier] = time12h.split(' ');
+      if (!time || !modifier) return '00:00:00';
+      
+      let [hours, minutes] = time.split(':');
+      if (!hours || !minutes) return '00:00:00';
+      
+      if (hours === '12') {
+        hours = '00';
+      }
+      if (modifier === 'PM') {
+        hours = (parseInt(hours, 10) + 12).toString();
+      }
+      return `${hours.padStart(2, '0')}:${minutes.padStart(2, '0')}:00`;
+    } catch (error) {
+      console.error('Error converting time:', error);
+      return '00:00:00';
+    }
+  };
+
+  // Helper function to safely check if cancellation is allowed
+  const canCancelSession = (booking: any): boolean => {
+    try {
+      if (!booking || !booking.date || !booking.time) return false;
+      
+      const sessionDateTime = new Date(`${booking.date}T${convertTo24Hour(booking.time)}`);
+      const now = new Date();
+      const diffInMs = sessionDateTime.getTime() - now.getTime();
+      const diffInHours = diffInMs / (1000 * 60 * 60);
+      
+      return diffInHours >= 2;
+    } catch (error) {
+      console.error('Error checking cancellation eligibility:', error);
+      return false;
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    try {
+      const result = await updateProfile(editData);
       if (result.success) {
         setIsEditing(false);
       } else {
         alert(`Profile update failed: ${result.error}`);
       }
-    });
+    } catch (error) {
+      console.error('Error saving profile:', error);
+      alert('Failed to save profile. Please try again.');
+    }
   };
 
   const handleCancelEdit = () => {
-    setEditData({
-      firstName: user?.firstName || '',
-      lastName: user?.lastName || '',
-      phoneNumber: user?.phoneNumber || '',
-      email: user?.email || '',
-      city: user?.city || '',
-      province: user?.province || '',
-      country: user?.country || ''
-    });
+    if (user) {
+      setEditData({
+        firstName: user.firstName || '',
+        lastName: user.lastName || '',
+        phoneNumber: user.phoneNumber || '',
+        email: user.email || '',
+        city: user.city || '',
+        province: user.province || '',
+        country: user.country || ''
+      });
+    }
     setIsEditing(false);
   };
 
@@ -116,18 +178,6 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
     }
   };
 
-  const convertTo24Hour = (time12h: string) => {
-    const [time, modifier] = time12h.split(' ');
-    let [hours, minutes] = time.split(':');
-    if (hours === '12') {
-      hours = '00';
-    }
-    if (modifier === 'PM') {
-      hours = parseInt(hours, 10) + 12;
-    }
-    return `${hours}:${minutes}:00`;
-  };
-
   const handleReschedule = (booking: any) => {
     setSelectedBooking(booking);
     setIsRescheduleModalOpen(true);
@@ -138,23 +188,17 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
     setIsCancelModalOpen(true);
   };
 
-  // Helper function to safely check if cancellation is allowed
-  const canCancelSession = (booking: any) => {
+  const formatBookingDate = (dateString: string): string => {
     try {
-      if (!booking || !booking.date || !booking.time) return false;
-      
-      const sessionDateTime = new Date(`${booking.date}T${convertTo24Hour(booking.time)}`);
-      const now = new Date();
-      const diffInMs = sessionDateTime.getTime() - now.getTime();
-      const diffInHours = diffInMs / (1000 * 60 * 60);
-      
-      return diffInHours >= 2;
+      if (!dateString) return 'Unknown';
+      return new Date(dateString).toLocaleDateString();
     } catch (error) {
-      console.error('Error checking cancellation eligibility:', error);
-      return false;
+      console.error('Error formatting date:', error);
+      return 'Unknown';
     }
   };
 
+  // Early return if modal is not open or user is not available
   if (!isOpen || !user) return null;
 
   return (
@@ -215,7 +259,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
               }`}
             >
               <Calendar className="inline h-5 w-5 mr-2" />
-              My Sessions ({bookings.length})
+              My Sessions ({Array.isArray(bookings) ? bookings.length : 0})
             </button>
           </div>
         </div>
@@ -265,7 +309,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.firstName}</p>
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.firstName || 'Not provided'}</p>
                 )}
               </div>
 
@@ -280,7 +324,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.lastName}</p>
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.lastName || 'Not provided'}</p>
                 )}
               </div>
 
@@ -295,7 +339,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.email}</p>
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.email || 'Not provided'}</p>
                 )}
               </div>
 
@@ -310,7 +354,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.phoneNumber}</p>
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.phoneNumber || 'Not provided'}</p>
                 )}
               </div>
 
@@ -325,7 +369,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.city}</p>
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.city || 'Not provided'}</p>
                 )}
               </div>
 
@@ -340,7 +384,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.province}</p>
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.province || 'Not provided'}</p>
                 )}
               </div>
 
@@ -355,7 +399,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.country}</p>
+                  <p className="px-4 py-3 bg-gray-50 rounded-lg">{user.country || 'Not provided'}</p>
                 )}
               </div>
             </div>
@@ -376,7 +420,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
               </button>
             </div>
             
-            {bookings.length === 0 ? (
+            {!Array.isArray(bookings) || bookings.length === 0 ? (
               <div className="text-center py-12">
                 <Calendar className="h-16 w-16 text-gray-300 mx-auto mb-4" />
                 <h4 className="text-lg font-medium text-gray-900 mb-2">No sessions yet</h4>
@@ -391,61 +435,65 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ isOpen, onClose, onOpenSe
               </div>
             ) : (
               <div className="space-y-4">
-                {bookings.map((booking) => (
-                  <div key={booking.id} className="bg-gray-50 rounded-lg p-6 border border-gray-200">
-                    <div className="flex items-center justify-between mb-4">
-                      <h4 className="text-lg font-semibold text-gray-900">
-                        {getServiceTitle(booking.serviceType)}
-                      </h4>
-                      <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(booking.status)}`}>
-                        {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
-                      </span>
+                {bookings.map((booking) => {
+                  if (!booking || !booking.id) return null;
+                  
+                  return (
+                    <div key={booking.id} className="bg-gray-50 rounded-lg p-6 border border-gray-200">
+                      <div className="flex items-center justify-between mb-4">
+                        <h4 className="text-lg font-semibold text-gray-900">
+                          {getServiceTitle(booking.serviceType || 'individual')}
+                        </h4>
+                        <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(booking.status || 'upcoming')}`}>
+                          {(booking.status || 'upcoming').charAt(0).toUpperCase() + (booking.status || 'upcoming').slice(1)}
+                        </span>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
+                        <div>
+                          <span className="font-medium">Date:</span> {booking.date || 'Not set'}
+                        </div>
+                        <div>
+                          <span className="font-medium">Time:</span> {booking.time || 'Not set'}
+                        </div>
+                        <div>
+                          <span className="font-medium">Price:</span> {booking.price || 'Not set'}
+                        </div>
+                      </div>
+                      
+                      {/* Action Buttons - Only show for upcoming sessions */}
+                      {booking.status === 'upcoming' && (
+                        <div className="flex flex-col sm:flex-row gap-3 mt-4">
+                          <button
+                            onClick={() => handleReschedule(booking)}
+                            className="flex items-center justify-center bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
+                          >
+                            <RotateCcw className="h-4 w-4 mr-2" />
+                            Reschedule
+                          </button>
+                          
+                          <button
+                            onClick={() => handleCancel(booking)}
+                            disabled={!canCancelSession(booking)}
+                            className={`flex items-center justify-center px-4 py-2 rounded-lg transition-colors ${
+                              canCancelSession(booking)
+                                ? 'bg-red-500 text-white hover:bg-red-600'
+                                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            }`}
+                            title={!canCancelSession(booking) ? 'Cancellation not permitted within 2 hours of session. Please reschedule.' : ''}
+                          >
+                            <X className="h-4 w-4 mr-2" />
+                            Cancel Session
+                          </button>
+                        </div>
+                      )}
+                      
+                      <div className="mt-4 text-xs text-gray-500">
+                        Session booked on: {formatBookingDate(booking.createdAt)}
+                      </div>
                     </div>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
-                      <div>
-                        <span className="font-medium">Date:</span> {booking.date}
-                      </div>
-                      <div>
-                        <span className="font-medium">Time:</span> {booking.time}
-                      </div>
-                      <div>
-                        <span className="font-medium">Price:</span> {booking.price}
-                      </div>
-                    </div>
-                    
-                    {/* Action Buttons - Only show for upcoming sessions */}
-                    {booking.status === 'upcoming' && (
-                      <div className="flex flex-col sm:flex-row gap-3 mb-4">
-                        <button
-                          onClick={() => handleReschedule(booking)}
-                          className="flex items-center justify-center bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
-                        >
-                          <RotateCcw className="h-4 w-4 mr-2" />
-                          Reschedule
-                        </button>
-                        
-                        <button
-                          onClick={() => handleCancel(booking)}
-                          disabled={!canCancelSession(booking)}
-                          className={`flex items-center justify-center px-4 py-2 rounded-lg transition-colors ${
-                            canCancelSession(booking)
-                              ? 'bg-red-500 text-white hover:bg-red-600'
-                              : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                          }`}
-                          title={!canCancelSession(booking) ? 'Cancellation not permitted within 2 hours of session. Please reschedule.' : ''}
-                        >
-                          <X className="h-4 w-4 mr-2" />
-                          Cancel Session
-                        </button>
-                      </div>
-                    )}
-                    
-                    <div className="mt-4 text-xs text-gray-500">
-                      Session booked on: {booking.createdAt ? new Date(booking.createdAt).toLocaleDateString() : 'Unknown'}
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

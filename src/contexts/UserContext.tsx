@@ -57,6 +57,7 @@ interface UserContextType {
   deleteAvailableSlot: (slotId: string) => Promise<{ success: boolean; error?: string }>;
   deleteAvailableSession: (serviceType: string, date: string, startTime: string) => Promise<{ success: boolean; error?: string }>;
   fetchAvailableSlots: () => Promise<void>;
+  deleteAvailableSlot: (slotId: string) => Promise<{ success: boolean; error?: string }>;
   clearAllAvailableSlots: () => Promise<{ success: boolean; error?: string }>;
 }
 
@@ -945,6 +946,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     updateBooking,
     cancelBooking,
     addAvailableSlot,
+    deleteAvailableSlot: async () => ({ success: false, error: 'Not implemented' }),
     deleteAvailableSession,
     fetchAvailableSlots,
     clearAllAvailableSlots
