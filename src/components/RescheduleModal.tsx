@@ -202,7 +202,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ isOpen, onClose, book
 
               <button
                 onClick={handleReschedule}
-                disabled={!newDate || !newTime || updateBookingOperation.loading}
+                disabled={!newDate || !newTime || rescheduleOperation.loading}
                 className="w-full bg-blue-500 text-white font-bold py-4 px-6 rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
               >
                 {rescheduleOperation.loading ? (
