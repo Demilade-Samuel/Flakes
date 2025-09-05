@@ -487,7 +487,7 @@ function App() {
                   {user && (
                     <button
                       onClick={() => handleOpenUserDashboard('profile')}
-                      className="flex items-center justify-center w-full bg-lime-500 text-white px-4 py-3 rounded-lg hover:bg-lime-600 transition-colors font-medium"
+                      className="flex items-center justify-center w-auto bg-lime-500 text-white px-4 py-3 rounded-lg hover:bg-lime-600 transition-colors font-medium"
                     >
                       <User className="h-5 w-5 mr-2" />
                       My Account
