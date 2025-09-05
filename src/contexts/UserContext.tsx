@@ -23,7 +23,7 @@ export type SignUpResult =
 export interface Booking {
   id: string;
   userId: string;
-  serviceType: ServiceType; // Use ServiceType from bookingUtils
+  serviceType: ServiceType;
   date: string;
   time: string;
   price: string;
@@ -35,6 +35,51 @@ export interface Booking {
     phoneNumber: string;
     email: string;
   }
+}
+
+export interface UserContextType {
+  user: User | null;
+  bookings: Booking[];
+  allBookings: Booking[];
+  corporateRequests: CorporateRequest[];
+  availableSlots: AvailableSlot[];
+  isAdmin: boolean;
+  isLoading: boolean;
+  refreshAdminData: () => Promise<void>;
+  signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  signUp: (userData: Omit<User, 'id' | 'createdAt'> & { password: string }) => Promise<SignUpResult>;
+  signOut: () => Promise<void>;
+  updateProfile: (updatedData: Partial<User>) => Promise<{ success: boolean; error?: string }>;
+  addBooking: (bookingData: Omit<Booking, 'id' | 'userId' | 'createdAt'>) => Promise<{ success: boolean; error?: string }>;
+  updateBooking: (bookingId: string, updateData: Partial<Booking>) => Promise<{ success: boolean; error?: string }>;
+  cancelBooking: (bookingId: string) => Promise<{ success: boolean; error?: string }>;
+  rescheduleBooking: (bookingId: string, oldDate: string, oldTime: string, newDate: string, newTime: string) => Promise<{ success: boolean; error?: string }>;
+  addAvailableSlot: (slotData: { date: string; time: string }) => Promise<{ success: boolean; error?: string }>;
+  deleteAvailableSession: (date: string, startTime: string) => Promise<{ success: boolean; error?: string }>;
+  fetchAvailableSlots: () => Promise<void>;
+  clearAllAvailableSlots: () => Promise<{ success: boolean; error?: string }>;
+}
+
+const UserContext = createContext<UserContextType | undefined>(undefined);
+
+interface UserProviderProps {
+  children: ReactNode;
+}
+
+export const UserProvider: React.FC<UserProviderProps> = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [allBookings, setAllBookings] = useState<Booking[]>([]);
+  const [corporateRequests, setCorporateRequests] = useState<CorporateRequest[]>([]);
+  const [availableSlots, setAvailableSlots] = useState<AvailableSlot[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Refs to prevent duplicate operations and track state
+  const isInitializedRef = useRef(false);
+  const loadingOperationsRef = useRef(new Set<string>());
+  const authStateChangeCountRef = useRef(0);
+  const currentUserIdRef = useRef<string | null>(null);
+
   // Define the operation lock function
   const withOperationLock = useCallback(async (
     operationKey: string,
