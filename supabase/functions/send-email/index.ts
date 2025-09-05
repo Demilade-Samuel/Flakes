@@ -302,19 +302,19 @@ function buildBookingEmailHTML(firstName: string, lastName: string | undefined, 
     <div class="header">
     </div>
     
-    <h2 class="title">Your Class  is Confirmed! ✅</h2>
+    <h2 class="title">Your Class Schedule is Confirmed! ✅</h2>
     
     <div class="content">
       <p><strong>Dear ${userName},</strong></p>
       
-      <p>Great news! Your French class booking has been successfully confirmed.</p>
+      <p>Great news! Your French class schedule has been successfully confirmed.</p>
       
       <div class="highlight">
         <strong>🎯 Your session is all set!</strong>
       </div>
       
       <div class="booking-details">
-        <h3 style="margin-top: 0; color: #1f2937;">📋 Booking Details</h3>
+        <h3 style="margin-top: 0; color: #1f2937;">📋 Schedule Details</h3>
         <div class="detail-row">
           <span class="detail-label">Class Type:</span>
           <span class="detail-value">${serviceTitle}</span>
