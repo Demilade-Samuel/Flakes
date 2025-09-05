@@ -675,6 +675,20 @@ export const UserProvider: React.FC<UserProviderProps> = ({ children }) => {
 
           await Promise.race([profilePromise, profileTimeoutPromise]);
           console.log('Profile created successfully');
+          
+          // Send welcome email after successful profile creation
+          try {
+            console.log('Sending welcome email to:', userData.email);
+            await sendWelcomeEmail({
+              email: userData.email,
+              firstName: userData.firstName,
+              lastName: userData.lastName
+            });
+            console.log('Welcome email sent successfully');
+          } catch (emailError) {
+            console.error('Failed to send welcome email:', emailError);
+            // Don't fail signup if email fails
+          }
         } catch (profileError) {
           console.error('Profile creation error:', profileError);
           // Don't fail the entire signup for profile creation issues
