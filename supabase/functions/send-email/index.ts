@@ -69,25 +69,18 @@ serve(async (req: Request) => {
     // Get Mailtrap API token from environment
     const mailtrapToken = Deno.env.get('MAILTRAP_API_TOKEN')
     if (!mailtrapToken) {
-      // Temporary fallback for development - REMOVE IN PRODUCTION
-      const fallbackToken = 'ae3d6a1b5549d51c480599097b46c010'
-      console.log('Using fallback Mailtrap token for development')
-      
       console.error('MAILTRAP_API_TOKEN environment variable is not set')
       return new Response(
         JSON.stringify({ 
-          error: 'Email service configuration missing - using fallback', 
+          error: 'Email service configuration missing', 
           details: 'MAILTRAP_API_TOKEN environment variable is not configured in Supabase Edge Functions settings'
         }),
         {
-          status: 200, // Allow to continue with fallback
+          status: 500,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
         }
       )
     }
-
-    // Use fallback token if environment variable is not set
-    const activeToken = mailtrapToken || 'ae3d6a1b5549d51c480599097b46c010'
 
     let emailHTML: string
     let subject: string
@@ -151,7 +144,7 @@ serve(async (req: Request) => {
     const mailtrapResponse = await fetch("https://send.api.mailtrap.io/api/send", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${activeToken}`,
+        Authorization: `Bearer ${mailtrapToken}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
