@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode, useCa
 import { supabase, CorporateRequest, AvailableSlot } from '../lib/supabase';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import { serviceDetails, ServiceType } from '../utils/bookingUtils';
+import { sendWelcomeEmail, sendBookingEmail, sendRescheduleEmail, sendCancelEmail } from '../utils/emailService';
 
 export interface User {
   id: string;
