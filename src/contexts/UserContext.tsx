@@ -829,6 +829,28 @@ export const UserProvider: React.FC<UserProviderProps> = ({ children }) => {
           await loadAllBookings();
         }
         
+        // Send booking confirmation email
+        try {
+          await sendBookingEmail(
+            {
+              email: user.email,
+              firstName: user.firstName,
+              lastName: user.lastName
+            },
+            {
+              serviceType: bookingData.serviceType,
+              date: bookingData.date,
+              time: bookingData.time,
+              price: bookingData.price,
+              id: data.id
+            }
+          );
+          console.log('Booking confirmation email sent successfully');
+        } catch (emailError) {
+          console.error('Failed to send booking confirmation email:', emailError);
+          // Don't fail booking if email fails
+        }
+        
         return { success: true };
       }
 
@@ -917,6 +939,28 @@ export const UserProvider: React.FC<UserProviderProps> = ({ children }) => {
 
       // Always refresh available slots after cancellation
       await fetchAvailableSlots();
+
+      // Send cancellation confirmation email
+      try {
+        await sendCancelEmail(
+          {
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName
+          },
+          {
+            serviceType: bookingData.service_type,
+            date: bookingData.date,
+            time: bookingData.time,
+            price: 'N/A', // Price not available from booking data
+            id: bookingId
+          }
+        );
+        console.log('Cancellation email sent successfully');
+      } catch (emailError) {
+        console.error('Failed to send cancellation email:', emailError);
+        // Don't fail cancellation if email fails
+      }
 
       return { success: true };
     } catch (error) {

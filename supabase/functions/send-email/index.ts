@@ -203,7 +203,7 @@ function getServiceTitle(serviceType: string): string {
 
 // HTML template builders
 function buildWelcomeEmailHTML(firstName: string, lastName?: string): string {
-  const userName = `${firstName} ${lastName || ''}`.trim();
+  const userName = firstName;
   
   return `
 <!DOCTYPE html>
@@ -272,7 +272,7 @@ function buildWelcomeEmailHTML(firstName: string, lastName?: string): string {
 }
 
 function buildBookingEmailHTML(firstName: string, lastName: string | undefined, booking: any): string {
-  const userName = `${firstName} ${lastName || ''}`.trim();
+  const userName = firstName;
   const serviceTitle = getServiceTitle(booking.serviceType);
   
   return `
@@ -375,7 +375,7 @@ function buildBookingEmailHTML(firstName: string, lastName: string | undefined, 
 }
 
 function buildRescheduleEmailHTML(firstName: string, lastName: string | undefined, booking: any, oldDate: string, oldTime: string): string {
-  const userName = `${firstName} ${lastName || ''}`.trim();
+  const userName = firstName;
   const serviceTitle = getServiceTitle(booking.serviceType);
   
   return `
@@ -469,7 +469,7 @@ function buildRescheduleEmailHTML(firstName: string, lastName: string | undefine
 }
 
 function buildCancelEmailHTML(firstName: string, lastName: string | undefined, booking: any): string {
-  const userName = `${firstName} ${lastName || ''}`.trim();
+  const userName = firstName;
   const serviceTitle = getServiceTitle(booking.serviceType);
   
   return `
