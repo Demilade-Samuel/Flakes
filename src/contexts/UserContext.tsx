@@ -34,48 +34,6 @@ export interface Booking {
     lastName: string;
     phoneNumber: string;
     email: string;
-  };
-}
-
-interface UserContextType {
-  user: User | null;
-  bookings: Booking[];
-  allBookings: Booking[];
-  corporateRequests: CorporateRequest[];
-  availableSlots: AvailableSlot[];
-  isAdmin: boolean;
-  isLoading: boolean;
-  refreshAdminData: () => Promise<void>;
-  signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  signUp: (userData: Omit<User, 'id' | 'createdAt'> & { password: string }) => Promise<SignUpResult>;
-  signOut: () => Promise<void>;
-  updateProfile: (userData: Partial<User>) => Promise<{ success: boolean; error?: string }>;
-  addBooking: (booking: Omit<Booking, 'id' | 'userId' | 'createdAt'>) => Promise<{ success: boolean; error?: string }>;
-  updateBooking: (bookingId: string, updateData: Partial<Booking>) => Promise<{ success: boolean; error?: string }>;
-  cancelBooking: (bookingId: string) => Promise<{ success: boolean; error?: string }>;
-  rescheduleBooking: (bookingId: string, oldDate: string, oldTime: string, newDate: string, newTime: string) => Promise<{ success: boolean; error?: string }>;
-  addAvailableSlot: (slotData: Omit<AvailableSlot, 'id' | 'created_at' | 'is_available'>) => Promise<{ success: boolean; error?: string }>;
-  deleteAvailableSession: (serviceType: string, date: string, startTime: string) => Promise<{ success: boolean; error?: string }>;
-  fetchAvailableSlots: () => Promise<void>;
-  clearAllAvailableSlots: () => Promise<{ success: boolean; error?: string }>;
-}
-
-const UserContext = createContext<UserContextType | undefined>(undefined);
-
-export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [allBookings, setAllBookings] = useState<Booking[]>([]);
-  const [corporateRequests, setCorporateRequests] = useState<CorporateRequest[]>([]);
-  const [availableSlots, setAvailableSlots] = useState<AvailableSlot[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  
-  // Refs to prevent infinite loops and race conditions
-  const isInitializedRef = useRef(false);
-  const currentUserIdRef = useRef<string | null>(null);
-  const loadingOperationsRef = useRef(new Set<string>());
-  const authStateChangeCountRef = useRef(0);
-
   // Define the operation lock function
   const withOperationLock = useCallback(async (
     operationKey: string,
@@ -678,36 +636,10 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
 
       if (data.user && !data.session) {
-        return { success: true, requiresEmailVerification: true };
-      }
-
-      if (data.user && data.session) {
-        return { success: true, requiresEmailVerification: false };
-      }
-
-      return { success: false, error: 'Account creation failed. Please try again.' };
-    } catch (error) {
-      console.error('Unexpected sign up error:', error);
-      return { success: false, error: 'An unexpected error occurred. Please try again.' };
-    }
-  }, []);
 
   const signOut = useCallback(async (): Promise<void> => {
     console.log('Starting sign out process...');
     try {
-      // Set a timeout for sign out
-      const signOutPromise = supabase.auth.signOut();
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        setTimeout(() => reject(new Error('Sign out timed out')), 10000);
-      });
-
-      await Promise.race([signOutPromise, timeoutPromise]);
-      console.log('Sign out completed successfully');
-    } catch (error) {
-      console.error('Error signing out:', error);
-      // Force clear state on error or timeout
-      setUserDebounced(null);
-      setBookings([]);
       setAllBookings([]);
       setCorporateRequests([]);
       setAvailableSlots([]);
@@ -716,7 +648,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, [setUserDebounced, setLoadingDebounced]);
 
   const updateProfile = useCallback(async (updatedData: Partial<User>): Promise<{ success: boolean; error?: string }> => {
-    if (!user) {
+  }, []);
       return { success: false, error: 'No user logged in' };
     }
 
@@ -809,23 +741,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           await loadAllBookings();
         }
         
-        return { success: true };
-      }
-
-      return { success: false, error: 'Failed to create booking' };
-    } catch (error) {
-      console.error('Error adding booking:', error);
-      return { success: false, error: 'Failed to create booking. Please try again.' };
-    }
-  }, [user, loadAllBookings, fetchAvailableSlots]);
-
-  const updateBooking = useCallback(async (bookingId: string, updateData: Partial<Booking>): Promise<{ success: boolean; error?: string }> => {
-    if (!user) {
-      return { success: false, error: 'No user logged in' };
-    }
-
-    try {
-      const updatePayload: any = {};
       
       if (updateData.date) updatePayload.date = updateData.date;
       if (updateData.time) updatePayload.time = updateData.time;
@@ -834,7 +749,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const { error } = await supabase
         .from('bookings')
         .update(updatePayload)
-        .eq('id', bookingId)
+  }, [user, loadAllBookings, fetchAvailableSlots]);
         .eq('user_id', user.id);
 
       if (error) {
@@ -898,29 +813,12 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // Always refresh available slots after cancellation
       await fetchAvailableSlots();
 
-      return { success: true };
-    } catch (error) {
-      console.error('Error cancelling booking:', error);
-      return { success: false, error: 'Failed to cancel booking. Please try again.' };
-    }
-  }, [user, fetchAvailableSlots]);
-
-  const rescheduleBooking = useCallback(async (
-    bookingId: string, 
-    oldDate: string, 
-    oldTime: string, 
-    newDate: string, 
-    newTime: string
-  ): Promise<{ success: boolean; error?: string }> => {
-    if (!user) {
-      return { success: false, error: 'No user logged in' };
-    }
 
     try {
       console.log('=== STARTING ATOMIC RESCHEDULE OPERATION ===');
       console.log('Booking ID:', bookingId);
       console.log('Old slot:', { date: oldDate, time: oldTime });
-      console.log('New slot:', { date: newDate, time: newTime });
+  }, [user, fetchAvailableSlots]);
 
       // Step 1: Make the original slot available again
       console.log('Step 1: Making original slot available...');
@@ -1115,25 +1013,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         await loadAllBookings();
       }
       
-      console.log('=== RESCHEDULE OPERATION COMPLETED SUCCESSFULLY ===');
-      return { success: true };
-
-    } catch (error) {
-      console.error('=== RESCHEDULE OPERATION FAILED ===');
-      console.error('Error details:', error);
-      return { 
-        success: false, 
-        error: error instanceof Error ? error.message : 'Failed to reschedule booking. Please try again.' 
-      };
-    }
-  }, [user, fetchAvailableSlots, loadUserBookings, loadAllBookings]);
-
-  const addAvailableSlot = useCallback(async (slotData: { date: string; time: string }): Promise<{ success: boolean; error?: string }> => {
-    if (!user?.isAdmin) {
-      return { success: false, error: 'Admin access required' };
-    }
-
-    try {
       const { data, error } = await supabase
         .from('available_slots')
         .insert({
@@ -1145,7 +1024,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         .single();
 
       if (error) {
-        if (error.code === '23505') {
+  }, [user, fetchAvailableSlots, loadUserBookings, loadAllBookings]);
           return { success: false, error: 'A slot for this date and time already exists' };
         }
         return { success: false, error: error.message };
