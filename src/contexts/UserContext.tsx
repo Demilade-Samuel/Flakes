@@ -76,48 +76,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const loadingOperationsRef = useRef(new Set<string>());
   const authStateChangeCountRef = useRef(0);
 
-  // Email sending helper function
-  const sendEmail = useCallback(async (
-    emailType: 'booking_confirmation' | 'booking_cancelled' | 'booking_rescheduled' | 'welcome',
-    recipientEmail: string,
-    recipientName: string,
-    templateParams: { [key: string]: string | number }
-  ) => {
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        console.warn('No active session found, cannot send email.');
-        return { success: false, error: 'No active session' };
-      }
-
-      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-email`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          emailType,
-          recipientEmail,
-          recipientName,
-          templateParams,
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('Failed to send email:', errorData);
-        return { success: false, error: errorData.error || 'Failed to send email' };
-      }
-
-      console.log(`Email of type ${emailType} sent successfully to ${recipientEmail}`);
-      return { success: true };
-    } catch (error) {
-      console.error('Error sending email:', error);
-      return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
-    }
-  }, []);
-
   // Define the operation lock function
   const withOperationLock = useCallback(async (
     operationKey: string,
@@ -720,38 +678,10 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
 
       if (data.user && !data.session) {
-        // Send welcome email for email verification required case (non-blocking)
-        if (data.user.email) {
-          sendEmail(
-            'welcome',
-            data.user.email,
-            `${userData.firstName} ${userData.lastName}`,
-            {
-              firstName: userData.firstName
-            }
-          ).catch(error => {
-            console.error('Failed to send welcome email:', error);
-            // Don't fail the signup process if email fails
-          });
-        }
         return { success: true, requiresEmailVerification: true };
       }
 
       if (data.user && data.session) {
-        // Send welcome email for immediate login case (non-blocking)
-        if (data.user.email) {
-          sendEmail(
-            'welcome',
-            data.user.email,
-            `${userData.firstName} ${userData.lastName}`,
-            {
-              firstName: userData.firstName
-            }
-          ).catch(error => {
-            console.error('Failed to send welcome email:', error);
-            // Don't fail the signup process if email fails
-          });
-        }
         return { success: true, requiresEmailVerification: false };
       }
 
@@ -760,7 +690,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.error('Unexpected sign up error:', error);
       return { success: false, error: 'An unexpected error occurred. Please try again.' };
     }
-  }, [sendEmail]);
+  }, []);
 
   const signOut = useCallback(async (): Promise<void> => {
     console.log('Starting sign out process...');
@@ -879,25 +809,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           await loadAllBookings();
         }
         
-        // Send confirmation email (non-blocking)
-        if (user) {
-          sendEmail(
-            'booking_confirmation',
-            user.email,
-            `${user.firstName} ${user.lastName}`,
-            {
-              serviceType: serviceDetails[bookingData.serviceType].title,
-              date: bookingData.date,
-              time: bookingData.time,
-              price: bookingData.price,
-              firstName: user.firstName
-            }
-          ).catch(error => {
-            console.error('Failed to send booking confirmation email:', error);
-            // Don't fail the booking process if email fails
-          });
-        }
-
         return { success: true };
       }
 
@@ -906,7 +817,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.error('Error adding booking:', error);
       return { success: false, error: 'Failed to create booking. Please try again.' };
     }
-  }, [user, loadAllBookings, fetchAvailableSlots, sendEmail]);
+  }, [user, loadAllBookings, fetchAvailableSlots]);
 
   const updateBooking = useCallback(async (bookingId: string, updateData: Partial<Booking>): Promise<{ success: boolean; error?: string }> => {
     if (!user) {
@@ -950,14 +861,14 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     try {
       // First, get the booking details before cancelling
-      const { data: bookingDataToCancel, error: fetchError } = await supabase
+      const { data: bookingData, error: fetchError } = await supabase
         .from('bookings')
-        .select('service_type, date, time, price')
+        .select('service_type, date, time')
         .eq('id', bookingId)
         .eq('user_id', user.id)
         .single();
 
-      if (fetchError || !bookingDataToCancel) {
+      if (fetchError || !bookingData) {
         return { success: false, error: 'Booking not found' };
       }
 
@@ -975,8 +886,8 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       await supabase
         .from('available_slots')
         .update({ is_available: true })
-        .eq('date', bookingDataToCancel.date)
-        .eq('time', bookingDataToCancel.time);
+        .eq('date', bookingData.date)
+        .eq('time', bookingData.time);
 
       setBookings(prev => prev.map(booking => 
         booking.id === bookingId 
@@ -987,31 +898,12 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // Always refresh available slots after cancellation
       await fetchAvailableSlots();
 
-      // Send cancellation email (non-blocking)
-      if (user) {
-        sendEmail(
-          'booking_cancelled',
-          user.email,
-          `${user.firstName} ${user.lastName}`,
-          {
-            serviceType: serviceDetails[bookingDataToCancel.service_type as ServiceType].title,
-            date: bookingDataToCancel.date,
-            time: bookingDataToCancel.time,
-            price: bookingDataToCancel.price,
-            firstName: user.firstName
-          }
-        ).catch(error => {
-          console.error('Failed to send booking cancellation email:', error);
-          // Don't fail the cancellation process if email fails
-        });
-      }
-
       return { success: true };
     } catch (error) {
       console.error('Error cancelling booking:', error);
       return { success: false, error: 'Failed to cancel booking. Please try again.' };
     }
-  }, [user, fetchAvailableSlots, sendEmail]);
+  }, [user, fetchAvailableSlots]);
 
   const rescheduleBooking = useCallback(async (
     bookingId: string, 
@@ -1129,7 +1021,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // First verify the booking exists and belongs to the user
       const { data: existingBooking, error: fetchBookingError } = await supabase
         .from('bookings')
-        .select('service_type, date, time, price')
+        .select('*')
         .eq('id', bookingId)
         .eq('user_id', user.id)
         .single();
@@ -1223,27 +1115,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         await loadAllBookings();
       }
       
-      // Send reschedule email (non-blocking)
-      if (user) {
-        sendEmail(
-          'booking_rescheduled',
-          user.email,
-          `${user.firstName} ${user.lastName}`,
-          {
-            serviceType: serviceDetails[existingBooking.service_type as ServiceType].title,
-            oldDate: existingBooking.date,
-            oldTime: existingBooking.time,
-            newDate: newDate,
-            newTime: newTime,
-            price: existingBooking.price,
-            firstName: user.firstName
-          }
-        ).catch(error => {
-          console.error('Failed to send booking reschedule email:', error);
-          // Don't fail the reschedule process if email fails
-        });
-      }
-
       console.log('=== RESCHEDULE OPERATION COMPLETED SUCCESSFULLY ===');
       return { success: true };
 
@@ -1255,7 +1126,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         error: error instanceof Error ? error.message : 'Failed to reschedule booking. Please try again.' 
       };
     }
-  }, [user, fetchAvailableSlots, loadUserBookings, loadAllBookings, sendEmail]);
+  }, [user, fetchAvailableSlots, loadUserBookings, loadAllBookings]);
 
   const addAvailableSlot = useCallback(async (slotData: { date: string; time: string }): Promise<{ success: boolean; error?: string }> => {
     if (!user?.isAdmin) {
