@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, User, Users, BookOpen, Building } from 'lucide-react';
+import { serviceDetails } from '../utils/bookingUtils';
 
 interface ServiceSelectionModalProps {
   isOpen: boolean;
@@ -17,7 +18,7 @@ const ServiceSelectionModal: React.FC<ServiceSelectionModalProps> = ({ isOpen, o
       description: 'One-on-one personalized training sessions tailored to your specific language goals and needs.',
       icon: User,
       color: 'lime',
-      price: 'C$40'
+      price: serviceDetails.individual.price
     },
     {
       type: 'group' as const,
@@ -25,7 +26,7 @@ const ServiceSelectionModal: React.FC<ServiceSelectionModalProps> = ({ isOpen, o
       description: 'Interactive group sessions that foster engagement and collaborative learning.',
       icon: Users,
       color: 'blue',
-      price: 'C$200'
+      price: serviceDetails.group.price
     },
     {
       type: 'exam' as const,
@@ -33,7 +34,7 @@ const ServiceSelectionModal: React.FC<ServiceSelectionModalProps> = ({ isOpen, o
       description: 'Specialized preparation support for French language exams and certifications.',
       icon: BookOpen,
       color: 'yellow',
-      price: 'C$100'
+      price: serviceDetails.exam.price
     },
     {
       type: 'corporate' as const,
@@ -41,7 +42,7 @@ const ServiceSelectionModal: React.FC<ServiceSelectionModalProps> = ({ isOpen, o
       description: 'Flake Services provides language services to corporate executives who want to improve their French speaking competencies to support business operations.',
       icon: Building,
       color: 'gray',
-      price: 'Price varies'
+      price: serviceDetails.corporate.price
     },
   ];
 
