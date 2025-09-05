@@ -13,20 +13,20 @@ export const serviceDetails: Record<ServiceType, ServiceDetails> = {
     title: 'Individual French Class Session', 
     duration: '1 hr', 
     durationMinutes: 60,
-    price: 'C$40' 
+    price: 'C$29.99' 
   },
   group: { 
     title: 'Group French Class Session', 
     duration: '1 hr 30 min', 
     durationMinutes: 90,
-    price: 'C$200', 
+    price: 'C$119.99', 
     note: 'Requires a minimum of 3 persons and a maximum of 5 persons. Only one person can register on behalf of the group.' 
   },
   exam: { 
     title: 'French Exam Preparation', 
     duration: '1 hr', 
     durationMinutes: 60,
-    price: 'C$100' 
+    price: 'C$99.99' 
   },
   corporate: { 
     title: 'Corporate Team Training Request', 
