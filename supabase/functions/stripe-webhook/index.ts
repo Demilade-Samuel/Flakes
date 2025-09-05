@@ -209,6 +209,73 @@ Deno.serve(async (req: Request) => {
         console.log(`Time slot marked unavailable successfully for ${slotData.length} slot(s)`)
         console.log(`=== WEBHOOK PROCESSING COMPLETE ===`)
         
+        // Send booking confirmation email
+        console.log(`=== SENDING BOOKING CONFIRMATION EMAIL ===`)
+        try {
+          // Get user profile for email
+          const { data: profileData, error: profileError } = await supabase
+            .from('profiles')
+            .select('first_name, last_name')
+            .eq('id', userId)
+            .single()
+
+          if (profileError) {
+            console.error('Error fetching user profile for email:', profileError)
+          } else {
+            // Get user email from auth
+            const { data: { user: authUser }, error: authError } = await supabase.auth.admin.getUserById(userId)
+            
+            if (authError || !authUser?.email) {
+              console.error('Error fetching user email:', authError)
+            } else {
+              // Get Mailtrap API token
+              const mailtrapToken = Deno.env.get('MAILTRAP_API_TOKEN')
+              
+              if (!mailtrapToken) {
+                console.error('MAILTRAP_API_TOKEN not configured')
+              } else {
+                // Build email HTML
+                const userName = profileData?.first_name || authUser.email?.split('@')[0] || 'User'
+                const serviceTitle = getServiceTitle(serviceType)
+                
+                const emailHTML = buildBookingEmailHTML(userName, profileData?.last_name, {
+                  serviceType,
+                  date,
+                  time,
+                  price,
+                  id: bookingData.id
+                })
+
+                // Send email via Mailtrap
+                const emailResponse = await fetch("https://send.api.mailtrap.io/api/send", {
+                  method: "POST",
+                  headers: {
+                    Authorization: `Bearer ${mailtrapToken}`,
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({
+                    from: { email: "admin@flakeservices.com", name: "Flakeservices" },
+                    to: [{ email: authUser.email }],
+                    subject: "Your Class Booking is Confirmed",
+                    html: emailHTML,
+                    category: "Booking Email",
+                  }),
+                })
+
+                if (emailResponse.ok) {
+                  console.log('Booking confirmation email sent successfully')
+                } else {
+                  const errorText = await emailResponse.text()
+                  console.error('Failed to send booking confirmation email:', errorText)
+                }
+              }
+            }
+          }
+        } catch (emailError) {
+          console.error('Error in booking confirmation email process:', emailError)
+        }
+        console.log(`=== EMAIL PROCESS COMPLETE ===`)
+        
         return new Response(JSON.stringify({ 
           success: true, 
           bookingId: bookingData.id,
@@ -253,3 +320,117 @@ Deno.serve(async (req: Request) => {
     })
   }
 })
+
+// Helper function to get service title
+function getServiceTitle(serviceType: string): string {
+  switch (serviceType) {
+    case 'individual': return 'Individual French Class';
+    case 'group': return 'Group French Class';
+    case 'exam': return 'French Exam Preparation';
+    case 'corporate': return 'Corporate Training';
+    default: return 'French Class';
+  }
+}
+
+// HTML template builder for booking confirmation
+function buildBookingEmailHTML(firstName: string, lastName: string | undefined, booking: any): string {
+  const userName = firstName;
+  const serviceTitle = getServiceTitle(booking.serviceType);
+  
+  return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Confirmed - Flakeservices</title>
+  <style>
+    body { margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f7f7f7; }
+    .container { max-width: 600px; margin: 20px auto; background: #ffffff; padding: 25px; border-radius: 8px; box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1); }
+    .header { text-align: center; padding-bottom: 20px; }
+    .title { font-size: 24px; font-weight: bold; color: #333; margin: 20px 0; text-align: center; }
+    .content { font-size: 16px; color: #555; line-height: 1.6; }
+    .booking-details { background-color: #f0f9ff; border: 2px solid #3b82f6; border-radius: 8px; padding: 20px; margin: 20px 0; }
+    .detail-row { display: flex; justify-content: space-between; margin: 10px 0; padding: 8px 0; border-bottom: 1px solid #e5e7eb; }
+    .detail-label { font-weight: bold; color: #374151; }
+    .detail-value { color: #1f2937; }
+    .highlight { background-color: #10b981; color: white; padding: 15px; border-radius: 6px; margin: 20px 0; text-align: center; }
+    .footer { margin-top: 30px; text-align: center; font-size: 13px; color: #999; border-top: 1px solid #eee; padding-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+    </div>
+    
+    <h2 class="title">Your Class Booking is Confirmed! ✅</h2>
+    
+    <div class="content">
+      <p><strong>Dear ${userName},</strong></p>
+      
+      <p>Great news! Your French class booking has been successfully confirmed.</p>
+      
+      <div class="highlight">
+        <strong>🎯 Your session is all set!</strong>
+      </div>
+      
+      <div class="booking-details">
+        <h3 style="margin-top: 0; color: #1f2937;">📋 Booking Details</h3>
+        <div class="detail-row">
+          <span class="detail-label">Class Type:</span>
+          <span class="detail-value">${serviceTitle}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Date:</span>
+          <span class="detail-value">${booking.date}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Time:</span>
+          <span class="detail-value">${booking.time} (EST)</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Price:</span>
+          <span class="detail-value">${booking.price}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Booking ID:</span>
+          <span class="detail-value">${booking.id}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Location:</span>
+          <span class="detail-value">Virtual (Zoom link will be provided)</span>
+        </div>
+      </div>
+      
+      <p><strong>📧 What's Next?</strong></p>
+      <table style="width: 100%; margin: 20px 0;">
+        <tr>
+          <td style="padding: 10px; border-left: 4px solid #10b981;">
+            <strong>24 hours before:</strong> You'll receive a Zoom link via email
+          </td>
+        </tr>
+        <tr>
+          <td style="padding: 10px; border-left: 4px solid #f59e0b;">
+            <strong>Need to reschedule?</strong> You can reschedule anytime through your dashboard
+          </td>
+        </tr>
+        <tr>
+          <td style="padding: 10px; border-left: 4px solid #ef4444;">
+            <strong>Cancellation:</strong> Cancel 2+ hours before for a full refund
+          </td>
+        </tr>
+      </table>
+      
+      <p>We're excited to help you on your French learning journey!</p>
+    </div>
+    
+    <div class="footer">
+      <p><strong>Best regards,</strong></p>
+      <p><strong>The Flakeservices Team</strong></p>
+      <p>&copy; ${new Date().getFullYear()} Flakeservices. All rights reserved.</p>
+      <p><a href="mailto:reachout@flakeservices.com" style="color: #84cc16;">reachout@flakeservices.com</a></p>
+    </div>
+  </div>
+</body>
+</html>`;
+}
