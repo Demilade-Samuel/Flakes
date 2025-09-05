@@ -687,6 +687,7 @@ export const UserProvider: React.FC<UserProviderProps> = ({ children }) => {
             console.log('Welcome email sent successfully');
           } catch (emailError) {
             console.error('Failed to send welcome email:', emailError);
+            console.warn('Email configuration may be missing. Please configure MAILTRAP_API_TOKEN in Supabase Edge Functions settings.');
             // Don't fail signup if email fails
           }
         } catch (profileError) {

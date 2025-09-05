@@ -69,8 +69,12 @@ serve(async (req: Request) => {
     // Get Mailtrap API token from environment
     const mailtrapToken = Deno.env.get('MAILTRAP_API_TOKEN')
     if (!mailtrapToken) {
+      console.error('MAILTRAP_API_TOKEN environment variable is not set')
       return new Response(
-        JSON.stringify({ error: 'Email service configuration missing' }),
+        JSON.stringify({ 
+          error: 'Email service configuration missing', 
+          details: 'MAILTRAP_API_TOKEN environment variable is not configured in Supabase Edge Functions settings'
+        }),
         {
           status: 500,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
