@@ -1,14 +1,14 @@
 /*
-  # Send Email Edge Function
+  # Send Email Edge Function - Mailtrap Integration
 
   1. Email Sending Service
-    - Handles transactional email sending via Brevo API
+    - Handles transactional email sending via Mailtrap API
     - Supports different email types (booking confirmation, cancellation, reschedule)
     - Uses secure API key from environment variables
 
   2. Security
     - Validates user authentication before sending emails
-    - Uses BREVO_API_KEY from Supabase secrets
+    - Uses MAILTRAP_API_KEY from Supabase secrets
     - Implements proper error handling and logging
 
   3. Email Types Supported
@@ -35,12 +35,206 @@ interface EmailRequest {
   }
 }
 
-// Template IDs for different email types (you'll need to update these with your actual Brevo template IDs)
+// Email templates with HTML content
 const EMAIL_TEMPLATES = {
-  booking_confirmation: 1, // Replace with your actual Brevo template ID
-  booking_cancelled: 2,    // Replace with your actual Brevo template ID
-  booking_rescheduled: 3,  // Replace with your actual Brevo template ID
-  welcome: 4               // Replace with your actual Brevo template ID
+  booking_confirmation: {
+    subject: "Booking Confirmation - Your French Class is Scheduled!",
+    getHtml: (params: any) => `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>Booking Confirmation</title>
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+          .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+          .header { background: #84cc16; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }
+          .content { background: #f9f9f9; padding: 20px; border-radius: 0 0 8px 8px; }
+          .booking-details { background: white; padding: 15px; border-radius: 5px; margin: 15px 0; }
+          .footer { text-align: center; margin-top: 20px; color: #666; font-size: 12px; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="header">
+            <h1>🎉 Booking Confirmed!</h1>
+          </div>
+          <div class="content">
+            <p>Hello ${params.firstName || 'Student'},</p>
+            <p>Great news! Your French class has been successfully booked.</p>
+            
+            <div class="booking-details">
+              <h3>📅 Session Details:</h3>
+              <p><strong>Service:</strong> ${params.serviceType || 'French Class'}</p>
+              <p><strong>Date:</strong> ${params.date || 'TBD'}</p>
+              <p><strong>Time:</strong> ${params.time || 'TBD'} (EST)</p>
+              <p><strong>Price:</strong> ${params.price || 'N/A'}</p>
+            </div>
+            
+            <p>📧 You'll receive a Zoom link 24 hours before your class.</p>
+            <p>If you need to reschedule or cancel, please do so at least 2 hours before your session.</p>
+            
+            <p>We're excited to help you on your French learning journey!</p>
+            
+            <p>Best regards,<br>The Flakeservices Team</p>
+          </div>
+          <div class="footer">
+            <p>Questions? Contact us at reachout@flakeservices.com</p>
+          </div>
+        </div>
+      </body>
+      </html>
+    `
+  },
+  
+  booking_cancelled: {
+    subject: "Booking Cancelled - Refund Processing",
+    getHtml: (params: any) => `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>Booking Cancelled</title>
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+          .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+          .header { background: #ef4444; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }
+          .content { background: #f9f9f9; padding: 20px; border-radius: 0 0 8px 8px; }
+          .booking-details { background: white; padding: 15px; border-radius: 5px; margin: 15px 0; }
+          .footer { text-align: center; margin-top: 20px; color: #666; font-size: 12px; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="header">
+            <h1>❌ Booking Cancelled</h1>
+          </div>
+          <div class="content">
+            <p>Hello ${params.firstName || 'Student'},</p>
+            <p>Your French class booking has been successfully cancelled.</p>
+            
+            <div class="booking-details">
+              <h3>📅 Cancelled Session:</h3>
+              <p><strong>Service:</strong> ${params.serviceType || 'French Class'}</p>
+              <p><strong>Date:</strong> ${params.date || 'TBD'}</p>
+              <p><strong>Time:</strong> ${params.time || 'TBD'} (EST)</p>
+              <p><strong>Refund Amount:</strong> ${params.price || 'N/A'}</p>
+            </div>
+            
+            <p>💰 Your refund will be processed within 3-5 business days.</p>
+            <p>📚 You can book a new session anytime through your dashboard.</p>
+            
+            <p>We hope to see you again soon!</p>
+            
+            <p>Best regards,<br>The Flakeservices Team</p>
+          </div>
+          <div class="footer">
+            <p>Questions? Contact us at reachout@flakeservices.com</p>
+          </div>
+        </div>
+      </body>
+      </html>
+    `
+  },
+  
+  booking_rescheduled: {
+    subject: "Booking Rescheduled - New Session Details",
+    getHtml: (params: any) => `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>Booking Rescheduled</title>
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+          .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+          .header { background: #3b82f6; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }
+          .content { background: #f9f9f9; padding: 20px; border-radius: 0 0 8px 8px; }
+          .booking-details { background: white; padding: 15px; border-radius: 5px; margin: 15px 0; }
+          .footer { text-align: center; margin-top: 20px; color: #666; font-size: 12px; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="header">
+            <h1>🔄 Session Rescheduled</h1>
+          </div>
+          <div class="content">
+            <p>Hello ${params.firstName || 'Student'},</p>
+            <p>Your French class has been successfully rescheduled.</p>
+            
+            <div class="booking-details">
+              <h3>📅 New Session Details:</h3>
+              <p><strong>Service:</strong> ${params.serviceType || 'French Class'}</p>
+              <p><strong>New Date:</strong> ${params.newDate || 'TBD'}</p>
+              <p><strong>New Time:</strong> ${params.newTime || 'TBD'} (EST)</p>
+              <p><strong>Price:</strong> ${params.price || 'N/A'}</p>
+            </div>
+            
+            <p>📧 You'll receive a Zoom link 24 hours before your new session time.</p>
+            <p>Please make note of your new session date and time.</p>
+            
+            <p>Thank you for your flexibility!</p>
+            
+            <p>Best regards,<br>The Flakeservices Team</p>
+          </div>
+          <div class="footer">
+            <p>Questions? Contact us at reachout@flakeservices.com</p>
+          </div>
+        </div>
+      </body>
+      </html>
+    `
+  },
+  
+  welcome: {
+    subject: "Welcome to Flakeservices - Your French Learning Journey Begins!",
+    getHtml: (params: any) => `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>Welcome to Flakeservices</title>
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+          .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+          .header { background: #84cc16; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }
+          .content { background: #f9f9f9; padding: 20px; border-radius: 0 0 8px 8px; }
+          .footer { text-align: center; margin-top: 20px; color: #666; font-size: 12px; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="header">
+            <h1>🎉 Welcome to Flakeservices!</h1>
+          </div>
+          <div class="content">
+            <p>Hello ${params.firstName || 'Student'},</p>
+            <p>Welcome to Flakeservices! We're thrilled to have you join our French learning community.</p>
+            
+            <p>🚀 <strong>What's Next?</strong></p>
+            <ul>
+              <li>📚 Browse our French language services</li>
+              <li>📅 Schedule your first session</li>
+              <li>💬 Join our supportive learning community</li>
+            </ul>
+            
+            <p>Our experienced instructors are here to help you achieve your French language goals at your own pace.</p>
+            
+            <p>Ready to get started? Log in to your dashboard and book your first session!</p>
+            
+            <p>Bienvenue and welcome aboard!</p>
+            
+            <p>Best regards,<br>The Flakeservices Team</p>
+          </div>
+          <div class="footer">
+            <p>Questions? Contact us at reachout@flakeservices.com</p>
+          </div>
+        </div>
+      </body>
+      </html>
+    `
+  }
 }
 
 Deno.serve(async (req: Request) => {
@@ -108,10 +302,10 @@ Deno.serve(async (req: Request) => {
       )
     }
 
-    // Get Brevo API key from environment
-    const brevoApiKey = Deno.env.get('BREVO_API_KEY')
-    if (!brevoApiKey) {
-      console.error('BREVO_API_KEY not found in environment variables')
+    // Get Mailtrap API key from environment
+    const mailtrapApiKey = Deno.env.get('MAILTRAP_API_KEY')
+    if (!mailtrapApiKey) {
+      console.error('MAILTRAP_API_KEY not found in environment variables')
       return new Response(
         JSON.stringify({ error: 'Email service configuration missing' }),
         {
@@ -121,9 +315,9 @@ Deno.serve(async (req: Request) => {
       )
     }
 
-    // Get template ID for the email type
-    const templateId = EMAIL_TEMPLATES[emailType]
-    if (!templateId) {
+    // Get email template
+    const template = EMAIL_TEMPLATES[emailType]
+    if (!template) {
       return new Response(
         JSON.stringify({ error: `Unsupported email type: ${emailType}` }),
         {
@@ -133,45 +327,52 @@ Deno.serve(async (req: Request) => {
       )
     }
 
-    console.log(`Sending ${emailType} email to ${recipientEmail} using template ${templateId}`)
+    console.log(`Sending ${emailType} email to ${recipientEmail}`)
 
-    // Prepare Brevo API request
-    const brevoPayload = {
+    // Generate HTML content with template parameters
+    const htmlContent = template.getHtml({
+      firstName: recipientName.split(' ')[0],
+      ...templateParams
+    })
+
+    // Prepare Mailtrap API request
+    const mailtrapPayload = {
+      from: {
+        email: "noreply@flakeservices.com",
+        name: "Flakeservices"
+      },
       to: [
         {
           email: recipientEmail,
           name: recipientName
         }
       ],
-      templateId: templateId,
-      params: {
-        firstName: recipientName.split(' ')[0], // Extract first name
-        ...templateParams
-      }
+      subject: template.subject,
+      html: htmlContent,
+      category: emailType
     }
 
-    console.log('Brevo payload:', JSON.stringify(brevoPayload, null, 2))
+    console.log('Mailtrap payload:', JSON.stringify(mailtrapPayload, null, 2))
 
-    // Send email via Brevo API
-    const brevoResponse = await fetch('https://api.brevo.com/v3/smtp/email', {
+    // Send email via Mailtrap API
+    const mailtrapResponse = await fetch('https://send.api.mailtrap.io/api/send', {
       method: 'POST',
       headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'api-key': brevoApiKey
+        'Authorization': `Bearer ${mailtrapApiKey}`,
+        'Content-Type': 'application/json'
       },
-      body: JSON.stringify(brevoPayload)
+      body: JSON.stringify(mailtrapPayload)
     })
 
-    const brevoResult = await brevoResponse.json()
-    console.log('Brevo API response:', brevoResult)
+    const mailtrapResult = await mailtrapResponse.json()
+    console.log('Mailtrap API response:', mailtrapResult)
 
-    if (!brevoResponse.ok) {
-      console.error('Brevo API error:', brevoResult)
+    if (!mailtrapResponse.ok) {
+      console.error('Mailtrap API error:', mailtrapResult)
       return new Response(
         JSON.stringify({ 
           error: 'Failed to send email',
-          details: brevoResult 
+          details: mailtrapResult 
         }),
         {
           status: 500,
@@ -180,12 +381,12 @@ Deno.serve(async (req: Request) => {
       )
     }
 
-    console.log(`Email sent successfully! Message ID: ${brevoResult.messageId}`)
+    console.log(`Email sent successfully! Message ID: ${mailtrapResult.message_id}`)
 
     return new Response(
       JSON.stringify({ 
         success: true,
-        messageId: brevoResult.messageId,
+        messageId: mailtrapResult.message_id,
         message: `${emailType} email sent successfully to ${recipientEmail}`
       }),
       {
