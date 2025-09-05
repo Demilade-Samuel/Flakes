@@ -12,7 +12,7 @@ export async function sendWelcomeEmail(user: { email: string; firstName: string;
     const mailtrapRes = await fetch("https://send.api.mailtrap.io/api/send", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${process.env.MAILTRAP_API_TOKEN}`,
+        Authorization: `Bearer ${import.meta.env.VITE_MAILTRAP_API_TOKEN}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -52,7 +52,7 @@ export async function sendBookingEmail(
     const mailtrapRes = await fetch("https://send.api.mailtrap.io/api/send", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${process.env.MAILTRAP_API_TOKEN}`,
+        Authorization: `Bearer ${import.meta.env.VITE_MAILTRAP_API_TOKEN}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -94,7 +94,7 @@ export async function sendRescheduleEmail(
     const mailtrapRes = await fetch("https://send.api.mailtrap.io/api/send", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${process.env.MAILTRAP_API_TOKEN}`,
+        Authorization: `Bearer ${import.meta.env.VITE_MAILTRAP_API_TOKEN}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -134,7 +134,7 @@ export async function sendCancelEmail(
     const mailtrapRes = await fetch("https://send.api.mailtrap.io/api/send", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${process.env.MAILTRAP_API_TOKEN}`,
+        Authorization: `Bearer ${import.meta.env.VITE_MAILTRAP_API_TOKEN}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({

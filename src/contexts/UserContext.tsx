@@ -658,7 +658,7 @@ export const UserProvider: React.FC<UserProviderProps> = ({ children }) => {
         try {
           const profilePromise = supabase
             .from('profiles')
-            .insert({
+            .upsert({
               id: data.user.id,
               first_name: userData.firstName,
               last_name: userData.lastName,
@@ -667,7 +667,7 @@ export const UserProvider: React.FC<UserProviderProps> = ({ children }) => {
               province: userData.province,
               country: userData.country,
               is_admin: false
-            });
+            }, { onConflict: 'id' });
 
           const profileTimeoutPromise = new Promise<never>((_, reject) => {
             setTimeout(() => reject(new Error('Profile creation timed out')), 10000);
