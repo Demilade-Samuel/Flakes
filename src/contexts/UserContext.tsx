@@ -143,7 +143,7 @@ export const UserProvider: React.FC<UserProviderProps> = ({ children }) => {
             .from('profiles')
             .select('*')
             .eq('id', authUser.id)
-            .single();
+            .maybeSingle();
 
           if (!profileError && data) {
             profileData = data;
