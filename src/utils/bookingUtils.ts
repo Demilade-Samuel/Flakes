@@ -13,7 +13,7 @@ export const serviceDetails: Record<ServiceType, ServiceDetails> = {
     title: 'Individual French Class Session', 
     duration: '1 hr', 
     durationMinutes: 60,
-    price: 'C$1' 
+    price: 'C$40' 
   },
   group: { 
     title: 'Group French Class Session', 
