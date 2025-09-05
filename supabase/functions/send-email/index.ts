@@ -204,7 +204,6 @@ function getServiceTitle(serviceType: string): string {
 // HTML template builders
 function buildWelcomeEmailHTML(firstName: string, lastName?: string): string {
   const userName = `${firstName} ${lastName || ''}`.trim();
-  const logoUrl = "https://res.cloudinary.com/dt1vxscki/image/upload/v1737427435/logo_jl6dnp.png";
   
   return `
 <!DOCTYPE html>
@@ -227,7 +226,6 @@ function buildWelcomeEmailHTML(firstName: string, lastName?: string): string {
 <body>
   <div class="container">
     <div class="header">
-      <img class="logo" src="${logoUrl}" alt="Flakeservices Logo"/>
     </div>
     
     <h2 class="title">Welcome to Flakeservices! 🎉</h2>
@@ -275,7 +273,6 @@ function buildWelcomeEmailHTML(firstName: string, lastName?: string): string {
 
 function buildBookingEmailHTML(firstName: string, lastName: string | undefined, booking: any): string {
   const userName = `${firstName} ${lastName || ''}`.trim();
-  const logoUrl = "https://res.cloudinary.com/dt1vxscki/image/upload/v1737427435/logo_jl6dnp.png";
   const serviceTitle = getServiceTitle(booking.serviceType);
   
   return `
@@ -303,7 +300,6 @@ function buildBookingEmailHTML(firstName: string, lastName: string | undefined, 
 <body>
   <div class="container">
     <div class="header">
-      <img class="logo" src="${logoUrl}" alt="Flakeservices Logo"/>
     </div>
     
     <h2 class="title">Your Class Booking is Confirmed! ✅</h2>
@@ -380,7 +376,6 @@ function buildBookingEmailHTML(firstName: string, lastName: string | undefined, 
 
 function buildRescheduleEmailHTML(firstName: string, lastName: string | undefined, booking: any, oldDate: string, oldTime: string): string {
   const userName = `${firstName} ${lastName || ''}`.trim();
-  const logoUrl = "https://res.cloudinary.com/dt1vxscki/image/upload/v1737427435/logo_jl6dnp.png";
   const serviceTitle = getServiceTitle(booking.serviceType);
   
   return `
@@ -409,7 +404,6 @@ function buildRescheduleEmailHTML(firstName: string, lastName: string | undefine
 <body>
   <div class="container">
     <div class="header">
-      <img class="logo" src="${logoUrl}" alt="Flakeservices Logo"/>
     </div>
     
     <h2 class="title">Your Class Has Been Rescheduled 📅</h2>
@@ -476,7 +470,6 @@ function buildRescheduleEmailHTML(firstName: string, lastName: string | undefine
 
 function buildCancelEmailHTML(firstName: string, lastName: string | undefined, booking: any): string {
   const userName = `${firstName} ${lastName || ''}`.trim();
-  const logoUrl = "https://res.cloudinary.com/dt1vxscki/image/upload/v1737427435/logo_jl6dnp.png";
   const serviceTitle = getServiceTitle(booking.serviceType);
   
   return `
@@ -504,7 +497,6 @@ function buildCancelEmailHTML(firstName: string, lastName: string | undefined, b
 <body>
   <div class="container">
     <div class="header">
-      <img class="logo" src="${logoUrl}" alt="Flakeservices Logo"/>
     </div>
     
     <h2 class="title">Your Class Has Been Cancelled ❌</h2>
