@@ -101,7 +101,7 @@ serve(async (req: Request) => {
             }
           )
         }
-        subject = "Your Class Booking is Confirmed"
+        subject = "Your Class Schedule is Confirmed"
         emailHTML = buildBookingEmailHTML(user.firstName, user.lastName, booking)
         break
       case 'reschedule':
@@ -281,7 +281,7 @@ function buildBookingEmailHTML(firstName: string, lastName: string | undefined, 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Booking Confirmed - Flakeservices</title>
+  <title>Schedule Confirmed - Flakeservices</title>
   <style>
     body { margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f7f7f7; }
     .container { max-width: 600px; margin: 20px auto; background: #ffffff; padding: 25px; border-radius: 8px; box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1); }
@@ -302,7 +302,7 @@ function buildBookingEmailHTML(firstName: string, lastName: string | undefined, 
     <div class="header">
     </div>
     
-    <h2 class="title">Your Class Booking is Confirmed! ✅</h2>
+    <h2 class="title">Your Class  is Confirmed! ✅</h2>
     
     <div class="content">
       <p><strong>Dear ${userName},</strong></p>
