@@ -1120,6 +1120,30 @@ export const UserProvider: React.FC<UserProviderProps> = ({ children }) => {
         await loadAllBookings();
       }
       
+      // Send reschedule email (non-blocking)
+      try {
+        await sendRescheduleEmail(
+          {
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName
+          },
+          {
+            serviceType: existingBooking.service_type,
+            date: newDate,
+            time: newTime,
+            price: 'N/A', // Price not available from booking data
+            id: bookingId
+          },
+          oldDate,
+          oldTime
+        );
+        console.log('Reschedule email sent successfully');
+      } catch (emailError) {
+        console.error('Failed to send reschedule email:', emailError);
+        // Don't fail reschedule if email fails
+      }
+      
       console.log('=== RESCHEDULE OPERATION COMPLETED SUCCESSFULLY ===');
       return { success: true };
 
