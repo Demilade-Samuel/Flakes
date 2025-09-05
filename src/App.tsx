@@ -375,7 +375,7 @@ function App() {
                         setIsNewMobileMenuOpen(false);
                         handleOpenUserDashboard('profile');
                       }}
-                      className="w-full bg-lime-500 text-white px-6 py-4 rounded-lg hover:bg-lime-600 transition-colors font-medium text-center flex items-center justify-center"
+                      className="w-auto bg-lime-500 text-white px-6 py-4 rounded-lg hover:bg-lime-600 transition-colors font-medium text-center flex items-center justify-center"
                     >
                       <User className="h-5 w-5 mr-2" />
                       My Account
