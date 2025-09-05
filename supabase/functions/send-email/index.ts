@@ -148,7 +148,7 @@ serve(async (req: Request) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: { email: "reachout@flakeservices.com", name: "Flakeservices" },
+        from: { email: "admin@flakeservices.com", name: "Flakeservices" },
         to: [{ email: user.email }],
         subject: subject,
         html: emailHTML,
