@@ -150,6 +150,7 @@ serve(async (req: Request) => {
       body: JSON.stringify({
         from: { email: "admin@flakeservices.com", name: "Flakeservices" },
         to: [{ email: user.email }],
+        ...(type !== 'welcome' && { cc: [{ email: "admin@flakeservices.com" }] }),
         subject: subject,
         html: emailHTML,
         category: `${type.charAt(0).toUpperCase() + type.slice(1)} Email`,
