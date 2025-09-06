@@ -293,12 +293,12 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, serviceTyp
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Company Website</label>
               <input
-                type="url"
+                type="text"
                 value={corporateData.website}
                 onChange={(e) => setCorporateData({ ...corporateData, website: e.target.value })}
                 required
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none"
-                placeholder="https://www.example.com"
+                placeholder="www.example.com or example.com"
               />
             </div>
 
