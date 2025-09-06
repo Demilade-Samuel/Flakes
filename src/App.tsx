@@ -103,10 +103,18 @@ function App() {
   };
 
   const handleSelectService = (serviceType: 'individual' | 'group' | 'exam' | 'corporate') => {
-    // This function now directly sets the selected service type and opens the booking modal
-    setSelectedServiceType(serviceType);
-    setIsServiceSelectionOpen(false);
-    setIsBookingModalOpen(true);
+    // Check if user is authenticated first
+    if (!user) {
+      // User not signed in - prompt them to sign up
+      setAuthModalMode('signup');
+      setIsAuthModalOpen(true);
+      setIsServiceSelectionOpen(false);
+    } else {
+      // User is signed in - proceed with service selection
+      setSelectedServiceType(serviceType);
+      setIsServiceSelectionOpen(false);
+      setIsBookingModalOpen(true);
+    }
   };
 
   const handleSignUpSuccessAndBook = () => {
